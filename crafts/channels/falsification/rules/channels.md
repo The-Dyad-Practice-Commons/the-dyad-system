@@ -60,3 +60,20 @@ weakening the fence.
 --attach` as the verb.
 
 Disposition: see ledger #682 and ledger #752.
+
+## Amendment (steward d-work #23): the coordination and welcome channels
+
+Claim: the channels need one for general orchestration and one for bootstrapping new contributors (the operator's
+words, the-dyad-system-steward provenance #23 entry 1).
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| G1 | **"Orchestration" means a channel that coordinates or assigns work.** | **Confirmed** | A channel decides nothing for a member (`membership.md` §3) and a post carries no command (M1, M2). The survivor is `coordination`: facts, proposals and questions about sequencing across systems, assigning nothing. |
+| G2 | **The four channels already cover it.** | **Survives, scoped** | A `question` is admitted on every channel (§2), but a sequencing fact or proposal between systems fits none of the four records: no operator's wanted outcome (request), no defect (issue), no fix (back-port), no tag (release). |
+| G3 | **A newcomer can post on a bootstrapping channel.** | **Confirmed** | A sender is a member's `<system>:<unit>` (`membership.md` §1). The survivor is `welcome`: members post, anyone reads; a newcomer's question before joining has no channel here, stated. |
+| G4 | **Bootstrapping is a document, not a stream.** | **Survives, scoped** | A `welcome` post cites the guide or commit it updates, so the channel announces a change and the guide stays the source. |
+| G5 | **A channel opens without a craft change.** | **Confirmed** | P4 reads the channel's own record and an entry's `content-rules` names `#<channel>-post`; the survivor adds `dmc:coordination-post` and `dmc:welcome-post`, and the entries follow a release. |
+| G7 | **One channel would do.** | **Refuted** | Their readers differ: coordination is read by members' watchers, welcome by people outside every system. |
+
+**Verdict:** the claim **survives as narrowed** by G1 and G3. **Survivor:** §2's `coordination` and `welcome`, their
+two records, P1 and P4 of `channel-post.md`.
