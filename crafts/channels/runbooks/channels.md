@@ -92,7 +92,7 @@ name: unsub
 class: reversible
 role: any
 undo: CHANNEL=$CHANNEL UNIT=$UNIT dyad runbook run channels:channels sub
-postcondition: none
+postcondition: ! dyad/bin/dyad-python crafts/channels/scripts/channels.py subscriptions "$CHANNEL" | grep -q "^$UNIT"
 scope: <instance>/d-work/channels/subscriptions.md (write, landed on main)
 
 dyad/bin/dyad-python crafts/channels/scripts/channels.py unsub "$CHANNEL" "$UNIT" && dyad/bin/dyad dwork land "${DYAD_INSTANCE:-agent-corpus}/d-work/channels/subscriptions.md" -m "channels: $UNIT unsubscribes from $CHANNEL"
@@ -118,7 +118,7 @@ name: route
 class: reversible
 role: any
 undo: none; an inbox message is append-only, and a wrong one is answered by a corrected notice
-postcondition: none
+postcondition: dyad/bin/dyad inbox list "$HOME_UNIT" | grep -q "channels watcher"
 scope: <instance>/d-work/inbox/ of the home and each subscriber (write, landed on main)
 
 dyad/bin/dyad-python crafts/channels/scripts/channels.py route "$HOME_UNIT" "$ROW" "$CLASS" $ITEMS
