@@ -7,7 +7,7 @@ newcomers read to join. A message carries information, never authority: what a s
 own operator admits or not (Rule-3 Intake). The craft defines the canonical message format, `dyad-channels/1`, kept
 general — few required fields, any unknown field kept — so another system's records conform to it. Authored in
 dyad-system under d-work #682, a clean-room implementation; it requires the core only (`MANIFEST.md`). Version
-`VERSION` (0.4.0). Bundled with the core (Rule-11 property 2, criterion (a), d-work #747): Rule-3 (Incidents)
+`VERSION` (0.5.0). Bundled with the core (Rule-11 property 2, criterion (a), d-work #747): Rule-3 (Incidents)
 cites `playbooks/channel-post.md`, so every installed system can report an incident whose fix lies in a craft it
 installed unmodified as an `issue` post upstream, each post asked as its own posting question. The declaration is
 `BUNDLED_WITH_CORE` in `guards/posts.py`.

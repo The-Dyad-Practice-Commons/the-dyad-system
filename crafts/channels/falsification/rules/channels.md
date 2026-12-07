@@ -77,3 +77,20 @@ words, the-dyad-system-steward provenance #23 entry 1).
 
 **Verdict:** the claim **survives as narrowed** by G1 and G3. **Survivor:** §2's `coordination` and `welcome`, their
 two records, P1 and P4 of `channel-post.md`.
+
+## Amendment (steward d-work #25): inbound jobs and what may stand
+
+Claim: inbound jobs from the channels need play-books, with standing dispositions where they are repetitive and
+contained (the operator's words, the-dyad-system-steward provenance #25 entry 1).
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| H1 | **A standing disposition can open rows from inbound requests, back-ports or issues.** | **Confirmed** | Each is a Rule-3 Intake, which Rule-2 never lets a mandate carry. They are queued for the batch forms instead (`channel-inbound.md` I4). |
+| H2 | **Nothing inbound is repetitive and contained.** | **Refuted** | An upgrade on a release post is the receiver's own act, recurring and contained: `dmc:inbound-job` `upgrade-contained`. |
+| H3 | **An upgrade is contained whatever the release holds.** | **Confirmed** | Only an installed, unmodified Tended craft, a minor or patch bump, no `requires:` change, not the receiver's own craft; anything else is `upgrade-escalate`. |
+| H4 | **Coordination and welcome posts are jobs.** | **Survives, scoped** | A coordination proposal or question is an intake; a welcome post or a coordination fact is information. |
+| H5 | **A breach is a job.** | **Refuted** | Recorded, never answered (R5, I7). |
+| H6 | **The play-book can grant the mandate.** | **Confirmed** | A mandate preference is the operator's and a core Rule names it; the play-book only reads whether it is granted. |
+
+**Verdict:** the claim **survives as narrowed** by H1 and H3. **Survivor:** `playbooks/channel-inbound.md` and
+`dmc/inbound-job.jsonld`.
