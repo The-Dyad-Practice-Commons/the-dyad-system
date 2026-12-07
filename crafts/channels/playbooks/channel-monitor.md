@@ -13,7 +13,7 @@ intake, so a subscriber's copy is information, never work.
 
 | step | does | uses |
 |---|---|---|
-| C1 Wake | at the desk's session start, then at each scheduled wake: the interval the channel's slot names, backed off per W1 | the `monitor` slot; the harness's one-shot wake |
+| C1 Wake | at the desk's session start, then at each scheduled wake: the interval the channel's slot names, backed off per W1; and on a ring another system's home sent (`channel-post.md` P8a), relayed by this system's home: a read now, the interval reset to its `min`, with nothing else changed (steward #27, J4) | the `monitor` slot; the harness's one-shot wake |
 | C2 Read | print each item new since the last read; nothing in either tree moves | `read` |
 | C3 Check | print each guard finding on what other systems sent | `breach` |
 | C4 Classify | each item and each finding against `dmc:channel-monitor`, an item's shape read by `dmc:intake-shape` | `dmc:channel-monitor` |

@@ -43,7 +43,10 @@ This system's channels repository holds six channels, each admitting the message
 - **`welcome`**: a `fact` for a reader who is not yet a member — how to install, subscribe, write a member entry and
   read the content rules — citing the guide or commit it updates, so the channel announces a change and the guide stays
   the source. Members post it; anyone reads it, since a newcomer cannot post until its own member entry lands
-  (`membership.md` §1), and a newcomer's question before joining has no channel here.
+  (`membership.md` §1). A newcomer's question before joining has no channel: the welcome entry's optional `questions:`
+  slot names the one public route the keeper chooses for it (`none`, or an https URL such as an issue tracker), which the
+  keeper reads. A question asked there is not a channel message, and it is no member's intake until a member carries it
+  with its own operator's words (steward #27, J5).
 A `reported-disposition` is the one way a message speaks of a decision: as a fact that names the decision's object and
 the record entry that holds it (M8), never as a request for one or a grant of one.
 

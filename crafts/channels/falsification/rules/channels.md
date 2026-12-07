@@ -94,3 +94,21 @@ contained (the operator's words, the-dyad-system-steward provenance #25 entry 1)
 
 **Verdict:** the claim **survives as narrowed** by H1 and H3. **Survivor:** `playbooks/channel-inbound.md` and
 `dmc/inbound-job.jsonld`.
+
+## Amendment (steward d-work #27): a ring between homes, and a newcomer's route
+
+Claim: the contribute protocol needs a live ring between homes around a post, and a newcomer needs a route to raise a
+gap before joining (an intake from dyad-system's home, origin dyad-system-814, admitted by the-dyad-system-steward's
+operator, provenance #27 entry 1).
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| J1 | **A ring before the posting question helps the receiver.** | **Confirmed** | Before the `Y` nothing is public, and a draft named then may be refused (P1's handoff). The ring follows the pull request only (P8a). |
+| J2 | **Any home can ring any other.** | **Confirmed** | A direct message reaches only sessions of one account; the ring is optional, and the receiver's next read finds the post otherwise. |
+| J3 | **A ring carries the post or an ask.** | **Refuted** | It names `<channel>/<id>` and the pull request, nothing else: a doorbell, the post staying the record. |
+| J4 | **A ring changes what the receiver may do.** | **Refuted** | It moves the next read forward and resets the interval (C1); classing and routing are unchanged. |
+| J5 | **A newcomer can be given a channel.** | **Confirmed** | A sender is a member (G3). The welcome entry's optional `questions:` slot names a public route the keeper reads; a question there is no member's intake until a member carries it. |
+| J6 | **The fix must land before #3 merges.** | **Refuted** | A merge is undone by a later change; only a release publishes, so the fix lands before the release. |
+
+**Verdict:** the claim **survives as narrowed** by J1, J2 and J5. **Survivor:** P8a of `channel-post.md`, C1 of
+`channel-monitor.md`, the `questions:` slot of `templates/channel.md` and §2 of `rules/channels.md`.
