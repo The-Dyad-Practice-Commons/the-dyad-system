@@ -9,6 +9,16 @@ released as the unprefixed tag `vMAJOR.MINOR.PATCH` = `v` + the version below. A
 only some components pins them individually by their own crafts' tags (`dyad-operator-vX.Y.Z`,
 `<craft>-vX.Y.Z`) instead of this file.
 
+## Component releases after 1.6.0
+
+Released on their own tags (Rule-11 property 4), the bundle's own version unchanged until its next cut. Row numbers here
+are the-dyad-system-steward's ledger.
+
+- **channels 0.6.0** (`channels-v0.6.0`): the subscription table and the dispatcher (#20), the `coordination` and
+  `welcome` channels (#23), the inbound play-book and its record `dmc:inbound-job` (#25), the ring between homes (P8a) and
+  the welcome entry's `questions:` slot (#27).
+- **cabinet 0.9.1** (`cabinet-v0.9.1`): `monitor-unit.md` names the channels subscription table (#20).
+
 ## Release notes (1.6.0)
 
 This repository starts fresh at 1.6.0 as the reference, a successor snapshot of `dyad-system`. Row numbers
@@ -157,8 +167,8 @@ version: 1.6.0
 | sysarch | 0.4.2 |
 | syseng | 0.8.1 |
 | sysadmin | 0.3.3 |
-| cabinet | 0.9.0 |
-| channels | 0.2.0 |
+| cabinet | 0.9.1 |
+| channels | 0.6.0 |
 
 `disclosure` is in the tree and deliberately absent from the table: the Operator disposed that it is
 not meant for release yet and is held until ready (d-work #232). Rule-11 property 7 permits an
