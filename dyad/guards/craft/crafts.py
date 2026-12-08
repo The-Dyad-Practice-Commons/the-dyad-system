@@ -366,6 +366,8 @@ def check_craft(repo: Path, craft_dir: Path, pkg: Path = dyadlib.PKG, others=(),
         msgs.append(f"{rel}/VERSION: missing")
     elif not SEMVER.fullmatch(v) or len(Path(d / "VERSION").read_text().strip().splitlines()) != 1:
         msgs.append(f"{rel}/VERSION: '{v}' is not one MAJOR.MINOR.PATCH line")
+    if not (d / "LICENSE").is_file():   # the licence travels with the craft's export and install (Rule-11 p1, steward #19)
+        msgs.append(f"warning: {rel}: no LICENSE at the craft root — its export and install carry no licence")
     m = manifest(d)
     if m.get("name", name) != name:
         msgs.append(f"{rel}/MANIFEST.md: name '{m['name']}' is not the directory name '{name}'")

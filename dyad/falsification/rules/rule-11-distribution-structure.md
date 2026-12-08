@@ -530,3 +530,22 @@ the kernel and the kernel-only path are unchanged; orthogonal. **11–1, 11–4 
 11–18 to 11–20**: unchanged. Coherent and orthogonal.
 
 Disposition: see ledger #663.
+
+## Amendment — steward d-work #19 (2026-12-08): property 1, the craft's licence at its root
+**Claim:** every craft's root holds the licence it is distributed under, `LICENSE`, so its export and install carry it;
+the craft guard warns on a craft without one; `dyad craft new` copies the repository's.
+
+| # | attack | result |
+|---|---|---|
+| A1 | Put the repository's `LICENSE` in the archive as an extra path, installed at the host root. | **Confirmed against that form**: property 2 forbids an install writing outside the craft root or over a host file, and a host has its own `LICENSE`. The licence goes inside each root. |
+| A2 | Eight copies drift from the repository's. | **Survives, scoped**: the guard checks presence, not text — a text check would deny an authored craft its own terms (A3); drift is a review finding. |
+| A3 | The missing licence should fail. | **Refuted**: a downstream system authoring a craft under its own terms, or none, is legitimate. A warning. |
+| A4 | The path kind refuses `LICENSE` at a craft root. | **Confirmed in execution**: the syseng naming guard's `crafts/<craft>/` kind admitted no such name; its amendment (steward #19) admits it. |
+| A5 | A craft's registry `sha256` moves, so an installed tree reads as modified. | **Survives, scoped**: the file enters with a new version, which an upgrade rewrites; an unmodified tree stays matched. |
+
+**Verdict:** the claim survives with the craft guard's warning and the scaffold's copy. **Pairwise (Rule-5).**
+**11–1**: the file sits inside the craft root, so a craft PR adds it and a core PR adds `dyad/LICENSE`; coherent. **11–12**:
+the guard line and the scaffold carry tests; coherent. **11–2 to 11–10, 11–13 to 11–16, 11–18 to 11–20**: unchanged.
+Coherent and orthogonal.
+
+Disposition: see the steward's ledger #19.

@@ -161,6 +161,8 @@ def cmd_new(repo: Path, a) -> int:
     if name == guard().CORE_NAME:
         print(f"refused: {name} is the core craft's name", file=sys.stderr); return 2
     files = scaffold(name)
+    if (repo / "LICENSE").is_file():   # the repository's licence, carried at the craft root (Rule-11 p1, steward #19)
+        files["LICENSE"] = (repo / "LICENSE").read_text()
     for rel, text in files.items():
         f = d / rel; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(text)
     print(f"scaffolded crafts/{name} {SCAFFOLD_VERSION}: {len(files)} files; next `dyad craft check {name}`")
