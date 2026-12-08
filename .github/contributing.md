@@ -20,4 +20,9 @@ This repository is the reference distribution of the Dyad Practice: one tree of 
    merged), and any change of its own as separate commits after yours. A request or issue the steward builds itself
    credits you with `Suggested-by:` or `Reported-by:`. Each merge is ratified by the steward's operator.
 
+## Licence: inbound = outbound
+This repository is distributed under 0BSD (`LICENSE`), and a contribution is received under the same licence it will be
+distributed under: you give your change under 0BSD, and no separate agreement is asked. Your `Signed-off-by:` certifies,
+under the Developer Certificate of Origin, that you have the right to give it so.
+
 The rule: `crafts/channels/rules/membership.md` §5; the decision record: `crafts/channels/dmc/contribution-route.jsonld`.

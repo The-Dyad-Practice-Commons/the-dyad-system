@@ -40,4 +40,4 @@ recorded in the steward's ledger.
 
 ## Licence
 
-See `LICENSE`.
+0BSD (BSD Zero Clause License); see `LICENSE`.
