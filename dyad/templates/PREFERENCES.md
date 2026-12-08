@@ -22,6 +22,7 @@ defines what each value means.
 | host-zone | workstation | `workstation` \| `infra` | Rule-1 (host row of the zone table) |
 | dwork-trace | always | `always` \| `on-demand` | Rule-3 (completion evidence) |
 | organization | m4 | `flat` \| `m4` | Rule-16 (Presence: the seat-name form), Rule-3 (Ledger: what a session reads at start) |
+| system-handle | none | a short name without spaces, `/` or parentheses, or `none` (the checkout directory's initials) | Rule-16 (Presence: the system handle that leads a session title, `dyad session name`) |
 | paired-units | none | `none` \| seat names, or seat names without `-<hp>` | Rule-16 (Presence: attendance, declared) |
 | attendance-window | 7 | a positive number of days | Rule-16 (Presence: attendance, checked against the records) |
 | relay-form | verbatim | `verbatim` \| `brief` | the cabinet Operating Guide (§8, the route table), Rule-3 (Completion counter-prompt: the form a relayed Done question's evidence takes) |
@@ -359,3 +360,10 @@ defines what each value means.
   calendar stay their own questions under every value. An authority preference: the instance's description names its
   grant, `granted: d-work #<id>`. `off`, the value this template ships and the reading of an absent key: every
   calendar write is its own question.
+- `system-handle` — the system's short name that leads every session title `dyad session name` prints,
+  `<system>/<scope>: <role> (<unit name>)` (Rule-16 Presence; steward d-work #29), so the harness's session list, which
+  mixes systems and clips each title at about twenty characters, reads the system first. `none`, the value this
+  template ships and the reading of an absent key: the initials of the checkout directory's hyphenated name (`ds` for
+  `dyad-system`), which move with the directory — a worktree prints its own. A value with a space, `/` or a
+  parenthesis reads as `none`. `--system` on the command line overrides either. A form preference: it authorizes
+  nothing, and the cabinet craft's vocabulary names it the system handle.

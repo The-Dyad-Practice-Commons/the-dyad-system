@@ -603,6 +603,18 @@ class SeatNameTests(unittest.TestCase):
             form, functions, source = sv.seat_form()
         self.assertEqual((functions, source), (["program", "engineer"], "craft"))
         self.assertIsNotNone(form.match("engineer-1537d8fb"))
+    def test_seat_guard_is_found_under_the_cabinets_file_name(self):
+        # the cabinet ships guards/seats.py with ENTITY "seat"; the core asked only for seat.py and never read the craft
+        craft = mock.Mock()
+        with mock.patch.object(sv.dyadlib, "find_guard", side_effect=lambda corpus, entity, pkg=None: craft if (corpus, entity) == ("agent", "seats") else None):
+            self.assertIs(sv.seat_guard(), craft)
+    def test_seat_guard_reads_a_real_seats_py(self):
+        import tempfile, pathlib
+        with tempfile.TemporaryDirectory() as d:
+            pkg = pathlib.Path(d) / "dyad"; (pkg / "guards" / "agent").mkdir(parents=True)
+            g = pathlib.Path(d) / "crafts" / "orgx" / "guards"; g.mkdir(parents=True)
+            (g / "seats.py").write_text('ENTITY, CORPUS, TRANSACTION = "seat", "agent", False\ndef domains():\n    return {"engineer": "engineering"}\n')
+            self.assertEqual(sv.seat_domains(pkg), {"engineer": "engineering"})
     def test_touch_warns_once_on_a_name_outside_the_form_under_m4(self):
         with mock.patch.object(sv.dyadlib, "find_guard", return_value=None):
             err = self._touch(self._root("m4"), "cos-1")
@@ -633,7 +645,7 @@ class SeatNameTests(unittest.TestCase):
                 rc, lines = sv.seat_name_report(root, ["--system", "ds", "--on", "#369 C4 C7"])
         self.assertEqual(rc, 0)
         self.assertEqual(lines[0], "seat:   engineer-1537d8fb (secretary; form: core)")
-        self.assertEqual(lines[2], "title:  engineer-1537d8fb: cloud (ds) - #369 C4 C7")
+        self.assertEqual(lines[2], "title:  ds/engineer: secretary (engineer-1537d8fb) - #369 C4 C7")   # no craft: the function word
         self.assertEqual(len(lines), 3)   # DYAD_SESSION equals the seat: no note
     def test_name_verb_takes_the_function_and_topic_from_flags_and_notes_a_differing_dyad_session(self):
         root = self._root()
@@ -643,7 +655,7 @@ class SeatNameTests(unittest.TestCase):
                 rc, lines = sv.seat_name_report(root, ["--function", "operate", "--topic", "host"])
         self.assertEqual(rc, 0)
         self.assertEqual(lines[0], "seat:   operate-host-23d654aa (desk; form: core)")
-        self.assertTrue(lines[2].startswith("title:  operate-host-23d654aa: terminal (") and lines[2].endswith(") - host"))
+        self.assertTrue(lines[2].startswith("title:  ") and lines[2].endswith("/host: operate desk (operate-host-23d654aa)"), lines[2])
         self.assertIn("DYAD_SESSION is 'cab-8-23d654aa'", lines[3])
     def test_name_verb_refuses_without_a_function_or_a_holder(self):
         root = self._root()
@@ -672,6 +684,54 @@ class SeatNameTests(unittest.TestCase):
     def test_system_handle_is_the_directorys_initials(self):
         self.assertEqual(sv.system_handle(Path("/tmp/x/dyad-system")), "ds")
         self.assertEqual(sv.system_handle(Path("/tmp/x/countersign")), "c")
+    def _named(self, sid, args=(), domains=None, root=None):
+        craft = mock.Mock(); craft.rules = lambda: (sv.SEAT_FORM, ("program", "engineer", "communicate", "counsel"))
+        craft.domains = lambda: domains if domains is not None else {"program": "home", "engineer": "engineering"}
+        with mock.patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": sid.rsplit("-", 1)[-1] + "-0000-4000-8000-000000000000", "DYAD_SESSION": sid}):
+            with mock.patch.object(sv.dyadlib, "find_guard", return_value=craft):
+                return sv.seat_name_report(root or self._root(), ["--system", "steward", *args])
+    def test_name_verb_prints_the_scoped_title_for_the_cos_a_secretary_and_a_desk(self):   # steward d-work #29
+        for sid, title in (("program-93412f97", "steward/home: cos (program-93412f97)"),
+                           ("program-alice-93412f97", "steward/home: cos (program-alice-93412f97)"),
+                           ("engineer-1a2b3c4d", "steward/engineering: secretary (engineer-1a2b3c4d)"),
+                           ("communicate-channels-f286a31d", "steward/channels: communicate desk (communicate-channels-f286a31d)")):
+            with self.subTest(sid=sid):
+                rc, lines = self._named(sid)
+                self.assertEqual(rc, 0, lines); self.assertEqual(lines[2], "title:  " + title)
+                self.assertEqual(sv.title_seat(title)["seat"], sid)
+        rc, lines = self._named("engineer-1a2b3c4d", ["--on", "#29"])
+        self.assertEqual(lines[2], "title:  steward/engineering: secretary (engineer-1a2b3c4d) - #29")
+    def test_a_secretary_without_a_domain_line_reads_its_function_word(self):
+        rc, lines = self._named("counsel-1a2b3c4d")
+        self.assertEqual(lines[2], "title:  steward/counsel: secretary (counsel-1a2b3c4d)")
+        rc, lines = self._named("engineer-1a2b3c4d", domains={})
+        self.assertEqual(lines[2], "title:  steward/engineer: secretary (engineer-1a2b3c4d)")
+        craft = mock.Mock(spec=["rules"]); craft.rules = lambda: (sv.SEAT_FORM, ("engineer",))   # an older craft: no domains()
+        with mock.patch.object(sv.dyadlib, "find_guard", return_value=craft):
+            self.assertEqual(sv.seat_domains(), {})
+        broken = mock.Mock(); broken.domains = mock.Mock(side_effect=ValueError("bad data"))
+        with mock.patch.object(sv.dyadlib, "find_guard", return_value=broken):
+            self.assertEqual(sv.seat_domains(), {})
+    def test_system_handle_reads_the_preference_first(self):
+        root = repo(); (root / "preferences-corpus").mkdir()
+        prefs = root / "preferences-corpus" / "PREFERENCES.md"
+        for value, want in (("steward", "steward"), ("none", sv.system_handle(Path("/x") / root.name)), ("two words", sv.system_handle(Path("/x") / root.name))):
+            with self.subTest(value=value):
+                prefs.write_text(self.PREFS.format(v="m4") + f"| system-handle | {value} | a short name, or `none` | Rule-16 |\n")
+                self.assertEqual(sv.system_handle(root), want)
+        prefs.write_text(self.PREFS.format(v="m4") + "| system-handle | steward | a short name, or `none` | Rule-16 |\n")
+        with mock.patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": "1a2b3c4d-0000-4000-8000-000000000000", "DYAD_SESSION": "engineer-1a2b3c4d"}), \
+             mock.patch.object(sv.dyadlib, "find_guard", return_value=None):
+            self.assertEqual(sv.seat_name_report(root, [])[1][2], "title:  steward/engineer: secretary (engineer-1a2b3c4d)")
+            self.assertEqual(sv.seat_name_report(root, ["--system", "ds"])[1][2], "title:  ds/engineer: secretary (engineer-1a2b3c4d)")   # --system overrides
+    def test_title_seat_reads_both_forms(self):
+        old = sv.title_seat("engineer-1537d8fb: cloud (ds) - ledger")
+        self.assertEqual((old["seat"], old["kernel"], old["system"], old["scope"], old["on"]), ("engineer-1537d8fb", "cloud", "ds", "", "ledger"))
+        new = sv.title_seat("steward/channels: communicate desk (communicate-channels-f286a31d) - operate")
+        self.assertEqual((new["seat"], new["kernel"], new["system"], new["scope"], new["role"], new["on"]),
+                         ("communicate-channels-f286a31d", "", "steward", "channels", "communicate desk", "operate"))
+        for bad in ("steward/home: cos (cos-1)", "steward/Home: cos (program-93412f97)", "steward home: cos (program-93412f97)", "dyad-system-ea"):
+            self.assertIsNone(sv.title_seat(bad), bad)
     def test_name_verb_through_main(self):
         import io, contextlib
         with mock.patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": "1537d8fb-d96b-5c89-933a-d3ee36793d70", "DYAD_SESSION": "engineer-1537d8fb"}):
@@ -965,6 +1025,17 @@ class ReconcileTests(unittest.TestCase):
         self._harness(proj, self.A, None)
         lines, (rc, _) = self._run(root, base)
         self.assertEqual(lines, ["no harness session: cos (no holder line)", "no harness session: program-59cec502"]); self.assertEqual(rc, 1)
+    def test_scoped_title_aligns_and_names_its_system(self):   # steward d-work #29: either form, by its unit name
+        for title, differs in (("ds/engineering: secretary (engineer-1537d8fb)", False),
+                               ("ds/engineer: secretary (engineer-1537d8fb) - ledger", False),
+                               ("w4/engineering: secretary (engineer-1537d8fb)", True),
+                               ("ds/home: cos (program-1537d8fb)", True)):
+            with self.subTest(title=title):
+                root, base, proj = self._env()
+                self._presence(root, "engineer-1537d8fb", self.A)
+                self._harness(proj, self.A, title)
+                lines = self._run(root, base)[0]
+                self.assertEqual(bool(lines), differs, lines)
     def test_holder_matched_by_hp_prefix(self):
         root, base, proj = self._env()
         self._presence(root, "engineer-1537d8fb", "1537d8fb")        # an 8-hex holder, as a seat's <hp>

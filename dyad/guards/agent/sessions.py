@@ -80,9 +80,16 @@ _BY_REFERENCE_NOTE = "by reference"   # #545: a hosting approval (provenance.BY_
 _MANDATE_PREFERENCE_NOTE = "mandate preference"   # #692: the grant's words copied onto a row a mandate preference opens
 # Reconcile (d-work #434, child C1 of #431): the live presence files against the harness's own session list
 # (`hostadapter.harness_sessions`), one line per mismatch — the operate seat's run-book health command, advisory, never
-# a guard failure. A title in the seat form begins with the prefix `dyad session name` prints, `<seat>: <kernel> (<system>)`,
-# followed by the end or a separator and any text — ` - <on>`, or a suffix the harness appends (observed: ` - operate`).
+# a guard failure. A title in the seat form — the one `dyad session name` printed until steward d-work #29, and still
+# read — begins with the prefix `<seat>: <kernel> (<system>)`, followed by the end or a separator and any text — ` - <on>`, or a suffix the harness appends (observed: ` - operate`).
 TITLE_FORM = re.compile(r"^(?P<seat>\S+): (?P<kernel>\S+) \((?P<system>[^()]*)\)(?:\s*[-–—|:·,]\s*(?P<on>.*))?$")
+# The scoped title (steward d-work #29): `<system>/<scope>: <role> (<unit name>)`, so a list clipped at about twenty
+# characters reads the system, then the unit's scope — `home` for the cos, a secretary's domain noun (the organization
+# craft's `domain:` lines, else its function word), a desk's topic — and the unit name, with its `<hp>`, comes last.
+# `dyad session name` prints it; `title_seat` reads it and the form above, which stays readable as history.
+SCOPED_TITLE_FORM = re.compile(r"^(?P<system>[^\s/()]+)/(?P<scope>[a-z0-9]+(?:-[a-z0-9]+)*): (?P<role>[^()]*?[^\s()]) \((?P<seat>[^\s()]+)\)(?:\s*[-–—|:·,]\s*(?P<on>.*))?$")
+SYSTEM_HANDLE = "system-handle"                 # the preference key (steward d-work #29): the system's short name in a title
+LEADER_SCOPE, LEADER_ROLE, SECRETARY_ROLE = "home", "cos", "secretary"   # the scoped title's words for the home and a secretary
 READINGS = ("no harness session", "no presence", "title differs", "stale while titled")
 FETCH_TIMEOUT = 10                              # #592 R-e (mode 07): seconds `touch` gives `git fetch` before it reports and goes on
 CLI_FLAGS = dyadlib.cli_forms("session")   # #592 R-a: {verb: its dyadlib.CLI form}, the one home of the flags this parser reads (dyad/tests/test_cli.py)
@@ -96,6 +103,7 @@ INVARIANTS = [("fields-are-five", lambda: FIELDS == ("session", "seen", "root", 
               ("declared-default-is-none", lambda: NO_SEATS == "none" and PAIRED_UNITS == "paired-units" and UNIT_KINDS[:2] == ("dyad", "solo")),
               ("retired-keys-name-their-key", lambda: RETIRED_KEYS == {"attended-seats": PAIRED_UNITS} and PAIRED_UNITS not in RETIRED_KEYS),
               ("reconcile-readings-are-four", lambda: len(set(READINGS)) == 4 and bool(TITLE_FORM.match("engineer-1537d8fb: cloud (ds) - ledger")) and not TITLE_FORM.match("dyad-system-ea")),
+              ("scoped-title-names-its-unit", lambda: SCOPED_TITLE_FORM.match("steward/channels: communicate desk (communicate-channels-f286a31d)").group("seat") == "communicate-channels-f286a31d" and not SCOPED_TITLE_FORM.match("engineer-1537d8fb: cloud (ds) - ledger") and LEADER_SCOPE == "home"),
               ("fetch-is-bounded", lambda: 0 < FETCH_TIMEOUT <= 10 and NO_LIVE_SEAT == "no live seat"),
               ("process-id-is-well-formed", lambda: bool(re.fullmatch(r"[0-9a-f]{12}", _PROCESS)))]   # crafts/syseng/rules/invariants.md
 TREE_INVARIANTS = [   # reads the DMC store, so the runner's pass only, never at import
@@ -156,11 +164,17 @@ def organization(root: Path | None = None) -> str:
     v = dyadlib.preference(ORGANIZATION, root)
     return v if v in ORGANIZATIONS else DEFAULT_ORGANIZATION
 
+def seat_guard(pkg: Path = dyadlib.PKG):
+    """The installed organization craft's seat guard, or None: entity `seat`, corpus `agent`, found by its file name,
+    `seat.py` or the cabinet's `seats.py` (the core looked for `seat.py` alone, so the craft's form was never read;
+    steward d-work #29)."""
+    return dyadlib.find_guard("agent", "seat", pkg) or dyadlib.find_guard("agent", "seats", pkg)
+
 def seat_form(pkg: Path = dyadlib.PKG) -> tuple[re.Pattern, list[str] | None, str]:
     """(form, functions, source): the installed organization craft's seat form and its standing functions (its `seat`
     guard's `rules()`, corpus `agent`), source `craft`; else the bare SEAT_FORM, no function list, source `core`. A
     craft whose data does not load gives the bare form too — the reading is advisory, so nothing here may fail."""
-    g = dyadlib.find_guard("agent", "seat", pkg)
+    g = seat_guard(pkg)
     if g is not None and callable(getattr(g, "rules", None)):
         try:
             form, functions = g.rules()
@@ -168,6 +182,28 @@ def seat_form(pkg: Path = dyadlib.PKG) -> tuple[re.Pattern, list[str] | None, st
         except (OSError, ValueError, TypeError, AttributeError, re.error):
             pass
     return SEAT_FORM, None, "core"
+
+def seat_domains(pkg: Path = dyadlib.PKG) -> dict[str, str]:
+    """{function: domain noun} from the installed organization craft's `domain:` lines (its `seat` guard's `domains()`),
+    {} without the craft or when its data does not load: the scoped title then reads the function word (steward d-work
+    #29, H4–H5). Advisory, as `seat_form` is."""
+    g = seat_guard(pkg)
+    if g is not None and callable(getattr(g, "domains", None)):
+        try:
+            return {str(k): str(v) for k, v in dict(g.domains()).items()}
+        except (OSError, ValueError, TypeError, AttributeError):
+            pass
+    return {}
+
+def title_scope(seat: dict[str, str | None], domains: dict[str, str] | None = None) -> tuple[str, str]:
+    """(scope, role) of the scoped title for a parsed unit name: the home `home`, `cos` (a leader with an operator
+    token too); a desk its topic, `<function> desk`; a secretary its function's domain noun, else the function word,
+    `secretary`."""
+    if seat["function"] == LEADER_FUNCTION:
+        return LEADER_SCOPE, LEADER_ROLE
+    if seat["topic"]:
+        return seat["topic"], f"{seat['function']} desk"
+    return (domains or {}).get(seat["function"]) or seat["function"], SECRETARY_ROLE
 
 def parse_seat(name: str, form: re.Pattern | None = None) -> dict[str, str | None] | None:
     """{function, topic, hp} when `name` is in the form, else None."""
@@ -481,15 +517,20 @@ def fence_lines(a: dict) -> list[str]:
             + [f"refused: {m}; until then this reading pairs none of its units" for m in a.get("retired", [])])
 
 def system_handle(root: Path) -> str:
-    """The system's short handle in a session title, `(ds)` for dyad-system: the initials of the repository
-    directory's hyphenated name, or `--system` on the command line."""
+    """The system's short handle in a session title: the preference `system-handle` when the system sets one (steward
+    d-work #29: the initials moved with the checkout's directory, `tdss` in one and `wb` in a worktree), else the
+    initials of the repository directory's hyphenated name, `ds` for dyad-system; `--system` on the command line
+    overrides both."""
+    v = (dyadlib.preference(SYSTEM_HANDLE, Path(root)) or "").strip()
+    if v and v != "none" and not re.search(r"[\s/()]", v):
+        return v
     return "".join(part[0] for part in Path(root).resolve().name.split("-") if part) or "system"
 
 def seat_name_report(root: Path, args: list[str]) -> tuple[int, list[str]]:
     """`dyad session name [--function f] [--topic t] [--hp h] [--system s] [--on text]`: (exit code, lines). The seat
     name from the environment — the function and topic from the flags, else from `DYAD_SESSION` when it is in the
-    form; the `<hp>` from the holder's id — and the harness session title to set, `<seat>: <kernel> (<system>) -
-    <on>`, for the Operator to paste or compare (the organization craft's `rules/naming.md` §3). Prints only; the
+    form; the `<hp>` from the holder's id — and the harness session title to set, the scoped title
+    `<system>/<scope>: <role> (<seat>)`, ` - <on>` after it when `--on` is given (steward d-work #29), for the Operator to paste or compare (the organization craft's `rules/naming.md` §3). Prints only; the
     hosting is The World (Rule-14) and nothing here sets a title."""
     opts, i = {}, 0
     while i < len(args):
@@ -515,11 +556,11 @@ def seat_name_report(root: Path, args: list[str]) -> tuple[int, list[str]]:
     parsed = parse_seat(seat, form)
     if parsed is None:
         return 2, [f"{seat!r} is outside the form <function>[-<topic>]-<hp> ({source})"]
-    kernel = host_line().split()[0]
-    on = opts.get("on") or topic or function
+    scope, role = title_scope(parsed, seat_domains())
+    title = f"{opts.get('system') or system_handle(root)}/{scope}: {role} ({seat})" + (f" - {opts['on']}" if opts.get("on") else "")
     lines = [f"seat:   {seat} ({seat_kind(parsed, functions)}; form: {source})",
              f"holder: {h or '(none reported)'}",
-             f"title:  {seat}: {kernel} ({opts.get('system') or system_handle(root)}) - {on}"]
+             f"title:  {title}"]
     if os.environ.get("DYAD_SESSION") and os.environ["DYAD_SESSION"] != seat:
         lines.append(f"note:   DYAD_SESSION is {os.environ['DYAD_SESSION']!r}; the presence file keeps that name until the seat is retaken")
     return 0, lines
@@ -620,12 +661,15 @@ def shares_checkout(s: dict[str, str], here: str, me_host: str | None = None, me
     return True
 
 def title_seat(title: str, form: re.Pattern | None = None) -> dict[str, str] | None:
-    """{seat, kernel, system, on} when a harness session title is in the seat form `dyad session name` prints — its
-    seat a name in the organization's form — else None."""
-    m = TITLE_FORM.match(title or "")
-    if not m or parse_seat(m.group("seat"), form) is None:
-        return None
-    return {k: m.group(k) or "" for k in ("seat", "kernel", "system", "on")}
+    """{seat, kernel, system, scope, role, on} when a harness session title is in either form — the scoped title
+    `dyad session name` prints, `<system>/<scope>: <role> (<unit name>)` (steward d-work #29; its kernel ``), or the
+    seat form before it, `<seat>: <kernel> (<system>)` (its scope and role ``) — its seat a name in the organization's
+    form; else None. The key `seat` holds the unit name in both."""
+    for f in (SCOPED_TITLE_FORM, TITLE_FORM):
+        m = f.match(title or "")
+        if m and parse_seat(m.group("seat"), form) is not None:
+            return {k: (m.group(k) or "") if k in f.groupindex else "" for k in ("seat", "kernel", "system", "scope", "role", "on")}
+    return None
 
 def _holder_match(h: str, ids: list[str]) -> str | None:
     """The harness session id a presence `holder` names: the full id, or its first HP_LEN hex as a seat's `<hp>`."""
@@ -641,10 +685,11 @@ def reconcile(root: Path | None = None, harness: list[dict] | None = None, now: 
         matches no harness session;
       `no presence: <title>` — a harness session titled in the seat form whose seat has no live presence file and
         which no live presence file holds;
-      `title differs: <seat> (<title>)` — the holder's harness session title does not begin with the prefix
-        `dyad session name` prints, `<seat>: <kernel> (<system>)` — the kernel compared when the presence file records
-        its host, the system the main checkout's handle (`system_handle`) — followed by the end or a separator; what
-        follows the separator (`- <on>`, a harness suffix) is never compared;
+      `title differs: <seat> (<title>)` — the holder's harness session title is in neither form `title_seat` reads —
+        the scoped `<system>/<scope>: <role> (<seat>)` `dyad session name` prints, or the earlier `<seat>: <kernel>
+        (<system>)` — or names another seat, or another system than the main checkout's handle (`system_handle`); the
+        kernel compared when the title carries one and the presence file records its host; the scope, the role and
+        what follows a separator (`- <on>`, a harness suffix) are never compared;
       `stale while titled: <seat>` — a presence file past the stale window whose holder's harness session still
         carries the seat's own seat-form title.
     Advisory: the remedy is the writer's (the seat touches; the program retitles or closes), never this reading's."""
@@ -673,7 +718,7 @@ def reconcile(root: Path | None = None, harness: list[dict] | None = None, now: 
             continue
         claimed_ids.add(hid)
         kernel = (s.get("host") or "").split()[:1]
-        if t is None or t["seat"] != name or t["system"] != system or (kernel and t["kernel"] != kernel[0]):
+        if t is None or t["seat"] != name or t["system"] != system or (kernel and t["kernel"] and t["kernel"] != kernel[0]):
             out.append(f"title differs: {name} ({titles[hid] or 'no title recorded'})")
     for hid in ids:
         t = title_seat(titles[hid], form)
