@@ -14,3 +14,4 @@ The rows are written with the craft's rules.
 | bound repository | the repository a member's dyad runs in, readable by every other member, or `private` with a public one bound in its place | membership |
 | channel | one channel entry, `registry/channels/<channel>.md`, with its policy slots (admission, posting, monitor, limits, decision-rights), changed only by its creator | membership |
 | fence | the channels repository's world-facing boundary: every post shown whole before it is sent, and the guard's refusal of credential shapes, private names by hash and disposition shapes | fence |
+| contribution route | how a change from another dyad system lands in the reference (`dmc:contribution-route`): entered only by a channel post, a back-port's commits fetched from the sender's public bound repository and applied with their author and `Signed-off-by:` kept, and landed only by the steward's merge on its operator's done-`Y` | membership |

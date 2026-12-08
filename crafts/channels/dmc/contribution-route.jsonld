@@ -1,0 +1,70 @@
+{
+  "@context": [
+    "https://schema.org",
+    {
+      "dyad": "urn:dyad:term:"
+    }
+  ],
+  "@id": "urn:dyad:dmc:channels/contribution-route",
+  "@type": [
+    "DefinedTermSet",
+    "dyad:DecisionCriterion"
+  ],
+  "identifier": "contribution-route",
+  "name": "Contribution route",
+  "description": "Decides how a change from another dyad system enters the reference and lands there, after the Linux kernel's process: one tree of record, one way in, one merge point, the contributor's authorship kept and certified per commit by the Developer Certificate of Origin's Signed-off-by: trailer. Every change enters by a channel post (request, back-port or issue), never by a push or a pull request to the reference: no member pushes to the reference. It lands only by the steward's merge on its operator's done-Y, executed by the steward's agent through the merge verb or the hosting's API; the operator's hand merge is the fallback only when the agent's harness refuses, reported in the completion evidence. The agent never writes a Signed-off-by: for the operator (Rule-2): the steward's done-Y, in its ledger, is the certification, and its trailers point to it. Delegated review (a member trusted for one craft prepares and reviews, then submits upward by the channel, as MAINTAINERS and subsystem trees do) is deferred until contributions wait longer than one release cycle or come from three or more members.",
+  "dyad:decides": "How does this admitted contribution from another dyad system land in the reference, if at all?",
+  "dyad:inputs": [
+    "the channel post, read at its path in the channels clone, and its kind",
+    "the operator's disposition of the intake it carries",
+    "for a back-port: each referenced commit, fetched from the sender's public bound repository, and its Signed-off-by: trailer",
+    "for a back-port: the licence release the post names"
+  ],
+  "hasDefinedTerm": [
+    {
+      "@type": "DefinedTerm",
+      "termCode": "refuse",
+      "name": "refuse",
+      "dyad:when": "the operator answers N to the intake",
+      "dyad:then": "nothing is applied; a reply post may say so, asked as its own posting question",
+      "dyad:effect": "settles"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "return-missing",
+      "name": "return the missing part",
+      "dyad:when": "a back-port whose commit cannot be fetched from the sender's public bound repository, a commit without the contributor's Signed-off-by:, or a post without its licence release",
+      "dyad:then": "nothing is applied; a reply post names the missing part to the sender (channel-post.md), and the contribution may come again whole",
+      "dyad:effect": "settles"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "implement",
+      "name": "implement it here",
+      "dyad:when": "an admitted request or issue, which carries no commit to apply",
+      "dyad:then": "the steward builds it in a d-work of its own, crediting the sender with a Suggested-by: (request) or Reported-by: (issue) trailer naming <system>:<unit>, and adds the Link: and Steward-d-work: trailers; it lands by the steward's merge on its operator's done-Y",
+      "dyad:effect": "asks"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "apply",
+      "name": "apply the contributed commit",
+      "dyad:when": "an admitted back-port whose every commit is fetchable from the sender's public bound repository and carries the contributor's Signed-off-by:, the post's licence release present",
+      "dyad:then": "the steward applies each commit keeping its author (cherry-pick or am), adds the trailers Link: <the channel message's path>, Steward-d-work: #<id> and Tested-by: <steward system> (evidence <sha256>), puts any change of its own in separate commits after them, never editing the contributor's, and lands it by the steward's merge on its operator's done-Y",
+      "dyad:effect": "asks"
+    }
+  ],
+  "dyad:precedence": "refuse, then return the missing part, then implement it here, then apply the contributed commit.",
+  "dyad:default": "return the missing part",
+  "dyad:judgedBy": {
+    "dyad:kind": "inference",
+    "dyad:implementation": null
+  },
+  "isPartOf": "urn:dyad:craft:channels",
+  "dyad:home": "rules/membership.md",
+  "dyad:alsoIn": [
+    "playbooks/channel-inbound.md",
+    "dmc/backport-post.jsonld"
+  ],
+  "dyad:owner": "channels:membership"
+}

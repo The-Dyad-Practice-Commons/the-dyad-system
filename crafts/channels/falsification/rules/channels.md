@@ -112,3 +112,26 @@ operator, provenance #27 entry 1).
 
 **Verdict:** the claim **survives as narrowed** by J1, J2 and J5. **Survivor:** P8a of `channel-post.md`, C1 of
 `channel-monitor.md`, the `questions:` slot of `templates/channel.md` and §2 of `rules/channels.md`.
+
+## Amendment (steward d-work #34): the contribution route, aligned with the Linux kernel's process
+
+Claim: a contribution to the reference from another dyad system should follow the Linux kernel's process — one tree of
+record, one way in, one merge point, authorship kept, the Developer Certificate of Origin's `Signed-off-by:` and review
+trailers (the operator's words, the-dyad-system-steward provenance #34 entry 1: "formalize this contribution to align
+with Linux").
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| K1 | **The kernel's model fits a system of dyads.** | **Survives, scoped** | One tree, one way in and one merge point are the dyad's own (Rule-2, Rule-3 Intake, `decision-rights: none`); a mailing list is a channel. |
+| K2 | **Authorship can be kept.** | **Survives, scoped** | The back-port channel forbids pasted code (M9), so the commit must be fetchable: from the sender's public bound repository; a private member binds a public one to contribute (`membership.md` §2). A post naming a commit no reader can fetch is `missing-part`. |
+| K3 | **The licence release suffices.** | **Refuted** | It is per post; the DCO is per commit and travels with it in the history. Both are required: the post's release and each commit's `Signed-off-by:`. |
+| K4 | **The steward signs off as the kernel maintainer does.** | **Refuted** | A `Signed-off-by:` is a person's certification, and the agent writes the commit; it would sign as the operator (Rule-2). The steward adds `Link:` and `Steward-d-work:` trailers, the ledger's done-`Y` the certification. |
+| K5 | **The steward re-authors contributions (the practice until now).** | **Refuted** | It drops the contributor from the history, which the kernel never does. The steward applies, then puts its own commits after. |
+| K6 | **Delegated review now.** | **Refuted** | One contributor so far; deferred, opened when contributions wait longer than one release cycle or come from three or more members. |
+| K7 | **Who presses merge.** | **Survives** | The route names the executor: the steward's agent, by the merge verb or the hosting's API; the operator's hand merge only as the fallback when the agent's harness refuses, reported in the completion evidence. |
+| K8 | **A merge window and a release cadence too.** | **Refuted, scoped** | Releases stay one d-work each, asked; a cadence is a separate question, stated and not carried. |
+| K9 | **The channels repository's `CONTENT-RULES.md` changes here.** | **Refuted** | It is a post in another repository, asked as its own posting question; proposed after the release. |
+
+**Verdict:** the claim **survives as narrowed** by K2, K3, K4 and K6. **Survivor:** `dmc:contribution-route`
+(`../../dmc/contribution-route.jsonld`), §5 of `../../rules/membership.md`, step I8 of
+`../../playbooks/channel-inbound.md`, and the sign-off in `dmc:backport-post`'s `fits` and `missing-part`.
