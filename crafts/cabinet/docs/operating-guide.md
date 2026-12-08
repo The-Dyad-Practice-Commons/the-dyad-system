@@ -159,6 +159,10 @@ on it but the cos, which relays and moves on, so it can spend its time instead o
 carry neither key, a dyad unit runs `responsive` and a solo one `efficient`. The posture never moves an
 act between units — the charter does (§4) — and the cos's availability rule (§2) holds under every value.
 
+**Until a function's unit opens** (steward #30), the home works that charter's domain itself, inside the charter's
+fence and escalations: a charter row is never the trigger to open its unit — outstanding work is (§11, Step 1), and
+then `dmc:unit-lifecycle`'s Seat a function opens it.
+
 **Opening a monitor unit (#682).** A unit whose one job is to watch a stream opens by its own play-book,
 `../playbooks/monitor-unit.md` (`dmc:monitor-setup`), which cites this section for the steps every unit shares.
 
@@ -432,7 +436,7 @@ against the files a plan touches and the acts it names, decide who executes it, 
 or which session: the requester, when its own fence covers the whole plan; one other unit, when one fence does; a
 split by lane, one unit per lane, when no one fence covers it all; a charter gap, when a path lies in no fence, its
 lane going to the unit that last wrote it while you are asked the charter edit; or a new unit, when no charter's
-domain covers a lane, which `dmc:unit-lifecycle` then decides. The home is never the executor (§2). The record
+domain covers a lane, which `dmc:unit-lifecycle` then decides. The home executes a row only while the charter that covers it has no open unit, inside that charter's fence and escalations, saying so in the row's completion evidence; once the unit opens the home is never the executor (§2; steward d-work #30). The record
 informs; every charter edit and every unit opened stays yours (§5).
 
 **Step 0: find what is holding the work up.** The board's `waiting-on` field and its age already show this (§2).
@@ -471,7 +475,7 @@ you dispose every unit opened, re-seated, re-homed or retired (§5), each by its
 | outcome | when | what changes |
 |---|---|---|
 | Use an idle unit | a live unit of the function whose charter covers the work owns no row that is not terminal | the work is relayed to it; nothing opens |
-| Re-seat a function | the function's charter row exists and its unit has gone | a new session takes `<function>-<hp>`; your preferences PR changes the mandates row's seat name; the board's unit table gains the new name; the old presence file stays as history |
+| Seat a function | the function's charter row exists and its unit has gone or never opened | a new session takes `<function>-<hp>`; your preferences PR changes the mandates row's seat name to the opened name; the board's unit table gains the new name; the old presence file stays as history |
 | Open a desk | the work is inside an existing charter, the function's unit is busy, and the work is a topic or a host of its own | a desk under that secretary's charter and ceiling (§9) |
 | Open a new function | no charter's domain covers the work, or covering it would widen a charter (§4) | your mandates row first, then the unit opens as a solo (§3); pairing it is your separate act |
 | Re-home its rows | a unit is to end and still owns rows that are not terminal | the tidy play-book's re-home act (`playbooks/session-tidy.md`, `dmc:session-tidy`, #669) |
@@ -481,7 +485,7 @@ you dispose every unit opened, re-seated, re-homed or retired (§5), each by its
 **Opening reads the host, never the span.** Before any outcome that adds a session, read the host's capacity: for
 cloud sessions, how many run at once under the account and its rate-limit state; on a workstation, its CPU and
 memory. No number is fixed. At capacity, use an idle unit or subagents, or retire an idle unit first. Then the first
-that applies: an idle unit, a re-seat, a desk, a new function. Ending, re-home before retiring. The dyad span, at
+that applies: an idle unit, a seated function, a desk, a new function. Ending, re-home before retiring. The dyad span, at
 most seven, is read only when a unit is to be paired, and a long board is never a ground to retire a unit (§2).
 
 **Ending a unit** is the unit and session tidy play-book's (`playbooks/session-tidy.md`, dyad-system #669): its census
@@ -489,7 +493,8 @@ classes each of this system's units and sessions by `dmc:session-tidy`, and its 
 unit with its six changes, archive or retitle its session, each on your `Y` to one batch question. The census never
 touches a session of the account that is not this system's.
 
-A re-seat changes the same mandates cell to the new name, and keeps the old holder's presence file.
+Seating a function changes the same mandates cell to the new name: from the placeholder `<function>-<hp>` on a first
+opening, from the old name on a re-seat, which keeps the old holder's presence file.
 
 ## 12. Attention and organization (dyad-system #560)
 What this organization does for your attention, and what it does not, as falsified in plan #560 (C1–C7) with the

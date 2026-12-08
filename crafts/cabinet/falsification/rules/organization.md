@@ -421,3 +421,27 @@ charter's domain and fence cover the work" as its input.
 cut, which tags `cabinet-v0.8.0`.
 
 Disposition: see ledger #732.
+
+## Amendment — steward d-work #30 (2026-12-08: a chartered function's first unit)
+**Claim (the steward operator's question on plan #30, "is the `dmc` clear for when new units are opened?"; plan
+revision 2):** with charters written and no unit open, the cabinet's records say when a chartered function's unit opens,
+who works it until then, and which functions a unit may hold.
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| U1 | `unit-lifecycle` opens a chartered function's first unit. | **Refuted** | `re-seat` needed "its unit has gone" and `new-function` "no charter's domain covers the work"; a charter whose unit never opened fit neither and fell to `keep`, which opens nothing. The outcome is named "Seat a function", its `when` reads "gone or never opened", its `then` covers a first opening; its termCode stays `re-seat`, which #649's precedents and the decision log carry. Effect and precedence unchanged. |
+| U2 | The records say who works an unopened function. | **Refuted** | Only the Guide's one-pair case did, under `organization: flat`. One sentence in `unit-lifecycle`'s description and the Guide §3: until a function's unit opens, the home works that charter's domain inside its fence and escalations. |
+| U3 | `seat-function` lists every function. | **Refuted** | It had no `communicate`, which `seats_rules.txt` lists. The outcome is added, and §4 names `communicate` beside the seven as an instance's own (attack 63), so the record's home names every outcome. |
+| U4 | Scale-out still decides when. | **Survives** | A charter is never the trigger; outstanding work is. Stated in the Guide §3. |
+
+| V1 | U2 and `executor-unit` (#732) can both stand. | **Refuted** | `executor-unit` said the home executes no plan; U2 has the home work an unopened charter. A reader cannot obey both. |
+| V2 | Drop U2: every planned row opens its function's unit. | **Refuted, scoped** | Coherent, but a charter would trigger a unit before `scale-out` judged any need, against U4; the steward had executed every row at the home. |
+| V3 | `executor-unit` admits the home while the covering charter has no open unit. | **Survives, scoped** | Its description and `one-unit`'s `then` say so: inside that charter's fence and escalations, stated in the row's completion evidence, Seat a function offered when `scale-out` reads a need; no outcome added or removed. The Guide §11 matches. |
+| V4 | The steward's past rows breached `executor-unit`. | **Confirmed** | An incident of the steward's, recorded in its own log. |
+
+**Coherence:** settled by V3 (plan #30 revision 3): the home executes only in the gap before a covering charter's unit
+opens.
+
+**Survivor:** `dmc/unit-lifecycle.jsonld` (U1, U2), `dmc/seat-function.jsonld` (U3), `dmc/scale-out.jsonld`'s pointer
+wording, `dmc/executor-unit.jsonld` (V3), the Guide §3 and §11, `rules/organization.md` §4's `communicate` sentence. `VERSION` 0.9.2 → 0.9.3.
+Disposition: see the steward ledger, d-work #30.
