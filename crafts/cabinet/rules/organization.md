@@ -105,6 +105,9 @@ operator watches on its board — verbs for flows, a noun for the portfolio:
 | `operate` | secretary | the host: read-before-act, classes, ops scripts the operator runs, run-books, change-log rows, the services behind boards; host documents older than the running kernel and presence past the stale window (#433) | the sysadmin craft's whole practice, delivered by the unit and executed by the operator |
 | `orchestrate` | secretary | the d-work play-book's orchestration layer for every row the home routes: dispatch by inbox relay, collect reports, verify heads and evidence, judge departures and incidents, draft the completion evidence and the Done question for the home to present (#557) | orchestrates, never authors: ledger-only commits to the board and the inbox, read-only over the tree, no branch, PR or merge of its own; accretes nothing |
 
+`communicate` — the communications domain: the public channels, their registry, policy and joining guide, and every
+post, each drafted for the operator's posting `Y` — is a function `guards/seats_rules.txt` lists beside the seven, an
+instance's own (attack 63), and `dmc/seat-function.jsonld` names it so a unit holding it is read (steward #30).
 A system adopts the seven by copying the template; it renames, drops or adds a function by editing its own table —
 the craft ships the default, never the instance.
 

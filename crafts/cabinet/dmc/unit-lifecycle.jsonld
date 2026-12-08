@@ -12,8 +12,8 @@
   ],
   "identifier": "unit-lifecycle",
   "name": "Unit lifecycle: which unit, and when one ends",
-  "description": "After scale-out says a solo is needed, which unit takes the work, or that a unit is kept. A unit's ending, re-homing its rows and retiring it, is classed at the tidy census and acted on by dmc:session-tidy (#669); its two outcomes here only point there.",
-  "dyad:decides": "Use an idle unit, re-seat a function, open a desk, open a new function, or keep the unit? (A unit's ending is dmc:session-tidy's.)",
+  "description": "After scale-out says a solo is needed, which unit takes the work, or that a unit is kept. A unit's ending, re-homing its rows and retiring it, is classed at the tidy census and acted on by dmc:session-tidy (#669); its two outcomes here only point there. Until a function's unit opens, the home works that charter's domain inside the charter's fence and escalations (steward #30).",
+  "dyad:decides": "Use an idle unit, seat a function, open a desk, open a new function, or keep the unit? (A unit's ending is dmc:session-tidy's.)",
   "dyad:inputs": [
     "scale-out's answer: a solo is needed, and for which work",
     "the mandates table: which charter's domain and fence cover the work, and its ceiling",
@@ -35,9 +35,9 @@
     {
       "@type": "DefinedTerm",
       "termCode": "re-seat",
-      "name": "Re-seat a function",
-      "dyad:when": "the function's charter row exists and its unit has gone",
-      "dyad:then": "a new session takes <function>-<hp>, with its registration row; the operator's preferences PR changes the mandates row's seat name; the board's unit table gains the new name; paired-units changes only if it names the old full name; the old presence file stays as history; the old harness session is archived once the operator has acknowledged it",
+      "name": "Seat a function",
+      "dyad:when": "the function's charter row exists and its unit has gone or never opened",
+      "dyad:then": "a new session takes <function>-<hp>, with its registration row; the operator's preferences PR changes the mandates row's seat name to the opened name (from the placeholder <function>-<hp> on a first opening, from the old name on a re-seat); the board's unit table gains the new name; paired-units changes only if it names the old full name; on a re-seat the old presence file stays as history and the old harness session is archived once the operator has acknowledged it; on a first opening the home hands the charter's work in flight to the new unit by inbox relay",
       "dyad:effect": "asks"
     },
     {
@@ -81,7 +81,7 @@
       "dyad:effect": "settles"
     }
   ],
-  "dyad:precedence": "Opening, after scale-out: read the host's capacity before any outcome that adds a session; at capacity, use an idle unit or subagents, or retire an idle unit first (by the tidy play-book). Then use an idle unit, re-seat a function, open a desk, open a new function: the first that applies. The dyad span is read only for pairing, and a long board is never a ground to retire a unit. Ending (re-home before retiring) is dmc:session-tidy's order.",
+  "dyad:precedence": "Opening, after scale-out: read the host's capacity before any outcome that adds a session; at capacity, use an idle unit or subagents, or retire an idle unit first (by the tidy play-book). Then use an idle unit, seat a function, open a desk, open a new function: the first that applies. The dyad span is read only for pairing, and a long board is never a ground to retire a unit. Ending (re-home before retiring) is dmc:session-tidy's order.",
   "dyad:default": "Keep it",
   "dyad:judgedBy": {
     "dyad:kind": "inference",

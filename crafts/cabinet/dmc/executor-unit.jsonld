@@ -12,12 +12,12 @@
   ],
   "identifier": "executor-unit",
   "name": "Executor unit: who executes a planned row",
-  "description": "Which unit or units execute a planned row, read from the charters' write fences (the mandates table) against the files the plan touches and the acts it names, before dmc:scale-out and dmc:unit-lifecycle decide how many units and which session. The home executes no plan, so it is never an outcome; a requesting unit executes only where its own fence covers the whole plan.",
+  "description": "Which unit or units execute a planned row, read from the charters' write fences (the mandates table) against the files the plan touches and the acts it names, before dmc:scale-out and dmc:unit-lifecycle decide how many units and which session. The home executes a plan only while no unit of a charter that covers it is open, inside that charter's fence and escalations, and says so in the row's completion evidence (steward d-work #30); it is never an outcome of its own; a requesting unit executes only where its own fence covers the whole plan.",
   "dyad:decides": "Who executes this planned row: the requester, one other unit, a split by lane, or none yet, and at what cost in questions?",
   "dyad:inputs": [
     "the plan's files touched and the acts it names (a host action, a release, a preference value)",
     "each charter's fence and escalations, from the mandates table",
-    "the home's exclusion: the home executes no plan (Rule-3 Scope; the program charter)",
+    "the home's exclusion: the home executes no plan while a unit of a covering charter is open (Rule-3 Scope; the program charter; steward d-work #30)",
     "the requesting unit, if a unit's request opened the row",
     "for a path no fence covers, the done rows whose PRs last wrote that path, and the unit that wrote it"
   ],
@@ -35,7 +35,7 @@
       "termCode": "one-unit",
       "name": "one other unit",
       "dyad:when": "one charter's fence, not the requester's, covers every path and every act",
-      "dyad:then": "that charter's unit executes the row; dmc:unit-lifecycle says which session holds it",
+      "dyad:then": "that charter's unit executes the row; dmc:unit-lifecycle says which session holds it; while that charter's unit has not opened, the home executes it inside the charter's fence and escalations, and dmc:unit-lifecycle's Seat a function is offered when dmc:scale-out reads a need (steward d-work #30)",
       "dyad:effect": "settles"
     },
     {

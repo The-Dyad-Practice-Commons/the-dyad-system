@@ -63,6 +63,13 @@
     },
     {
       "@type": "DefinedTerm",
+      "termCode": "communicate",
+      "name": "communicate",
+      "dyad:when": "the communications domain: the public channels, their registry, policy and joining guide, and every post",
+      "dyad:then": "a secretary over the channels, drafting every post for the operator's posting Y, never posting on its own"
+    },
+    {
+      "@type": "DefinedTerm",
       "termCode": "orchestrate",
       "name": "orchestrate",
       "dyad:when": "the d-work play-book's orchestration layer for every row the home routes",
