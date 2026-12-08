@@ -73,6 +73,12 @@ class CraftCliTests(unittest.TestCase):
         for bad in ("Zzz", "1x", "a_b", "dyad-operator"):
             r = dyad(self.dst, "new", bad); self.assertEqual(r.returncode, 2, bad)
         r = dyad(self.dst, "new"); self.assertEqual(r.returncode, 2)
+        self.assertFalse((d / "LICENSE").exists())   # no repository licence, none copied
+    def test_new_copies_the_repository_licence(self):
+        """steward #19: `craft new` carries the repository's LICENSE at the craft root, byte for byte."""
+        (self.dst / "LICENSE").write_text("BSD Zero Clause License\n\ntext\n")
+        r = dyad(self.dst, "new", "lic"); self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual((self.dst / "crafts" / "lic" / "LICENSE").read_text(), "BSD Zero Clause License\n\ntext\n")
     def test_list_authored_and_core(self):
         r = dyad(self.src, "list")
         self.assertEqual(r.returncode, 0, r.stderr)

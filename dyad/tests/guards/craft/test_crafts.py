@@ -14,7 +14,7 @@ cg = dyadlib.load_guard("craft", "crafts")
 PKG = dyadlib.PKG
 
 GUARD = 'ENTITY, CORPUS, TRANSACTION = "widget", "workstation", False\nFIELDS = ("a",)\ndef check_package(root): return []\n'
-CRAFT = {"VERSION": "0.1.0\n", "rules/r.md": "# r\n\nThe operator keeps the widget.\n", "rules/README.md": "the Agent reads every file here\n",
+CRAFT = {"VERSION": "0.1.0\n", "LICENSE": "BSD Zero Clause License\n", "rules/r.md": "# r\n\nThe operator keeps the widget.\n", "rules/README.md": "the Agent reads every file here\n",
          "vocabulary/CRAFT.md": "# v\n\n| term | definition | rule |\n|---|---|---|\n| widget | a thing | r |\n",
          "templates/CHANGELOG.md": "# Host change log\n", "guards/w.py": GUARD, "docs/d.md": "# d\n", "falsification/rules/r.md": "# rec\n"}
 
@@ -53,6 +53,10 @@ class CraftGuardTests(unittest.TestCase):
         (self.craft() / "VERSION").unlink(); self.assertIn("crafts/fx/VERSION: missing", fails(check(self.r)))
         (self.craft() / "VERSION").write_text("v1\n"); self.assertTrue(any("not one MAJOR.MINOR.PATCH" in f for f in fails(check(self.r))))
         (self.craft() / "VERSION").write_text("1.0.0\n2.0.0\n"); self.assertTrue(any("not one MAJOR.MINOR.PATCH" in f for f in fails(check(self.r))))
+    def test_licence_missing_warns_not_fails(self):
+        """steward #19: a craft without LICENSE at its root warns — an authored craft may carry another licence or none."""
+        (self.craft() / "LICENSE").unlink(); msgs = check(self.r)
+        self.assertEqual(fails(msgs), []); self.assertIn("warning: crafts/fx: no LICENSE at the craft root — its export and install carry no licence", msgs)
     def test_host_string_fails(self):
         (self.craft() / "docs/d.md").write_text(f"backups live in {HOME}/b\n")
         self.assertTrue(any(f"docs/d.md: host-specific string '{MARK}' inside a craft" in f for f in fails(check(self.r))), check(self.r))

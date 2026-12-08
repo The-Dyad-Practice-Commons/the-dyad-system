@@ -32,7 +32,9 @@ dyad system without clashes or hand-editing.
    `dyad-operator` — what this Rule called *the package* — is the one craft every system has; its
    root is `dyad/`; the falsification records of Rules travel with it (`falsification/rules/`, A6).
    A **Tended craft** is any other craft; its root is `crafts/<craft>/` (zone `craft`, Rule-1).
-   Every craft is one directory tree with one root (a craft corpus, Rule-1). The guards live under
+   Every craft is one directory tree with one root (a craft corpus, Rule-1), and that root holds the licence the craft
+   is distributed under, `LICENSE`, so its export and install carry it (the craft guard warns on one without; steward
+   #19). The guards live under
    `dyad/guards/<corpus>/`, one module per entity kind beside its data, and a Tended craft's under
    `crafts/<craft>/guards/` (the layout and the guard contract: `crafts/sysarch/rules/guards.md`).
    The instance is never inside a craft: `package.py check` refuses host-specific strings and
@@ -231,6 +233,8 @@ one table every `dyad` form is read through 2026-11-05 (d-work #606, stating #59
 `../falsification/rules/rule-3-d-work.md`, amendment #606. Property 2's purpose ground is judged on the craft's own tree, and the identity record's
 path is corrected, 2026-11-10 (d-work #663): with no evidence named, a bundling decision had been left to wait on an
 instance event, season 1's episode 0 (#514); see
-`../falsification/rules/rule-11-distribution-structure.md`, amendment #663.
+`../falsification/rules/rule-11-distribution-structure.md`, amendment #663. Property 1 gains the craft's licence at its
+root 2026-12-08 (steward d-work #19): an archive or install of one craft carried no licence text, the 0BSD grant staying
+at a repository root the receiving system never sees; see the same record, amendment steward #19.
 
 Set: System Requirements (kernel; content: crafts/sysarch/rules/distribution.md, crafts/syseng/rules/idempotence.md, crafts/syseng/rules/determinism.md).
