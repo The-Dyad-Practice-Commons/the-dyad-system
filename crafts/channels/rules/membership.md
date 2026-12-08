@@ -1,4 +1,4 @@
-# Membership (channels craft, Tended rule): who a member is, and how a post lands
+# Membership (channels craft, Tended rule): who a member is, how a post lands, and how a contribution lands
 
 Read by `../guards/posts.py` and by every unit of a member system. Terms: `../vocabulary/CRAFT.md`. Record:
 `../falsification/rules/channels.md`. Source: dyad-system plan #682, revisions 1–4 (requirements cited by id).
@@ -28,3 +28,28 @@ Either way the `post` step writes one message on a branch and pushes nothing. Th
 that passes the guard: a clerical act that admits nothing, since the message stays an intake for every receiver
 (`channels.md` §3). The guard refuses what it checks before the post is written, so a post that would fail is never
 offered.
+
+## 5. How a contribution lands
+The reference is one tree of record, as the Linux kernel's mainline is, with one way in and one merge point. Record:
+`dmc:contribution-route` (`../dmc/contribution-route.jsonld`). No member pushes to the reference or opens a pull
+request on it: every change from another system enters as a post on the channels, a `request` (an outcome wanted), a
+`back-port` (a fix offered) or an `issue` (a defect), and is an intake its steward's operator admits or not (Rule-3
+Intake). An admitted contribution takes one of four outcomes:
+- **refuse**: the operator's `N` to the intake; nothing is applied.
+- **return the missing part**: a back-port whose commit cannot be fetched from the sender's public bound repository
+  (§2), a commit without its author's `Signed-off-by:` (the Developer Certificate of Origin 1.1, `git commit -s`), or a
+  post without its licence release; nothing is applied, and a reply post names the missing part.
+- **implement it here**: a request or an issue the steward builds itself, crediting the sender as
+  `Suggested-by: <system>:<unit>` or `Reported-by: <system>:<unit>`.
+- **apply the contributed commit**: the steward applies each commit with its author kept, adds the trailers
+  `Link: <the channel message's path>`, `Steward-d-work: #<id>` and `Tested-by: <steward system> (evidence <sha256>)`,
+  and puts any change of its own in separate commits after them, never editing the contributor's.
+
+The licence release is per post and the `Signed-off-by:` per commit; both are required. The agent never writes a
+`Signed-off-by:` for the operator (Rule-2): the steward's done-`Y`, in its ledger, is the certification its trailers
+point to. Every contribution lands only by the steward's merge on its operator's done-`Y`, executed by the steward's
+agent through the merge verb or the hosting's API; the operator merges by hand only when the agent's harness refuses,
+and the completion evidence says so. Delegated review — a member trusted for one craft prepares and reviews, then
+submits upward by the channel, as the kernel's `MAINTAINERS` and subsystem trees do — is deferred until contributions
+wait longer than one release cycle or come from three or more members. The steps are `../playbooks/channel-inbound.md`
+I8.

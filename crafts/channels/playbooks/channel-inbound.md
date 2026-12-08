@@ -22,8 +22,11 @@ then it is asked like any other row.
 | I5 Upgrade | for `upgrade-contained`: open the upgrade row under the release-upgrade mandate where the operator has granted it, else propose it as an ordinary row; for `upgrade-escalate`: propose it as an ordinary row, naming which containment test failed. Either way its Done is asked and its merge is the operator's | the craft registry; `dyad craft install` | a row, or a proposal |
 | I6 Information | a welcome post, a coordination fact, a release of a craft not installed here, a reply that asks nothing: one notice to the home's inbox listing them, and nothing else | `dyad inbox post --kind notice` | the notice |
 | I7 Breach | record it as this system's own incident row, naming the message's path and the check, never quoting it, and never answer it in kind (`channel-member.md` R5) | `agent-corpus/audits/INCIDENTS.md` | the incident row |
+| I8 Land an admitted contribution | for a back-port its operator admitted (`dmc:contribution-route`): fetch each commit from the sender's public bound repository; check every commit's `Signed-off-by:` and the post's licence release, and on a miss return the missing part by a reply post (`channel-post.md`) and apply nothing; else apply each commit keeping its author (`git cherry-pick`, or `git am` on the fetched patch), add the trailers `Link:`, `Steward-d-work:` and `Tested-by:`, and put any change of the steward's own in separate commits after them; run the evidence (`dyad check --evidence`), open the PR, ask the row's Done, and on its done-`Y` merge by the merge verb or the hosting's API, the operator's hand merge only where the agent's harness refuses. A request or issue the steward implements itself is built in its own row and credits the sender (`Suggested-by:`, `Reported-by:`) | `dmc:contribution-route`; `../rules/membership.md` §5; the sender's bound repository; `dyad check --evidence` | the PR, its commits authored by the contributor and carrying the trailers, and the row's Done |
 
 ## Evidence
 Each message's path and class as read, the outcome's record (candidate, row, notice or incident row), and for an
 upgrade the containment tests read: installed unmodified (registry sha256 equals the tree), a minor or patch bump, no
-`requires:` change, not this system's own craft.
+`requires:` change, not this system's own craft. For a landed contribution (I8): each commit's
+sha and author, its `Signed-off-by:` as read, the licence release's path, the trailers added, the evidence sha256 the
+`Tested-by:` names, the PR, and who executed the merge.
