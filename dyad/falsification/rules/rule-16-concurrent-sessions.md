@@ -471,3 +471,23 @@ Enforcement: `rows.slug_problems`). The claims, attacks and pairwise statements 
 `rule-3-d-work.md`, amendment #622.
 
 Disposition: see ledger #622.
+
+## Amendment — steward d-work #29 (2026-12-08: the scoped session title and the preference `system-handle`)
+Claim (steward plan #29, revisions 2–6): `dyad session name` prints the scoped title `<system>/<scope>: <role> (<unit
+name>)` — scope `home` for the cos, a secretary's domain noun from the installed cabinet craft's `domain:` lines (the
+function word without one), a desk's topic — so a session list clipped at about twenty characters shows the system and
+the scope; `title_seat` reads it beside the seat form `<seat>: <kernel> (<system>)`, kept as history, so `reconcile`
+reports no `title differs` for a title in either form naming its unit; the system handle reads the preference
+`system-handle` before the checkout's initials (attack 30 above: the guess moved with the directory). No Rule-16
+sentence changes: the title is the organization craft's (`naming.md` §3) and the unit-name form is unchanged.
+
+| # | attack | result |
+|---|---|---|
+| 1 | Dropping `<hp>` from the title loses the reconcile key. | Refuted: the unit name, `<hp>` included, stays in the parentheses, which `title_seat` reads in both forms. |
+| 2 | Existing titles start to read `title differs`. | Refuted: the old form is still read; only a system whose `system-handle` differs from its old initials sees its old titles differ, which is the retitle that preference asks for. |
+| 3 | The scope makes the core name roles (#560). | Survives, scoped: the nouns are the craft's data, read when the craft is installed; the core keeps three words, `home`, `cos` and `secretary`, the vocabulary's own. |
+
+**Rule-6.** No term added to the agent vocabulary; the cabinet craft defines `system handle`, `holder handle` and
+`operator handle`. **Pairwise (Rule-5).** Unchanged: no Rule text moves. `dyad/surface.md` S3 lists the new key.
+
+Disposition: see the steward ledger, d-work #29.

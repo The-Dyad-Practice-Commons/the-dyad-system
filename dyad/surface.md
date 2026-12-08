@@ -145,6 +145,7 @@ the operator's. The key names and allowed values are the surface.
 | dwork-trace | frozen |
 | accretion | frozen |
 | organization | frozen |
+| system-handle | frozen |
 | paired-units | frozen |
 | attendance-window | frozen |
 | relay-form | frozen |
