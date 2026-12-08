@@ -102,3 +102,16 @@ and never needs exact case, the agent's is written canonically; L1–L6 decide o
 **Survivor:** the two sections "Case and separators" and "Case: who must type it exactly". The guard's checks (the
 casefold collision and the refused term) are the engineer's step 3, read against this text. VERSION 0.6.1 (the drift
 guard requires it, `syseng-v0.6.0` being cut). Disposition: see ledger #553.
+
+## Amendment — steward d-work #19 (2026-12-08: a craft's licence at its root)
+**Claim:** the `crafts/<craft>/` kind admits `LICENSE` at a craft root, so every craft carries the licence it is
+distributed under and its export and install carry it (Rule-11 property 1, the same d-work).
+
+| # | attack | result |
+|---|---|---|
+| 1 | Admitting a new root file widens the kind, so other names slip in. | **Refuted**: the pattern gains one exact name, no glob; any other root file still fails. |
+| 2 | `LICENSE` breaks the case standard. | **Refuted**: it is on the closed uppercase list already (L3, an ecosystem name); no new spelling enters. |
+| 3 | The licence belongs at the repository root alone. | **Survives, scoped**: an installed craft leaves the repository behind, and Rule-11 property 2 forbids an install writing outside its root; the root `LICENSE` stays. |
+
+**Survivor:** the `crafts/<craft>/` row of the path table and its `kind:` line in `naming_rules.txt` list `LICENSE`.
+VERSION 0.8.2 (the drift guard requires it, `syseng-v0.8.1` being cut). Disposition: see the steward's ledger #19.
