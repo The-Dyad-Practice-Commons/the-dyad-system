@@ -1,8 +1,12 @@
 # seats.py data (the cabinet craft; rules/naming.md). One `form:` regex — the seat-name form, with the named groups
 # function, topic and hp — and one `function:` line per standing function of the default organization
 # (rules/organization.md; plan #369 revisions 8–10: program, counsel, audit, engineer, distribute, operate; orchestrate, #557).
+# One `domain:` line per function, `domain: <function> <noun>` — the scope that function's unit shows in its session
+# title: a secretary's domain noun as in "Secretary of Engineering", the cos's position (`home` for program); chosen by
+# dmc/function-scope.jsonld and written by the operator (rules/naming.md §3–§4; steward d-work #29).
 # Read by guards/seats.py and by the core's `dyad session name` when this craft is installed (dyad-operator,
-# #369 C7); absent craft, the core prints the bare form and checks nothing. `#` comments, blank lines ignored.
+# #369 C7; the domain nouns since steward #29); absent craft, the core prints the bare form, the function word as a
+# unit's scope, and checks nothing. `#` comments, blank lines ignored.
 form: ^(?P<function>[a-z]+)(?:-(?P<topic>[a-z0-9]+(?:-[a-z0-9]+)*))?-(?P<hp>[0-9a-f]{8})$
 function: program
 function: counsel
@@ -12,3 +16,11 @@ function: distribute
 function: operate
 function: communicate
 function: orchestrate
+domain: program home
+domain: counsel governance
+domain: audit assurance
+domain: engineer engineering
+domain: distribute distribution
+domain: operate operations
+domain: communicate communications
+domain: orchestrate orchestration

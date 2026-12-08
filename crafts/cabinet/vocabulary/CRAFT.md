@@ -5,7 +5,9 @@ never defined, by the agent vocabulary (`dyad/vocabulary/VOCABULARY.md`, Rule-6 
 no agent term is redefined here — `seat`, `holder`, `presence file`, `mandate`, `mandate scope`, `accreted
 row`, `mode`, `escalation` and `unit name` are the core's, and `secretary` and `cos-board`, which entered the core with
 #369 C7, are this craft's again since #560 (only a multi-unit organization has them) — so this table holds only what
-the organization adds. Checked by the craft guard (`dyad craft check cabinet`).
+the organization adds. A bare "handle" is left undefined: the text uses it in several senses (a unit name's last
+token, an operator's token, a system's short name, a hosting account), so each is a compound term below, and "handle"
+alone is never a term of this craft (steward d-work #29). Checked by the craft guard (`dyad craft check cabinet`).
 
 | term | definition | rule |
 |------|------------|------|
@@ -14,6 +16,10 @@ the organization adds. Checked by the craft guard (`dyad craft check cabinet`).
 | desk | a unit on a secretary's board that holds one topic of that function's domain under the member's charter, named `<function>-<topic>-<hp>`; it keeps no board of its own, and a secretary opens as many as its concurrent work needs (#416) | organization |
 | roll-up | the one line per unit the home reads at every reply while a program runs — children held, open questions, the oldest and the stale — folded to at most seven lines for one reader: a channel limit, never the span of control, which counts dyad units (organization §1); never the units' own evidence restated | organization |
 | function | the first token of a unit name and the first column of the mandates table: what the operator watches on that unit's board — `program`, `counsel`, `audit`, `engineer`, `distribute`, `operate`, `communicate`, `orchestrate` in the default organization; a verb for a flow, a noun only for the portfolio | naming |
-| topic | the optional middle token of a unit name: the one subject a desk holds under its function (`engineer-ledgerd-<hp>`), or, for `program`, the operator's handle in a multi-operator tree | naming |
+| topic | the optional middle token of a unit name: the one subject a desk holds under its function (`engineer-ledgerd-<hp>`), or, for `program`, the operator handle in a multi-operator tree | naming |
+| holder handle | the last token of a unit name, written `<hp>`: the first eight hex characters of the harness session id the unit's holder runs under (`CLAUDE_CODE_SESSION_ID`), telling two holders of one function or topic apart and pairing a presence file with its harness session; a handle, never a proof of identity — the core's `holder` line says what the process says (#295) | naming |
+| operator handle | the middle token of `program-<operator>-<hp>`: the token naming which operator's home a leader is in a tree of several operators, and the `<operator>` of that cabinet's cross-row file `_cos-<operator>.md`; absent in a one-operator tree, whose home is `program-<hp>` | naming |
+| system handle | the system's short name that leads a session title, `<system handle>/<scope>`: the core's preference `system-handle` when the system sets one, else the initials of the checkout directory's hyphenated name (`ds` for `dyad-system`); `dyad session name --system` overrides both | naming |
+| title scope | the part of a session title after the system handle (`scope` in `<system>/<scope>`; sysadmin's `scope` is another term): a function's scope for the cos and a secretary — `home` for the cos, a secretary's domain noun — one `domain:` line per function, chosen by `dmc:function-scope` (the function word when none); a desk's topic; what a session list clipped at about twenty characters still shows | naming |
 | secretary | a unit beside the home that keeps a cos-board over one function's domain under a charter (a row of the mandates table), named `<function>-<hp>`; one line, or part of a folded line, of the home's roll-up; a solo unless the operator pairs it; it opens desks, units of one topic each, as its concurrent work needs (#368, #369, #416, #417; defined here since #560) | organization |
 | cos-board | the board a unit with a function keeps over its scope and reads at every reply: the rows of its charter's domain and the units under it; the home's is the board of programs, a secretary's the board of its function and its desks; its form and reading are the Operating Guide's (#369; defined here since #560) | organization |
