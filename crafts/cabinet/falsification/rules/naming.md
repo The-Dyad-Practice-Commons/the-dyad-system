@@ -36,3 +36,29 @@ refuses before any write when `DYAD_SESSION` is unset or not path-safe (#480 P2)
 
 `VERSION` 0.3.0 → 0.3.1, because `cabinet-v0.3.0` is released.
 Disposition: see ledger #525.
+
+## Amendment — steward d-work #29: the handle terms, the scoped session title and a function's scope
+
+**Claim (steward plan #29, revisions 1–7):** a bare "handle" carries four senses, so the craft defines three compound
+terms in its vocabulary — `holder handle` (`<hp>`), `operator handle`, `system handle` — and `title scope`; the session
+title becomes `<system>/<scope>: <role> (<unit name>)` (§3), so a session list clipped at about twenty characters reads
+the system and the scope first; the scope of a function's unit (the cos's and every secretary's) is one noun per function, chosen by the new record
+`../../dmc/function-scope.jsonld` and stated in §4 (the names history keeps moves to §5); the `domain:` lines and their
+S5 warnings enter `seats_rules.txt` and `seats.py`. The core's `dyad session name` prints the title and reads the
+nouns (its own PR; `dyad/falsification/rules/rule-16-concurrent-sessions.md`, amendment steward #29).
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| F1–F3 | "human handle" names the operator's; one bare "handle" suffices; the terms belong in the core. | **Refuted** | `operator` is the core's term for the human party, so `operator handle`; four senses are not one definition, so three compound terms and a bare "handle" left undefined; the unit-name form is this craft's data, so its vocabulary, rule `naming`. |
+| G1–G8 | Drop `<hp>`; rename the unit-name form; the topic alone is what matters; the title is this craft's alone; the system handle is stable; the new form breaks existing titles; the function belongs in the scope; the prefix groups the list. | **Survives, scoped** | `<hp>` stays in the unit name, last in the title; the unit name is unchanged (every key the machine uses); system, then scope; the core parses and prints the title, so a core change too; a preference `system-handle` replaces the initials' guess; the core reads both forms; the role word carries the function; the prefix makes a line readable, never grouped. |
+| H1–H5 | The noun always differs from the function word; a topic can never read as a scope; the noun fits the clip; the noun belongs in the core; every function has a noun. | **Survives, scoped** | The role word tells a secretary from a desk; the guard warns on a desk topic equal to a scope; the scope fits, the role may clip; the nouns are this craft's data, the core reads them when installed; a function with no `domain:` line reads its function word and is warned. |
+| J1–J4 | `affairs` (counsel) and `interior` (audit). | **Refuted** | `affairs` needs a qualifier and `interior` names operations' area: `governance` for counsel; audit's noun settled under L. |
+| L1–L5 | Every noun is neutral or positive; `operations` reads covert; `governance` reads bureaucratic; the token `audit` should go; `assurance` fits the clip. | **Survives, scoped** | Each noun read for connotation; `assurance` for audit (the operator's choice); renaming a function token is G2's move, out of scope; 17 characters. |
+| N1–N4 | The rule leaves the home out; the cos is ruled as a secretary is; one record covers both; `home` survives its own rule. | **Confirmed (N1), then survives, scoped** | Revision 6 reserved `home` without saying why, so the record becomes `dmc:function-scope`, covering the cos and every secretary; the cos's S1 is a noun naming its position, not an area ("Secretary of Program" reads as nothing, `coordination` names orchestration's work); S5's "not `home`" folds into "not another function's scope"; R1 ranks the core's own term first, so `home` (Rule-16's dyad unit the operator always returns to) ranks first, and the operator may still choose another. |
+| M1–M3 | A rule is overkill; the record should set the noun; S1–S4 can be coded. | **Refuted** | Functions are added and every installing operator names theirs; the noun is the operator's, so the record ranks; meaning and connotation are inference, only S5 is mechanical. |
+
+**Survivor:** §1–§5 as written, `../../vocabulary/CRAFT.md`'s four rows, `../../dmc/function-scope.jsonld`, the eight
+`domain:` lines and their warnings. `seat-name-reading.jsonld` changes its `dyad:when` prose only; no outcome moves.
+
+`VERSION` 0.9.1 → 0.9.2.
+Disposition: see the steward ledger, d-work #29.

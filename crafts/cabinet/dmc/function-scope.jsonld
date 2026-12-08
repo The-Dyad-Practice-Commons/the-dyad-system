@@ -1,0 +1,63 @@
+{
+  "@context": [
+    "https://schema.org",
+    {
+      "dyad": "urn:dyad:term:"
+    }
+  ],
+  "@id": "urn:dyad:dmc:cabinet/function-scope",
+  "@type": [
+    "DefinedTermSet",
+    "dyad:DecisionCriterion"
+  ],
+  "identifier": "function-scope",
+  "name": "Function scope",
+  "description": "Which candidate noun is recommended as the scope a function's unit shows in its title — the cos's (program) and every secretary's, as in Secretary of Engineering; a desk's scope is its topic and outside this record — which excludes and ranks and never sets one, since the noun is the operator's, written as a domain line of seats_rules.txt.",
+  "dyad:decides": "Among the candidate nouns proposed for the scope of a function's unit (the cos or a secretary), which is excluded, which is recommended and which are alternatives?",
+  "dyad:inputs": [
+    "the function's charter row in the mandates table: for a secretary, the whole area of its charter, as in Secretary of <scope>; for the cos, its position, the unit every question reaches the operator through (S1)",
+    "every other function's charter row: what the noun must not name (S2)",
+    "whether the noun names an area without a qualifier (S3)",
+    "the noun's connotations: any reading of fault, threat or control over people (S4)",
+    "the noun's form, the domain lines of seats_rules.txt and the live desk topics: one lower-case word, not another function's scope (so home, program's, is reserved), not a desk topic in use (S5)",
+    "whether it is the core's own term for the unit (home, the dyad unit the operator always returns to), then how plainly a newcomer reads it, a trade's own word counting as plain (R1)",
+    "its length, so the system handle and the scope fit before a session list clips the title (R2)",
+    "whether it differs from the function token (R3)"
+  ],
+  "hasDefinedTerm": [
+    {
+      "@type": "DefinedTerm",
+      "termCode": "excluded",
+      "name": "excluded",
+      "dyad:when": "the candidate fails any of S1 to S5",
+      "dyad:then": "it is named with the filter it fails and is never recommended"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "recommended",
+      "name": "recommended",
+      "dyad:when": "the candidate passes S1 to S5 and ranks first by R1, then R2, then R3",
+      "dyad:then": "the agent proposes it as the function's domain line, in a craft-zone change the operator disposes"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "alternative",
+      "name": "alternative",
+      "dyad:when": "the candidate passes S1 to S5 and is not ranked first",
+      "dyad:then": "it is listed after the recommended one, with the rank on which it falls behind"
+    }
+  ],
+  "dyad:precedence": "S1 to S5 filter; among the candidates that pass, R1 orders first, then R2, then R3.",
+  "dyad:default": "no candidate passes S1 to S5: none is recommended, the agent proposes new candidates, and until a domain line is written the unit's title reads the function word.",
+  "dyad:judgedBy": {
+    "dyad:kind": "inference",
+    "dyad:implementation": null
+  },
+  "isPartOf": "urn:dyad:craft:cabinet",
+  "dyad:home": "rules/naming.md",
+  "dyad:alsoIn": [
+    "guards/seats.py",
+    "guards/seats_rules.txt"
+  ],
+  "dyad:owner": "cabinet:naming"
+}

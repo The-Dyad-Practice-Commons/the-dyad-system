@@ -111,11 +111,14 @@ row.
 
 ## 3. Opening a unit
 1. **Name it before it exists.** Pick the function (a row of your mandates table) and, for a desk, the topic.
-   The unit's own handle (`<hp>`) is the first eight hex characters of the harness session you are about to create,
-   so the full name is known only once the session exists.
+   The unit's holder handle (`<hp>`) is the first eight hex characters of the harness session you are about to
+   create, so the full name is known only once the session exists.
 2. **Create the session** (a cloud or terminal session of your harness with the repository attached) and **title
-   it** `<unit>: cloud (ds) - <topic>` — the unit name first, then the kernel, your system's handle and what the
-   unit is on. Your harness's session list then reads as your board does.
+   it** `<system>/<scope>: <role> (<unit>)` — your system handle first, then the scope (`home` for the cos, a
+   secretary's domain noun such as `engineering`, a desk's topic), the role (`cos`, `secretary`, `<function> desk`)
+   and the unit name last: `steward/engineering: secretary (engineer-1a2b3c4d)`. The session list clips each title at
+   about twenty characters, so what survives the clip is the system and the scope, and the list reads as your cabinet's
+   tree. `dyad session name` prints the title for you to paste (`rules/naming.md` §3–§4).
 3. **The unit's first act is its registration.** A unit that executes rows takes its registration row, accreted under
    the program that opens it or under your own prompt: `dyad dwork new "registration of seat <seat>: …"` and
    `DYAD_SESSION=<unit> dyad session touch -r <row>`, the `-r` naming the row the unit takes. Since #567 a bare touch

@@ -85,5 +85,40 @@ class Advisory(unittest.TestCase):
         self.assertTrue(all(m.startswith("warning:") for m in msgs), msgs)   # advisory by construction (Rule-16 Presence): the runner fails any other line
         d = seats.describe(root); self.assertEqual([f[0] for f in d["fields"]], list(seats.FIELDS))
 
+class Domains(unittest.TestCase):
+    """steward d-work #29: the `domain:` lines (a function's scope, naming.md §4) and their S5 warnings."""
+    FNS = ["program", "counsel", "audit", "engineer"]
+    def test_rules_file_gives_every_function_its_noun_and_warns_nothing(self):
+        _, functions = seats.rules()
+        self.assertEqual(seats.domains(), {"program": "home", "counsel": "governance", "audit": "assurance", "engineer": "engineering",
+                                           "distribute": "distribution", "operate": "operations", "communicate": "communications",
+                                           "orchestrate": "orchestration"})
+        self.assertEqual(seats.check_domains(seats.domain_lines(), functions), [])
+    def test_rules_still_returns_the_form_and_functions_alone(self):   # the core's seat_form reads a two-tuple
+        self.assertEqual(len(seats.rules()), 2)
+    def one(self, lines, topics=()):
+        msgs = seats.check_domains(lines, self.FNS, list(topics))
+        self.assertEqual(len(msgs), 1, msgs); self.assertTrue(msgs[0].startswith("warning:"), msgs)
+        return msgs[0]
+    def test_each_warning(self):
+        ok = [("program", "home"), ("counsel", "governance"), ("audit", "assurance"), ("engineer", "engineering")]
+        self.assertEqual(seats.check_domains(ok, self.FNS), [])
+        self.assertIn("'audit' has no `domain:` line", self.one(ok[:2] + ok[3:]))
+        self.assertIn("not one lower-case word", self.one(ok[:3] + [("engineer", "Engineering")]))
+        self.assertIn("not one lower-case word", self.one(ok[:3] + [("engineer", "")]))
+        self.assertIn("share the scope 'governance'", self.one(ok[:2] + [("audit", "governance")] + ok[3:]))
+        msgs = seats.check_domains(ok[:3] + [("engineer", "home")], self.FNS)
+        self.assertTrue(any("cos's scope" in m for m in msgs) and any("share the scope 'home'" in m for m in msgs), msgs)
+        self.assertIn("desk topic 'engineering'", self.one(ok, ["engineering", "ledgerd"]))
+        self.assertIn("second domain line", self.one(ok + [("audit", "oversight")]))
+        self.assertIn("no `function:` line names", self.one(ok + [("ghost", "ghosts")]))
+    def test_desk_topics_skip_a_leaders_operator_handle(self):
+        form, functions = seats.rules()
+        self.assertEqual(seats.desk_topics(["program-home-59cec502", "engineer-ledgerd-1537d8fb", "counsel-0032b4c0", "cab-2"], form, functions), ["ledgerd"])
+    def test_check_package_warns_on_a_desk_topic_equal_to_a_scope(self):
+        root = fixture(["engineer-assurance-1537d8fb"], TEMPLATE.read_text()); self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        msgs = seats.check_package(root)
+        self.assertEqual(len(msgs), 1, msgs); self.assertIn("desk topic 'assurance' equals the scope of audit", msgs[0])
+
 if __name__ == "__main__":
     unittest.main()

@@ -24,21 +24,21 @@
       "@type": "DefinedTerm",
       "termCode": "leader",
       "name": "leader",
-      "dyad:when": "program and a handle, or program, an Operator's handle and a handle",
+      "dyad:when": "program and a holder handle, or program, an operator handle and a holder handle",
       "dyad:then": "the cos: keeps the board of programs; sorted first in a seat list"
     },
     {
       "@type": "DefinedTerm",
       "termCode": "secretary",
       "name": "secretary",
-      "dyad:when": "any other function and a handle",
+      "dyad:when": "any other function and a holder handle",
       "dyad:then": "a secretary keeping the board of that function"
     },
     {
       "@type": "DefinedTerm",
       "termCode": "desk",
       "name": "desk",
-      "dyad:when": "a function, a topic and a handle",
+      "dyad:when": "a function, a topic and a holder handle",
       "dyad:then": "a desk on that function's board"
     },
     {
