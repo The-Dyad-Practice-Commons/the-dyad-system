@@ -1933,20 +1933,24 @@ def cmd_build(out=None):
     print(f"built {out} (version {version()})" + (f"; bundled: {', '.join(bundled)}" if bundled else ""))
     return 0
 
-DOORBELL_RULE = "mcp__claude-code-remote__send_message"   # the doorbell's one tool (dmc:message-route; steward d-work #39)
+HARNESS_ALLOW = ("mcp__claude-code-remote__send_message",    # the doorbell (dmc:message-route; steward d-work #39)
+                 "mcp__claude-code-remote__send_later")      # a check-in a session schedules for itself (steward #39 rev. 3)
 
 def settings_advice(target) -> str:
-    """One advisory line while `target`'s committed `.claude/settings.json` does not allow the doorbell's tool, naming
+    """One advisory line while `target`'s committed `.claude/settings.json` does not allow every HARNESS_ALLOW tool, naming
     the seed `dyad/templates/claude-settings.md`; empty once it does. Never writes: a harness permission is the
     receiving operator's to grant (Rule-11 p2, steward d-work #39). An unreadable file reads as absent."""
     try:
         allow = json.loads((Path(target) / ".claude" / "settings.json").read_text()).get("permissions", {}).get("allow", [])
     except (OSError, ValueError, AttributeError):
         allow = []
-    if isinstance(allow, list) and DOORBELL_RULE in allow:
+    if not isinstance(allow, list):
+        allow = []
+    missing = [r for r in HARNESS_ALLOW if r not in allow]
+    if not missing:
         return ""
-    return (f"advice: .claude/settings.json does not allow {DOORBELL_RULE}, so each session asks before ringing a unit's"
-            " doorbell, again after a container reset; to grant it, add the rule as dyad/templates/claude-settings.md shows"
+    return (f"advice: .claude/settings.json does not allow {', '.join(missing)}, so each session asks before running"
+            " it, again after a container reset; to grant it, add the rule as dyad/templates/claude-settings.md shows"
             " (the install never writes it)")
 
 def cmd_install(target, src=None):
