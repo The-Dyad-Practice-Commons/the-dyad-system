@@ -2218,3 +2218,25 @@ No public-surface row changes (`dyad/surface.md`): no `dyadlib.CLI` form, no new
 internal helper of a guard module.
 
 Disposition: see ledger #5.
+
+## Amendment — steward d-work #40 (2026-12-09): Plan, the upstream assessment of every play-book
+**Claim (the steward operator's words, provenance #40 entry 1: "as a standing rule, every playbook should be assessed
+for general contribution upstream and cleared with operator before actual contribution"):** a plan that adds or
+changes a play-book states, for each, its `dmc:intake-split` outcome and ground on an `upstream:` line, and a
+contribution upstream is named in its own question and never carried by a plan.
+
+| # | attack | result |
+|---|---|---|
+| A1 | Every play-book is already upstream (core or craft), so the assessment is empty. | **Refuted**: a system authors play-books in its instance too (the contribute play-book, steward #37, offers them); and a craft play-book may belong in the core, or an instance one in a craft. |
+| A2 | A new outcome vocabulary is needed. | **Refuted**: `dmc:intake-split` already classes an item upstream core, upstream craft, downstream instance, both or asked back (Rule-13 property 1, reuse). |
+| A3 | "Cleared before contribution" needs a new question kind. | **Survives, scoped**: a merge into the authoring repository is named by a Done question, a post by its posting `Y`; both precede the contribution. The added part is that a plan never carries it, so a mandate cannot. |
+| A4 | The bar widens Rule-2's never-accretable list without editing Rule-2. | **Confirmed against that form**: it narrows what a plan carries and cites Rule-2's Binding; Rule-2's list is read by reference, as Rule-3's other bars are, and is not edited. |
+| A5 | The check could refuse a plan. | **Refuted**: `dyad plan check` warns only (#592); the assessment stays inference. |
+| A6 | The rule applies to itself. | **Survives**: this amendment's own plan states upstream core for `d-work.md`, cleared by the Done naming the reference PR. |
+
+**Verdict:** the claim survives. **Pairwise (Rule-5).** **3–2**: narrows what a plan carries, coherent with Binding.
+**3–11**: a contribution is not a release; orthogonal. **3–7**: no provenance change. **3–15**: the plan file gains a
+line, no phase changes. **3–1, 3–4 to 3–6, 3–8 to 3–10, 3–12 to 3–14, 3–16, 3–18 to 3–20**: unchanged. Coherent and
+orthogonal.
+
+Disposition: see the steward's ledger #40.
