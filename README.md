@@ -21,6 +21,15 @@ Each release's assets include `install.sh`, stamped with its tag. Run it in a fr
 archive against its sha256, installs, and starts the first session, which follows `dyad/playbooks/first-boot.md`.
 See `BUNDLE.md` for the release notes.
 
+### What the install asks you to change in Claude's defaults
+Two permissions. A dyad system rings a unit's session when a message waits in its inbox, through
+`mcp__claude-code-remote__send_message`, and a session schedules its own later check-ins through
+`mcp__claude-code-remote__send_later`; Claude asks about each in every session, and an "Allow always" given on either
+card is lost when a cloud container resets. `dyad install` never changes your settings: while your repository's
+committed `.claude/settings.json` lacks either rule, it prints one line naming `dyad/templates/claude-settings.md`,
+which shows the rules, what they allow (messages to your own account's sessions, carrying no authority) and their limit
+(only a session with one repository reads the file). Adding them is your choice.
+
 ## How a change reaches this repository
 
 There are three repositories and one decider.
