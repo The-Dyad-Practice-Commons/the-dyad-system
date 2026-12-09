@@ -68,7 +68,9 @@ property 1).
 3. **Plan** — `plan`: the plan file (Rule-15 phase 1), opening with its definition of done, after the presence read
    (Rule-16); a play-book the plan runs carries the rows its steps prescribe, stated with their number (Rule-3 Plan);
    a plan split among units names each part on one line, `parts: <unit>: <part>; …`, which the automaton's plan notice
-   quotes to each owner, so the home relays only what the plan does not say (#572); ask the plan question.
+   quotes to each owner, so the home relays only what the plan does not say (#572); each play-book the plan adds or
+   changes gets one `upstream: <play-book>: <dmc:intake-split outcome> — <ground>` line, its contribution upstream
+   left to the question that names it (Rule-3 Plan, steward #40); ask the plan question.
 4. **Authorize** — `authorize`: on `Y`, `open → planned` and the presence touched; a bare `N` revises; `N` with text
    amends in place.
 5. **Execute** — `execute`, `verify-prs`: Rule-15 phase 2; branches and PRs cite `d-work #<id>`, `dyad check --pr`

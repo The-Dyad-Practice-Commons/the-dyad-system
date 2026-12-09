@@ -138,6 +138,18 @@ class PlanCheckTests(unittest.TestCase):
         self.assertEqual(self.check("Not needed: `order: required` for that one file only.\n"), [])   # no declaration
         out = self.check("order: required\n  `step:` lines under `order: required` are counsel's.\n")   # a mention declares no step
         self.assertEqual(len(out), 1, out); self.assertIn("names no `step:` line", out[0])
+    def test_a_touched_play_book_needs_an_upstream_line(self):
+        """steward d-work #40: a play-book touched with no `upstream:` line warns; an outcome of dmc:intake-split clears it."""
+        out = self.check("Files touched: dyad/playbooks/d-work.md\n")
+        self.assertEqual(len(out), 1, out); self.assertIn("states no `upstream:` line", out[0])
+        self.assertEqual(self.check("Files touched: dyad/playbooks/d-work.md\n\nupstream: d-work.md: upstream-core — every system plans\n"), [])
+        out = self.check("Files touched: dyad/playbooks/d-work.md\n\nupstream: d-work.md: somewhere\n")
+        self.assertEqual(len(out), 1, out); self.assertIn("names no dmc:intake-split outcome", out[0])
+        self.assertEqual(self.check("Files touched: dyad/scripts/foo.py, dyad/tests/test_foo.py\n"), [])   # no play-book, no line asked
+    def test_upstream_outcomes_are_the_records(self):
+        import json
+        rec = json.loads((dyadlib.PKG / "dmc" / "intake-split.jsonld").read_text())
+        self.assertEqual(set(pl.UPSTREAM_OUTCOMES), {t["termCode"] for t in rec["hasDefinedTerm"]})
     def test_no_plan_file_is_the_one_failure(self):
         out = pl.check_dwork(99, self.root)
         self.assertEqual(len(out), 1); self.assertFalse(out[0].startswith("warning:")); self.assertIn("no plan file", out[0])

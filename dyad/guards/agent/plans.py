@@ -14,7 +14,8 @@ plan beside its row and the tree and prints warnings, never a refusal: the files
 `containment.classify`); a touched module whose mapped test (`syseng/tests`, `tests.test_for`) is not listed; a touched
 craft whose `VERSION` is already its release tag, so the merge drifts (`bundle.check_drift`, mode 18); the callers of
 each `module.function` the Mutation names (mode 37); a `refs` dependency not `done`; `order: required` with no `step:`
-line (mode 17). `dwork state <id> planned` runs it before its first write. `mandate_ceiling` reads the ceiling a plan's
+line (mode 17); a touched `playbooks/` path with no `upstream:` line, or one naming no `dmc:intake-split` outcome (steward
+d-work #40). `dwork state <id> planned` runs it before its first write. `mandate_ceiling` reads the ceiling a plan's
 mandate scope states, which `dwork new --mandate` refuses past (`ceiling_check`); the seat's charter ceiling
 (`MANDATES.md`) only warns (the home's answer to #592 F11).
   plans.py [repo-root]
@@ -338,6 +339,23 @@ def order_warnings(name: str, text: str) -> list[str]:
         return [f"warning: {name}: says `order: required` but names no `step:` line (Rule-15 phase 1, mode 17)"]
     return []
 
+_UPSTREAM = re.compile(r"(?im)^[\s>*-]*upstream\b[^:\n]{0,40}:(.*)$")   # steward #40: `upstream: <play-book>: <outcome> — <ground>`
+UPSTREAM_OUTCOMES = ("upstream-core", "upstream-craft", "downstream-instance", "both", "asked-back")   # dmc:intake-split's termCodes
+
+def upstream_warnings(name: str, paths: list[str], text: str) -> list[str]:
+    """steward d-work #40 (Rule-3 Plan): a plan that adds or changes a play-book states, for each, where it belongs by
+    `dmc:intake-split` on an `upstream:` line. A touched `playbooks/` path with no such line, or a line naming none of
+    the record's outcomes, is a warning for the plan's reader, never a refusal."""
+    if not any("playbooks/" in p for p in paths):
+        return []
+    lines = [m.group(1) for m in _UPSTREAM.finditer(text)]
+    if not lines:
+        return [f"warning: {name}: touches a play-book but states no `upstream:` line (its dmc:intake-split outcome and "
+                f"ground; Rule-3 Plan, steward #40)"]
+    bad = [l.strip() for l in lines if not any(o in l for o in UPSTREAM_OUTCOMES)]
+    return [f"warning: {name}: `upstream:` line names no dmc:intake-split outcome ({', '.join(UPSTREAM_OUTCOMES)}): {b}"
+            for b in bad]
+
 INTENT_KEY = "intent-reading"                                   # #615: the preference; an absent key reads `off`
 INTENT_Y = re.compile(r"\d{4}-\d{2}-\d{2} Y intent(?:$| \()")
 
@@ -373,7 +391,8 @@ def check_dwork(rid: int | str, root: Path | None = None) -> list[str]:
     paths, name = files_touched(text), path.name
     return (check_plan(path, text, opened=row.opened if row else None) + zone_warnings(name, paths, root)
             + test_warnings(name, paths, root) + version_warnings(name, paths, root) + caller_warnings(name, text, root)
-            + refs_warnings(name, row, rows) + order_warnings(name, text) + intent_warnings(name, row, root))
+            + refs_warnings(name, row, rows) + order_warnings(name, text) + intent_warnings(name, row, root)
+            + upstream_warnings(name, paths, text))
 
 def print_messages(msgs: list[str], label: str = "plan") -> int:
     """Print as the runner does — `warn [<label>]` on stdout, `FAIL [<label>]` on stderr; the count of failures."""
