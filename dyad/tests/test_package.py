@@ -1,4 +1,4 @@
-import contextlib, importlib.util, inspect, io, os, shutil, subprocess, sys, tempfile, unittest, unittest.mock
+import contextlib, importlib.util, inspect, io, json, os, shutil, subprocess, sys, tempfile, unittest, unittest.mock
 from pathlib import Path
 PKG = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PKG / "scripts")); import dyadlib, livetest
@@ -429,6 +429,18 @@ class PackageTests(livetest.LiveCase):
     # test_distribute.InstallTests.test_prune_removes_dropped_file_and_empty_dir, this is the CLI wiring.
     # Simulates a retirement (#160's Rule-17/21) by installing the current tree, then planting a file
     # the current source does not have (an older receiving instance's leftover) and installing again.
+    def test_settings_advice_names_the_seed_until_the_doorbell_is_allowed(self):
+        """steward d-work #39: the install advises while .claude/settings.json lacks the doorbell's rule, never writes it."""
+        pkg = load_package(); d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        self.assertIn("dyad/templates/claude-settings.md", pkg.settings_advice(d))
+        self.assertFalse((d / ".claude").exists())                                   # advising writes nothing
+        (d / ".claude").mkdir(); (d / ".claude" / "settings.json").write_text("{not json")
+        self.assertIn(pkg.DOORBELL_RULE, pkg.settings_advice(d))                     # unreadable reads as absent
+        (d / ".claude" / "settings.json").write_text(json.dumps({"permissions": {"allow": ["Bash(ls)"]}}))
+        self.assertTrue(pkg.settings_advice(d))
+        (d / ".claude" / "settings.json").write_text(json.dumps({"permissions": {"allow": ["Bash(ls)", pkg.DOORBELL_RULE]}}))
+        self.assertEqual(pkg.settings_advice(d), "")
+        self.assertIn(pkg.DOORBELL_RULE, (pkg.PKG / "templates" / "claude-settings.md").read_text())   # the seed shows the rule
     def test_install_prunes_a_file_the_new_version_dropped(self):
         d = scratch_install(with_craft=False)
         self.addCleanup(shutil.rmtree, d, ignore_errors=True)

@@ -53,6 +53,9 @@ dyad system without clashes or hand-editing.
    the same file (`<template>-><instance path>`) names an instance file one of the craft's own
    templates corresponds to; `craft check`/`install` warn when the destination is absent —
    advisory only, never written by install (host-side hooks stay the core craft's only, above).
+   The core's install reads one harness setting the same way: while the target's committed `.claude/settings.json`
+   does not allow the doorbell's tool, it prints one line naming the seed `dyad/templates/claude-settings.md`, and it
+   never writes that file, a harness permission being the receiving operator's to grant (steward #39).
    The one command-line entrypoint is `dyad/bin/dyad`, invoked by path (its shape: `distribution.md`).
    Every `dyad <noun> [<verb>]` form it accepts is one row of one table, `dyadlib.CLI`, read before anything runs:
    `-h` or `--help` prints the form's usage and runs nothing, and an unknown flag, a word past the form's positionals
@@ -235,6 +238,8 @@ path is corrected, 2026-11-10 (d-work #663): with no evidence named, a bundling 
 instance event, season 1's episode 0 (#514); see
 `../falsification/rules/rule-11-distribution-structure.md`, amendment #663. Property 1 gains the craft's licence at its
 root 2026-12-08 (steward d-work #19): an archive or install of one craft carried no licence text, the 0BSD grant staying
-at a repository root the receiving system never sees; see the same record, amendment steward #19.
+at a repository root the receiving system never sees; see the same record, amendment steward #19. Property 2 gains
+the harness-settings advisory 2026-12-09 (steward d-work #39): an operator's grant of the doorbell's tool, given on a
+session's card, was lost at each cloud container reset; see the same record, amendment steward #39.
 
 Set: System Requirements (kernel; content: crafts/sysarch/rules/distribution.md, crafts/syseng/rules/idempotence.md, crafts/syseng/rules/determinism.md).
