@@ -57,6 +57,14 @@ commit or a line of chat:
 2. **Route** — dispatch each new row to the secretary whose charter covers it, with your words verbatim (R29):
    counsel for falsifications, Rule and vocabulary text; engineer for the machine; distribute for releases and
    ports; audit for findings and hardening; operate for the host.
+   **Before routing: which charter, and does it recur** (`dmc:charter-route`, steward d-work #40). Read the new
+   work against the charters' domains and its lifetime — a stream that will recur, one topic, or one act — before
+   any row is planned. The first that applies: **a question back** when two domains cover it or the words do not show
+   its lifetime; **a desk**, asked, for a stream of its own topic under a busy unit; **the charter's unit** when a
+   domain covers it and its unit is open; **the home inside the charter** when none is open, inside that charter's
+   fence and escalations, a stream also asked as Seat a function; **a proposed charter**, asked as a mandates row, for
+   a stream no domain covers, its first item worked meanwhile as **an ordinary row**, which one act no domain covers
+   is too. The record informs; every charter and unit stays yours (§5).
 3. **Present** — one question per reply, in the form `relay-form` names (§3 item 4), the unit's text as evidence;
    a preference or a charter as its own question, presented and never pushed (§3 item 5).
 4. **Relay back** — each of your dispositions to its unit verbatim; the unit executes it (record, merge, close —
