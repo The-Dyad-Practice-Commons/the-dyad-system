@@ -4,6 +4,7 @@ What the receiving system does with a message the watcher routed: from the repor
 each leaving its record. The watcher reads, checks and routes (`channel-monitor.md` C1–C6); this play-book is the
 home's, and it carries out the member play-book's On receipt steps (`channel-member.md` R1–R5) for every channel.
 Record: `dmc:inbound-job`. Every message stays an intake or information: nothing here admits work on a sender's word.
+What the contributor runs on its side of a contribution, and which of these steps serve it, is `contribute.md`.
 
 **What may stand, and what may not.** A standing disposition (a mandate preference, Rule-2 Binding) may cover only a
 job that is the receiving system's own act, recurs, and is contained. A request, a back-port, an issue and a

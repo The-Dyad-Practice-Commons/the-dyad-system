@@ -16,6 +16,7 @@ ids of the hand-up plan #682 cites; the words are this craft's own.
 ## Before sending (S)
 Posting is its own play-book, `channel-post.md` (P1–P9): the source, the channel and kind, the content records, the
 operator's posting question, the post step, the pull request and its record.
+A change wanted in the reference takes the contributor's play-book, `contribute.md` (N1–N7), which runs these steps.
 
 ## On receipt (R)
 The home carries these out by `channel-inbound.md` (I1–I7), its record `dmc:inbound-job`.

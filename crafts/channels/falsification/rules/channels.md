@@ -135,3 +135,25 @@ with Linux").
 **Verdict:** the claim **survives as narrowed** by K2, K3, K4 and K6. **Survivor:** `dmc:contribution-route`
 (`../../dmc/contribution-route.jsonld`), §5 of `../../rules/membership.md`, step I8 of
 `../../playbooks/channel-inbound.md`, and the sign-off in `dmc:backport-post`'s `fits` and `missing-part`.
+
+## Amendment (steward d-work #37): the contribute play-book
+
+Claim: a contribution to the reference is orchestrated by the contributor, while the steward serves and ensures
+compliance (dyad-tiro's request post `request/contribute-play-book`, the-dyad-system-steward provenance #37 entry 1:
+"ultimately the contribute-playbook should be orchestrated by the contributor and steward serves and ensures
+compliance.").
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| L1 | **A contributor's play-book is a second route beside §5.** | **Refuted** | It cites §5's record and I8, adding no outcome and no step. |
+| L2 | **The request's order rings before the draft.** | **Confirmed** | Against #27's J1: a ring before the posting `Y` names a draft that may be refused, and nothing public exists to name. N2 runs only after N5's pull request; the ids keep the request's order and say so. |
+| L3 | **The steward's serve side needs new steps.** | **Refuted** | Every act the request lists maps to C1–C5, I1–I4, I8, the keeper's merge (P7) or the release play-book: a table, no new ids. |
+| L4 | **The contributor's operator decides for the steward.** | **Refuted** | N4 is the contributor's own posting `Y`; admission stays the steward operator's (Rule-3 Intake, §5). |
+| L5 | **Build the hop, the request's first use, now from its words.** | **Confirmed** | The request names a seven-part definition of done without its parts and "guarded" without its meaning; building them would put words in another operator's mouth. It is a backlog row of the steward's, the parts asked back. |
+| L6 | **The hop belongs to the channels craft.** | **Refuted** | The hop is the core's (Rule-16, vocabulary `hop`); its change is an agent-zone pull request of its own. |
+| L7 | **The play-book needs a version bump.** | **Refuted** | 0.7.0 holds no tag, so no drift guard fires; the next release carries it with #34's change. |
+| L8 | **Another session plans these files.** | **Refuted** | `dyad session list` at planning showed no other live unit and no unit naming these files. |
+
+**Verdict:** the claim **survives as narrowed** by L2 and L5. **Survivor:** `../../playbooks/contribute.md`, its
+pointer in §5 of `../../rules/membership.md`, and one line each in `../../playbooks/channel-member.md` and
+`../../playbooks/channel-inbound.md`.
