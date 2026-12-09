@@ -445,3 +445,22 @@ opens.
 **Survivor:** `dmc/unit-lifecycle.jsonld` (U1, U2), `dmc/seat-function.jsonld` (U3), `dmc/scale-out.jsonld`'s pointer
 wording, `dmc/executor-unit.jsonld` (V3), the Guide §3 and §11, `rules/organization.md` §4's `communicate` sentence. `VERSION` 0.9.2 → 0.9.3.
 Disposition: see the steward ledger, d-work #30.
+
+## Amendment — steward d-work #40 (2026-12-09: where new work goes before it is planned)
+**Claim (the steward operator's prompt, "fine-tune your playbook for handling new work that may or may not be a
+standing charter"):** a record reads new work against the charters' domains and its lifetime before it is planned, so
+a recurring stream no charter holds is asked as a charter and work a charter holds reaches its unit.
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| R1 | `executor-unit` and `unit-lifecycle` already route new work. | **Refuted** | Both start after planning (fences against files) or after `scale-out`; neither reads a prompt's lifetime against the domains. The Guide's Route item named only "the secretary whose charter covers it". |
+| R2 | `intent-reading` covers it. | **Refuted** | It classes a prompt against rows and capabilities, never against charters. |
+| R3 | A stream should open its unit at once. | **Refuted** | A charter never triggers a unit (#30 U4); the stream is asked as Seat a function, its own question. |
+| R4 | A stream no charter covers should wait for its charter. | **Refuted** | The operator's first item would stall on a preferences PR; it is worked as an ordinary row meanwhile. |
+| R5 | The record decides a charter or a unit. | **Refuted** | Its asking outcomes present questions; every charter and unit stays the operator's (§5). |
+
+**Coherence:** `charter-route` ends where `executor-unit` begins (a planned row) and hands a needed unit to
+`unit-lifecycle`; no outcome of either changes.
+
+**Survivor:** `dmc/charter-route.jsonld`, the Guide §2 Route item, `tests/test_charter_route.py`. `VERSION` 0.9.3 → 0.10.0.
+Disposition: see the steward ledger, d-work #40.

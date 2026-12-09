@@ -1,0 +1,87 @@
+{
+  "@context": [
+    "https://schema.org",
+    {
+      "dyad": "urn:dyad:term:"
+    }
+  ],
+  "@id": "urn:dyad:dmc:cabinet/charter-route",
+  "@type": [
+    "DefinedTermSet",
+    "dyad:DecisionCriterion"
+  ],
+  "identifier": "charter-route",
+  "name": "Charter route: where new work goes before it is planned",
+  "description": "Which home a new piece of work takes when the home receives it, read from the charters' domains (the mandates table) and the work's lifetime before any row is planned, so a recurring stream no charter holds becomes a proposed charter rather than a run of one-off rows, and work a charter holds reaches that charter's unit rather than staying at the home. It informs and decides nothing the operator disposes: every charter written and every unit opened stays the operator's (Guide §5). dmc:executor-unit decides who executes a row once planned, and dmc:unit-lifecycle which session (steward d-work #40).",
+  "dyad:decides": "Where does this new work go: the charter's unit, the home inside that charter, a desk, a proposed charter, an ordinary row, or a question back?",
+  "dyad:inputs": [
+    "the work's matter, as the operator's words state it",
+    "each charter's domain, from the mandates table",
+    "the work's lifetime: a stream (it will recur), one topic, or one act",
+    "the units of the covering function: open and idle, open and busy, or not open"
+  ],
+  "hasDefinedTerm": [
+    {
+      "@type": "DefinedTerm",
+      "termCode": "ask",
+      "name": "a question back",
+      "dyad:when": "two charters' domains cover the work, or its lifetime cannot be read from the operator's words",
+      "dyad:then": "the home asks which, as a blocking question, and records nothing",
+      "dyad:effect": "asks"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "desk",
+      "name": "a desk",
+      "dyad:when": "one charter's domain covers a stream of one topic of its own, and that function's unit is open and busy",
+      "dyad:then": "dmc:unit-lifecycle's Open a desk is presented, its own question; meanwhile the stream's first item is relayed to the busy unit",
+      "dyad:effect": "asks"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "charter-unit",
+      "name": "the charter's unit",
+      "dyad:when": "one charter's domain covers the work and that function's unit is open",
+      "dyad:then": "the row is relayed to that unit with the operator's words verbatim (Guide §2 Route)",
+      "dyad:effect": "settles"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "home-inside",
+      "name": "the home inside the charter",
+      "dyad:when": "one charter's domain covers the work and no unit of that function is open",
+      "dyad:then": "the home works it inside that charter's fence and escalations and says so in the completion evidence; for a stream it also presents dmc:unit-lifecycle's Seat a function, its own question",
+      "dyad:effect": "settles"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "propose-charter",
+      "name": "a proposed charter",
+      "dyad:when": "a stream no charter's domain covers, or covering it would widen a domain (Guide §4)",
+      "dyad:then": "the home presents a mandates row as its own preferences-zone question before the stream is routed; the first item is meanwhile worked as an ordinary row",
+      "dyad:effect": "asks"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "one-off",
+      "name": "an ordinary row",
+      "dyad:when": "one act or one topic no charter's domain covers",
+      "dyad:then": "an ordinary row; dmc:executor-unit decides its executor when it is planned",
+      "dyad:effect": "settles"
+    }
+  ],
+  "dyad:precedence": "a question back, then a desk, then the charter's unit, then the home inside the charter, then a proposed charter, then an ordinary row: the first that applies. A covering domain comes before any proposal; a stream before one act. A unit's load moves only the choice between a desk and the charter's unit.",
+  "dyad:default": "a question back: work whose charter or lifetime cannot be read is never routed unseen.",
+  "dyad:judgedBy": {
+    "dyad:kind": "inference",
+    "dyad:implementation": null
+  },
+  "isPartOf": "urn:dyad:craft:cabinet",
+  "dyad:home": "docs/operating-guide.md",
+  "dyad:alsoIn": [
+    "rules/organization.md",
+    "dmc/executor-unit.jsonld",
+    "dmc/unit-lifecycle.jsonld"
+  ],
+  "dyad:owner": "cabinet:organization"
+}
