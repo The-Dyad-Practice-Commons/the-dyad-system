@@ -22,12 +22,13 @@ archive against its sha256, installs, and starts the first session, which follow
 See `BUNDLE.md` for the release notes.
 
 ### What the install asks you to change in Claude's defaults
-One permission. A dyad system rings a unit's session when a message waits in its inbox, through one tool,
-`mcp__claude-code-remote__send_message`, which Claude asks about in every session; an "Allow always" given on that card
-is lost when a cloud container resets. `dyad install` never changes your settings: while your repository's committed
-`.claude/settings.json` lacks the rule, it prints one line naming `dyad/templates/claude-settings.md`, which shows the
-rule, what it allows (messages to your own account's sessions, carrying no authority) and its limit (only a session
-with one repository reads the file). Adding it is your choice.
+Two permissions. A dyad system rings a unit's session when a message waits in its inbox, through
+`mcp__claude-code-remote__send_message`, and a session schedules its own later check-ins through
+`mcp__claude-code-remote__send_later`; Claude asks about each in every session, and an "Allow always" given on either
+card is lost when a cloud container resets. `dyad install` never changes your settings: while your repository's
+committed `.claude/settings.json` lacks either rule, it prints one line naming `dyad/templates/claude-settings.md`,
+which shows the rules, what they allow (messages to your own account's sessions, carrying no authority) and their limit
+(only a session with one repository reads the file). Adding them is your choice.
 
 ## How a change reaches this repository
 
