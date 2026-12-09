@@ -52,4 +52,5 @@ agent through the merge verb or the hosting's API; the operator merges by hand o
 and the completion evidence says so. Delegated review — a member trusted for one craft prepares and reviews, then
 submits upward by the channel, as the kernel's `MAINTAINERS` and subsystem trees do — is deferred until contributions
 wait longer than one release cycle or come from three or more members. The steps are `../playbooks/channel-inbound.md`
-I8.
+I8; the contributor's side, from joining to a landed contribution, is `../playbooks/contribute.md` (steward
+d-work #37).
