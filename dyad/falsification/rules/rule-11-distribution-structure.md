@@ -552,7 +552,8 @@ Disposition: see the steward's ledger #19.
 
 ## Amendment — steward d-work #39 (2026-12-09): property 2, the harness-settings advisory
 **Claim:** the core's install prints one line while the target's committed `.claude/settings.json` does not allow the
-doorbell's tool (`mcp__claude-code-remote__send_message`), naming the seed `dyad/templates/claude-settings.md`, and
+session tools a dyad system uses (`mcp__claude-code-remote__send_message`, the doorbell; `mcp__claude-code-remote__send_later`,
+a scheduled check-in; revision 3), naming the seed `dyad/templates/claude-settings.md`, and
 never writes the file.
 
 | # | attack | result |
@@ -562,6 +563,8 @@ never writes the file.
 | D3 | Allowing the tool lets an agent message any session unasked. | **Survives, scoped**: it reaches only the account's own sessions; a doorbell carries no authority; one tool, no wildcard, stated in the seed. |
 | D4 | One rule covers every session. | **Confirmed against that claim**: only a one-repository session reads the file; stated in the seed. |
 | D7 | A `.md` seed cannot be copied into `.claude/settings.json`. | **Survives**: nothing copies it; the operator adds one line, which the seed shows whole (a `.json` seed fails the syseng naming table). |
+| D8 | (revision 3) `send_later` joins: a session may schedule work unasked. | **Survives, scoped**: it only re-enters the same session, which keeps every Rule and asks every question there; it starts no other session and carries no disposition. The card returned after each reset as the doorbell's had. |
+| D9 | (revision 3) The seed called "the doorbell's permission" now holds two tools. | **Confirmed against that wording**: the seed is reworded as the session tools a dyad system uses, each with what it allows, and the advice names only the rules missing. |
 
 **Verdict:** the claim survives. **Pairwise (Rule-5).** **11–3**: the advisory decides nothing and asks nothing; coherent.
 **11–8**: writing the settings file is the operator's act, never a host action of the install; orthogonal. **11–12**: the

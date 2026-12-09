@@ -54,7 +54,7 @@ dyad system without clashes or hand-editing.
    templates corresponds to; `craft check`/`install` warn when the destination is absent —
    advisory only, never written by install (host-side hooks stay the core craft's only, above).
    The core's install reads one harness setting the same way: while the target's committed `.claude/settings.json`
-   does not allow the doorbell's tool, it prints one line naming the seed `dyad/templates/claude-settings.md`, and it
+   does not allow the session tools a dyad system uses (the doorbell's, a scheduled check-in's), it prints one line naming the seed `dyad/templates/claude-settings.md`, and it
    never writes that file, a harness permission being the receiving operator's to grant (steward #39).
    The one command-line entrypoint is `dyad/bin/dyad`, invoked by path (its shape: `distribution.md`).
    Every `dyad <noun> [<verb>]` form it accepts is one row of one table, `dyadlib.CLI`, read before anything runs:
