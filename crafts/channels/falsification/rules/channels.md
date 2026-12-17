@@ -157,3 +157,23 @@ compliance.").
 **Verdict:** the claim **survives as narrowed** by L2 and L5. **Survivor:** `../../playbooks/contribute.md`, its
 pointer in §5 of `../../rules/membership.md`, and one line each in `../../playbooks/channel-member.md` and
 `../../playbooks/channel-inbound.md`.
+
+## Amendment (steward d-work #41): the contribution protocol stated clearly
+
+Claim: a contributor reading the reference alone can tell whether a pull request on the reference is taken, whether a
+fork of the reference may be its public repository, and how to contribute with no public repository of its own
+(dyad-tiro's request, relayed; the-dyad-system-steward provenance #41 entry 1: "have 'steward' update the CONTRIBUTION
+protocol if that wasn't clear.").
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| F1 | **The reference's README and §5 contradict each other.** | **Refuted, scoped** | The README's "a pull request a person opens here" sits under the channels repository but reads as the reference; the fault is that it reads otherwise, and §5 now says it in one sentence the README repeats. |
+| F2 | **Merging the fork's pull request as-is keeps the author.** | **Survives against it** | The author is kept by cherry-pick too, but the trailers (`Link:`, `Steward-d-work:`, `Tested-by:`) change the commits, so the pull request's own commits never land unchanged: the merge point stays the steward's. |
+| F3 | **A fork cannot be the sender's public bound repository.** | **Refuted** | §2 binds the repository a member names; a fork can be named, and I8 fetches at admission, so a later push to it loses nothing. |
+| F4 | **Patch text in a post bypasses the licence release.** | **Refuted** | The release is per post. |
+| F5 | **Another session plans these files.** | **Refuted** | No live unit named them at planning. |
+| F6 | **Patch text carried in a `back-port` post is consistent with the channels' rules.** | **Confirmed** | M9 (`channels.md` §2, §4; `dmc:post-content` check 8; `dmc:backport-post` `fits`) admits code by commit or sha256 only; the patch route was dropped by plan revision 2, and a fork (F3) gives a contributor with no public repository its way in. |
+
+**Verdict:** the claim **survives as narrowed** by F6. **Survivor:** §2's fork sentence and §5's pull-request sentence
+of `../../rules/membership.md`, the same in `dmc:contribution-route`'s description and step N3 of
+`../../playbooks/contribute.md`, and items 1 and 3 of the reference's README.
