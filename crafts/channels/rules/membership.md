@@ -13,6 +13,9 @@ identity. Each system writes only its own member entry (G1), and a later entry o
 Every member can read every other member's bound repository (A4), so a claim a message cites can be checked at its
 source. A member whose own repository is private names `private` and binds a public repository of its own when it
 needs one; a private repository's name is never written in the channels repository (`fence.md`).
+A public fork of the reference may be that public repository: the steward fetches a contributed commit when its
+operator admits the post (`../playbooks/channel-inbound.md` I8), so a later push to the fork loses nothing (steward
+d-work #41).
 
 ## 3. A channel
 A **channel** is one channel entry, `registry/channels/<channel>.md` (`../templates/channel.md`), written by its
@@ -31,10 +34,13 @@ offered.
 
 ## 5. How a contribution lands
 The reference is one tree of record, as the Linux kernel's mainline is, with one way in and one merge point. Record:
-`dmc:contribution-route` (`../dmc/contribution-route.jsonld`). No member pushes to the reference or opens a pull
-request on it: every change from another system enters as a post on the channels, a `request` (an outcome wanted), a
+`dmc:contribution-route` (`../dmc/contribution-route.jsonld`). No member pushes to the reference, and the reference
+merges only its steward's own pull requests: every change from another system enters as a post on the channels, a `request` (an outcome wanted), a
 `back-port` (a fix offered) or an `issue` (a defect), and is an intake its steward's operator admits or not (Rule-3
-Intake). An admitted contribution takes one of four outcomes:
+Intake). A contributor forks the reference (§2), commits with `Signed-off-by:` and offers the commits by a `back-port`
+post naming them; a pull request anyone else opens on the reference is closed with a pointer to the channels, and its
+content is read only through a post, because the commits that land carry the steward's trailers and so are never the
+pull request's own (steward d-work #41). An admitted contribution takes one of four outcomes:
 - **refuse**: the operator's `N` to the intake; nothing is applied.
 - **return the missing part**: a back-port whose commit cannot be fetched from the sender's public bound repository
   (§2), a commit without its author's `Signed-off-by:` (the Developer Certificate of Origin 1.1, `git commit -s`), or a
