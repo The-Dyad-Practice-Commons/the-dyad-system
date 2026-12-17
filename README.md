@@ -34,15 +34,18 @@ which shows the rules, what they allow (messages to your own account's sessions,
 
 There are three repositories and one decider.
 
-1. **This repository** is the reference. It holds code only. `main` is protected: changes arrive by pull request,
-   only the steward merges them, and releases are cut here under the release gate. Installers point here.
+1. **This repository** is the reference. It holds code only. `main` is protected: it merges only the steward's own
+   pull requests, and releases are cut here under the release gate. A pull request anyone else opens here is closed
+   with a pointer to the channels (item 3). Installers point here.
 2. **`the-dyad-system-steward`** is a dyad system installed from this repository. Its ledger decides every change.
    Its home triages and orchestrates, its engineer unit builds the pull requests, and its automaton merges on
    recorded decisions. It is public, so anyone can read why a change was made.
 3. **The channels repository** is the one intake. Any downstream system files a defect, with evidence and a
    reproduction, or an enhancement, with its operator's own words, as an `issue` post
-   (`crafts/channels/playbooks/channel-post.md`), after its own operator approves. A pull request a person opens
-   here is read as an intake of the same shapes, and the steward re-authors what it admits.
+   (`crafts/channels/playbooks/channel-post.md`), after its own operator approves. To offer code, fork this repository
+   (a public fork may be your public bound repository), commit with `Signed-off-by:`, and name the commits in a
+   `back-port` post; the steward applies them with your authorship kept
+   (`crafts/channels/rules/membership.md` §5, `crafts/channels/playbooks/contribute.md`).
 
 No message or pull request carries authority by itself. Whether a change enters is the steward operator's decision,
 recorded in the steward's ledger.
