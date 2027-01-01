@@ -6,7 +6,7 @@ view is its own projector's.
 
 A projector offers a view by two names, discovered with no list here:
   VIEW = (<key>, <tab title>, <rank>)      a one-line literal; tabs are ordered by rank, then key
-  view(root, now) -> str                   the tab's HTML, every record value escaped (`esc`)
+  view(root, now) -> str                   the tab's HTML, every record value escaped (`esc`); "" shows no tab
 Every view is built of one part, `drawer`: a line that says what is inside, and the inside. Anchors are shared: `unit-<name>` and `row-<id>` (`link`); a link whose target no view drew becomes plain text.
 
 `now` is the newest commit's time, never the clock, so one corpus state gives one page byte for byte; the browser alone
@@ -216,6 +216,8 @@ def build(root: Path, pkg: Path = dyadlib.PKG) -> tuple[str, list[str], list[str
         except Exception as e:                       # one craft's view never takes the page, and never fails unseen
             failed.append(key)
             body = f'<p class="failed"><b>This view could not be read.</b> {esc(type(e).__name__)}: {esc(e)}</p>'
+        if not body:
+            continue                                 # a view with nothing to show has no tab (steward #43)
         views.append((key, title, body))
         lines.append(f"{'FAIL' if key in failed else 'ok  '} [project] operation view {key}: {len(body.encode())} bytes")
     return render(dyadlib.load_guard("agent", "sessions").system_handle(root), now, views), lines, failed

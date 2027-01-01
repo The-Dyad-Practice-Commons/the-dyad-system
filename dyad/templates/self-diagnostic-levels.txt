@@ -86,6 +86,7 @@ integration dyad/tests/test_playbooks.py                   # git, bash
 integration dyad/tests/test_project_countersign.py         # scratch repos, git log and tags
 integration dyad/tests/test_project_operation.py            # scratch repos; a live run over the instance
 unit dyad/tests/test_staging.py                         # temp stores, in process: the fence and the batches (steward #43)
+integration dyad/tests/test_project_staging.py              # scratch repos with a board history (steward #43)
 integration dyad/tests/test_release.py                     # scratch repos, a bare origin, a gh shim, an install (#470)
 integration dyad/tests/test_runbook.py                     # scratch repos, the run-book runner, bash
 integration dyad/tests/test_trace.py                       # scratch repos
