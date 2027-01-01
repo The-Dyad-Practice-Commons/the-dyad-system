@@ -43,6 +43,12 @@ cannot check.
   Notice tab holds what the records say about the units together: the solos to look at, late mail and the boxes nobody
   reads. The home publishes the page from the file, as a private page. It reads the ledger alone, it does not refresh itself, and
   it holds no `Y`: you answer in chat.
+- **Work by project** (steward d-work #45). A row may name its project: another row, by number (`dyad dwork new …
+  --project <id>`, changed with `dyad dwork state <id> <state> --project <id>|none` until the row is finished). The page
+  then groups Rows, and each unit's open work, by project first, those with something on you at the top, and *Ungrouped*
+  last. A unit reads the same of itself with `dyad board projects`: at session start, when it takes over a position, and
+  before it opens a row. A project row is a heading and counts in no unit's status. Where no row names a project nothing
+  changes. Every checkout of the ledger needs a core that has the field first: an older one drops it when it writes the row.
 - **The home relays, you dispose acts, never merges.** Your own invariant (#384): you dispose the plan review and
   the execution review, never an individual merge, push or pull. Under a mandate the execution review is one
   question: when the member units' children are done, their evidence travels through the home into the

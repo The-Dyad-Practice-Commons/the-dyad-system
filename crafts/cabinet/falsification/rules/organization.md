@@ -506,3 +506,23 @@ What it gives up: units of one function no longer sit together, and a wide scree
 
 **Survivor:** `projectors/project_units.py` and `project_notice.py`, their tests, the Guide §2 bullet. `VERSION` 0.11.0 → 0.11.1.
 Disposition: see the steward ledger, d-work #44.
+
+## Amendment — steward d-work #45 (2027-01-01: a unit's work by project)
+**Claim (the steward operator's prompts, "each program unit has a clear understanding of its own work board and
+meta-organization of its rows", and "'Ungrouped' (without project_id) should be its own"):** the project a row names,
+read by code, is enough to show a unit's work by project and then by whose move.
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| E1 | The page and the unit's command will drift apart. | **Refuted** | Both call one grouping, `dyadlib.by_project`, and read a unit's rows through one function, `board.unit_rows`. |
+| E2 | A project open for months makes its unit read busy for months. | **Confirmed against the first form** | A project row is a heading, left out of the status and the counts. |
+| E3 | Leaving it out hides a question asked on the project itself. | **Confirmed against the first draft** | The closed line says the project itself is on you, and it opens first. |
+| E4 | A level more is a tap more. | **Refuted, scoped** | A project with something on the operator opens with its unit, so such a row is still two taps down. Others take one more. |
+| E5 | A system with no projects pays for them. | **Refuted** | The page is the same bytes when no row names one. |
+| E6 | A unit understands its board because the command exists. | **Refuted** | When it reads the board is conduct. Code shows only what is there and how many rows name no project. |
+
+**Coherence:** the charter stays what a unit may touch and the mandate what it may do unasked; a project is neither.
+
+**Survivor:** `projectors/project_units.py`, `dmc/unit-status.jsonld`, the Guide §2 bullet, the tests. `MANIFEST.md` requires the core
+that has the field, 1.8.0. `VERSION` 0.11.1 → 0.12.0.
+Disposition: see the steward ledger, d-work #45.
