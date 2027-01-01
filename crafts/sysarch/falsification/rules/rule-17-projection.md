@@ -105,3 +105,20 @@ undiscoverable and `dyad project countersign` would have died with the craft tre
 p2 and p4 gain the core slot and the discovery order above. `VERSION` 0.3.1 → 0.3.2.
 
 Disposition: see ledger #378 (accreted under mandate #369; Done rides its Done-`Y`).
+
+## Amendment — steward d-work #42 (2027-01-01: a projector's view on the core's page)
+
+**Finding:** the operator asked for units and rows on one dashboard, "even if the records are produced and maintained by
+different crafts". A projector wrote one whole page of its own, so two crafts' records could not share one.
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| 1 | One page makes one craft the owner of another's records (p2). | Refuted | The page holds no parser of a view's data. Each view is produced and tested in its owner's tree. |
+| 2 | The core must list the views it shows. | Refuted | It finds the `VIEW` line in the files p4 already discovers. A craft removed takes its view away. |
+| 3 | A view that fails takes the page down, or leaves a page that looks whole. | Confirmed against it | The page names the failure in that view's tab and the command exits 1. |
+| 4 | A page over several views is not deterministic, since ages need a clock. | Refuted, scoped | `now` is the newest commit's time. A view that reads a store outside the repository, as Units reads a channels clone, repeats only while that store is unchanged. |
+| 5 | The names `VIEW` and `view` need a guard. | Survives, scoped | None is added. A file with the line and no function shows as a failed tab; a line in another form is not discovered, and only the offering craft's own test sees that. |
+
+p4 gains the view. `VERSION` 0.4.3 → 0.4.4.
+
+Disposition: see the steward ledger, d-work #42.

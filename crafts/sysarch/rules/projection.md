@@ -43,7 +43,10 @@ a check.
    falsified with that cost in view, not treated as a local formatting choice. Without any craft
    providing projectors the runner prints one line naming the install (`dyad craft install
    crafts/sysarch`) and exits 2. Every data model and every rendering decision lives in the
-   projector (#71 S4).
+   projector (#71 S4). A projector may also offer a view to the core's Operation Dashboard
+   (`dyad/scripts/project_operation.py`, `dyad project operation`): a line `VIEW = ("<key>", "<tab title>", <rank>)`
+   and a function `view(root, now)` that returns the tab's HTML, every record value escaped. The page discovers it
+   with no list, and the view stays its own craft's, tested there. `now` is the newest commit's time, never the clock.
 5. *(Determinism: `crafts/syseng/rules/determinism.md` property 3; the twice-render test stays in
    every projector's test, property 2.)*
 

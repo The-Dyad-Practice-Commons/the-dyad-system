@@ -464,3 +464,26 @@ a recurring stream no charter holds is asked as a charter and work a charter hol
 
 **Survivor:** `dmc/charter-route.jsonld`, the Guide §2 Route item, `tests/test_charter_route.py`. `VERSION` 0.9.3 → 0.10.0.
 Disposition: see the steward ledger, d-work #40.
+
+## Amendment — steward d-work #42 (2027-01-01: every unit's status on one page)
+**Claim (the steward operator's prompt, "allow an operator like myself, to have a mental model of the statuses of all
+Dyad System units"):** the records already kept give each unit one of four statuses, its charter, its rows and the ways
+it is reached, by code alone, so the operator sees a starved or idle solo without asking.
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| T1 | The four statuses do not separate real units. | **Refuted** | A read-only trial on one system's records put units in each of the four. |
+| T2 | A recent `seen` means the unit is active, an old one that it stopped. | **Confirmed** | It is the last ledger entry. A unit deep in a branch reads silent, so the page says no entry was made and never that the unit stopped. |
+| T3 | An idle unit has done nothing. | **Confirmed** | Work done in chat with no row leaves no record. The page says so beside the statuses. |
+| T4 | Every presence file is a unit. | **Confirmed** | In the trial most files were earlier holders or earlier names. A node is one holder in a unit table or seen within `attendance-window`; the rest are a count, and so are files whose name is outside the form. |
+| T5 | The records show whether a direct message reaches a unit. | **Survives, scoped** | They hold the host kind. Whether a message arrived leaves no record, so a lost one cannot be seen, and the page says so. |
+| T6 | The page binds the craft to one channels host. | **Refuted** | It reads the store through the channels craft's guard and names no host; without that craft, or a clone named, the route reads as not recorded. |
+| T7 | A unit with late mail fits the four statuses. | **Confirmed against the first form** | With no row it is silent or working by the window. With rows that all wait on others it is silent past the window and starved within it, its late mail counted beside the status. |
+| T8 | Mail sent to a unit that is gone is visible at some unit. | **Confirmed** | It is at none. The page lists the boxes no current unit reads that hold late relays or reports. |
+
+**Coherence:** `question-route` still decides where the operator is asked and the core's `message-route` how a message
+travels; the page shows both and changes neither. It holds no `Y` (§5).
+
+**Survivor:** `projectors/project_units.py`, `dmc/unit-status.jsonld`, the Guide §2 bullet, `tests/test_project_units.py`.
+`MANIFEST.md` requires the core that carries the page, 1.7.0. `VERSION` 0.10.0 → 0.11.0.
+Disposition: see the steward ledger, d-work #42.
