@@ -369,7 +369,6 @@ play-book.
 | D3 | The boundary misses none of this system's sessions. | **Survives** | A session attached to no repository (a terminal desk) is this system's when a presence file names it by holder; one neither attached nor registered is not this system's to tidy. |
 | D4 | Outside sessions leak nothing. | **Survives, scoped** | The report and the event carry the count only; the classifier stores no outside entry's id or title (a test). |
 | D5 | One record decides each act. | **Survives, scoped** | `retire` is still a name in `unit-lifecycle`, but its `then` defers to the tidy record and states no procedure; the Guide cites one. |
-| D5 | A row shown in two views breaks its links. | **Confirmed against the first draft** | Two copies would share one link target. The copy in Rows alone holds it. |
 | D6 | An older census call still runs. | **Survives** | The run-book still reads `HARNESS=`, a list with no repository column, read as D2 says. |
 
 **Verdict:** the claim survives, D1 scoped as stated.
@@ -500,6 +499,7 @@ needs the operator reads without opening one.
 | D2 | Five levels are too deep. | **Survives, scoped** | Opening a unit opens its work and the rows that wait on the operator: two taps. Other rows take one more. |
 | D3 | Work should be grouped by subject. | **Survives, left open** | No record names a row's subject, and code may not guess one. The grouping is one function, `work`, so a recorded project can go above it. |
 | D4 | The groups assume a trade. | **Refuted** | They are whose move a row is, which any system has. |
+| D5 | A row shown in two views breaks its links. | **Confirmed against the first draft** | Two copies would share one link target. The copy in Rows alone holds it. |
 | D6 | The solos to look at belong above the tree. | **Refuted by the operator** ("don't need "insights" yet") | They are the Notice view, its own tab, last. Units opens on the units. |
 
 What it gives up: units of one function no longer sit together, and a wide screen holds one unit a line.
