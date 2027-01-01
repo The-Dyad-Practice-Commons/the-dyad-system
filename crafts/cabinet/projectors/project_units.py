@@ -23,6 +23,8 @@ SAYS = {"silent": "a row or late mail waits on it, and it has made no ledger ent
         "starved": "it has rows, and every one waits on someone else; late mail it holds is counted beside it",
         "idle": "it has no row in flight and no late mail",
         "working": "a row waits on it, or late mail alone does, and it made a ledger entry within 6 hours"}
+MOVES = ("on you", "its own move", "on others")              # how a unit's open work is grouped: whose move each row is
+CLIP = 90                                                    # how much of a charter's domain its closed line shows
 ACTIONABLE = ("relay", "report")                             # the inbox kinds a receiver must read (Rule-16 Store)
 UNREAD = "inflight-unread-hours"                             # the tunable a late message is measured by
 NAME = re.compile(r"(?<![\w-])[a-z]+(?:-[a-z0-9]+)*-[0-9a-f]{8}(?![\w-])")
@@ -182,79 +184,56 @@ def reach(u: Unit) -> tuple[str, str]:
     return you, "not possible: a terminal session" if u.host else ""
 
 
-def node(u: Unit, rows: dict, on: bool, now: datetime.datetime, desks: list[str] | None) -> str:
+def work(u: Unit, rows: dict, entries: dict, on: bool, now: datetime.datetime) -> tuple[str, str]:
+    """(the unit's open work as drawers by whose move each row is, the counts in words). The one place work is grouped."""
+    groups: dict[str, list[int]] = {k: [] for k in MOVES}
+    for i, w in u.rows:
+        groups["on you" if w == "operator" else "its own move" if w == "me" else "on others"].append(i)
+    return ("".join(page.drawer(k[0].upper() + k[1:], str(len(v)), "".join(page.row_drawer(i, rows, entries.get(i, {}), on, now) for i in v), k == MOVES[0])
+                    for k, v in groups.items() if v), " · ".join(f"{len(v)} {k}" for k, v in groups.items() if v))
+
+
+def node(u: Unit, rows: dict, entries: dict, on: bool, now: datetime.datetime, desks: list[str] | None) -> str:
+    """One unit as a drawer: its closed line says its status, why and what it holds; inside, four drawers."""
     you, direct = reach(u)
-    waits = {"me": "this unit", "operator": "you"}
-    listed = "<br>".join(page.link(f"row-{i}", dyadlib.row_label(i, rows, on)) + f" {page.esc(rows[i].title)} <em>waits on "
-                         f"{page.link('unit-' + w[5:], w[5:]) if w.startswith('unit ') else page.esc(waits.get(w, w))}</em>"
-                         for i, w in u.rows)
-    mine = sum(w == "me" for _, w in u.rows)
-    on_whom = sorted({waits.get(w, w.removeprefix("unit ")) for _, w in u.rows})
+    inner, counts = work(u, rows, entries, on, now)
     short = {"silent": f"no ledger entry for {since(u.seen, now)}" if u.seen else "no presence file",
-             "starved": "waits on " + ", ".join(on_whom), "idle": f"last ledger entry {since(u.seen, now)} ago" if u.seen else "no presence file",
-             "working": f"{mine} row(s) in hand" if mine else "mail to read"}[u.status]
-    c = u.charter or {}
-    body = page.facts([
-        ("status", f"{u.status}: {page.esc(SAYS[u.status])}"), ("last entry", page.esc(f"{u.seen[:16].replace('T', ' ')} UTC, {since(u.seen, now)} ago") if u.seen else ""),
-        ("rows in flight", listed or "none in the ledger"), ("you reach it", you),
-        ("direct message", direct),
-        ("inbox", f"{u.unread} unread, {u.late} of them late relays or reports" + (f"; the oldest has waited {since(u.oldest, now)}" if u.oldest else "")
-         + (f". Last read {since(u.read, now)} ago" if u.read else ". Never read")),
-        ("channels", channels_line(u, desks)),
-        ("charter", page.esc(c.get("domain", "")) or '<span class="missing">no charter row</span>'), ("may touch", page.esc(c.get("fence", ""))),
-        ("returns to you", page.esc(c.get("escalations", ""))), ("row ceiling", page.esc(c.get("ceiling", ""))),
-        ("unit name", page.esc(u.name)), ("earlier names", page.esc(", ".join(n for n in u.names if n != u.name)) or "none")])
-    marks = "".join(f'<i id="unit-{page.esc(n)}"></i>' for n in u.names)
-    return (f'<details class="node s-{u.status}"><summary>{marks}<span class="st">{MARK[u.status]} {u.status}</span> <b>{page.esc(u.name[:-9])}</b> '
-            f'<span class="tag">{"home" if u.home else "paired" if u.paired else "solo"}</span><em>{page.esc(short)}'
-            f'{f" · {u.late} late message(s)" if u.late else ""}</em><em>{"chat" if u.paired else "via home"} · '
-            f'{"direct + inbox" if u.host.startswith("cloud") else "inbox only" if u.host else "inbox; direct not recorded"}'
-            f'{" + channels" if desks and set(u.names) & set(desks) else ""}</em></summary>{body}</details>')
+             "starved": "every row waits on someone else", "idle": f"last ledger entry {since(u.seen, now)} ago" if u.seen else "no presence file",
+             "working": "has work in hand" if any(w == "me" for _, w in u.rows) else "has mail to read"}[u.status]
+    c, e = u.charter or {}, page.esc
+    domain = c.get("domain", "")
+    mail = f"{u.unread} unread, {u.late} of them late relays or reports" + (f"; the oldest has waited {since(u.oldest, now)}" if u.oldest else "")
+    body = (page.drawer("Charter", e(domain[:CLIP].rsplit(" ", 1)[0] + " …" if len(domain) > CLIP else domain or "no charter row"),
+                        page.facts([("domain", e(domain) or '<span class="missing">no charter row</span>'), ("may touch", e(c.get("fence", ""))),
+                                    ("returns to you", e(c.get("escalations", ""))), ("row ceiling", e(c.get("ceiling", "")))]))
+            + page.drawer("Status", f"{u.status}, {e(short)}", page.facts([
+                ("meaning", e(SAYS[u.status])), ("last entry", e(f"{u.seen[:16].replace('T', ' ')} UTC, {since(u.seen, now)} ago") if u.seen else ""),
+                ("unit name", e(u.name)), ("earlier names", e(", ".join(n for n in u.names if n != u.name)) or "none")]))
+            + page.drawer("How to reach it", you + (f" · {u.late} late message(s)" if u.late else ""), page.facts([
+                ("you reach it", you), ("direct message", direct),
+                ("inbox", mail + (f". Last read {since(u.read, now)} ago" if u.read else ". Never read")), ("channels", channels_line(u, desks))]))
+            + (page.drawer("Open work", counts, inner, True) if u.rows else '<p class="lead">No open work in the ledger.</p>'))
+    marks = "".join(f'<i id="unit-{e(n)}"></i>' for n in u.names)
+    hint = " · ".join(x for x in ("home" if u.home else "", e(short), counts, f"{u.late} late message(s)" if u.late else "") if x)
+    return page.drawer(f'{marks}<span class="st">{MARK[u.status]} {u.status}</span> {e(u.name[:-9])}', hint, body, cls="unit s-" + u.status)
 
 
-STYLE = """<style>.nodes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;align-items:start}
-.node{margin:0;border-left:5px solid var(--s)}.node[open]{grid-column:1/-1}.node em{display:block}.st{color:var(--s);font-weight:600}
-.s-silent{--s:var(--silent)}.s-starved{--s:var(--starved)}.s-idle{--s:var(--idle)}.s-working{--s:var(--working)}
-.tag{font-size:.78rem;border:1px solid var(--line);border-radius:9px;padding:0 7px;color:var(--dim)}
-.glance{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}.glance p{margin:5px 0}.group h2{display:block;margin:0 0 8px}</style>"""
+STYLE = """<style>.st{color:var(--s)}.s-silent{--s:var(--silent)}.s-starved{--s:var(--starved)}.s-idle{--s:var(--idle)}.s-working{--s:var(--working)}</style>"""
 
 
 def view(root: Path, now: datetime.datetime) -> str:
-    units, free, past, odd = collect(root, now)
-    rows, _ = page.rows_data(root)
-    on = dyadlib.slugs_on(root)
+    """Units: the tree and nothing above it. What the records say about the units together is the Notice view's."""
+    units, *_ = collect(root, now)
+    rows, entries = page.rows_data(root)
+    on, desks = dyadlib.slugs_on(root), channel_desks(root)
     order = {x: n for n, x in enumerate(STATUSES)}
-    glance = []
-    for st in STATUSES[:3]:
-        solo = [u for u in units if u.status == st and not u.paired]
-        names = ", ".join(page.link("unit-" + u.name, u.name[:-9]) for u in solo) or "none"
-        glance.append(f'<p class="s-{st}"><span class="st">{MARK[st]} {len(solo)} {st}</span> {names}</p>')
-    count = ", ".join(f"{sum(u.status == x for u in units)} {x}" for x in STATUSES)
-    out = [STYLE, f'<div class="glance"><b>Solo units to look at</b>{"".join(glance)}</div>'
-                  f'<p class="lead">{len(units)} units: {count}. {sum(u.paired for u in units)} are paired with you, the home included.</p>',
-           "<details><summary>What the statuses mean</summary><dl>" + "".join(f"<dt>{x}</dt><dd>{page.esc(SAYS[x])}</dd>" for x in STATUSES)
-           + "</dl><p class=\"lead\">These read the ledger alone. A unit deep in a long branch can read silent, and work done only in chat reads idle.</p></details>"]
-    lost, slow = stranded(root, now, units), sorted((u for u in units if u.late), key=lambda u: -u.late)
-    desks = channel_desks(root)
-    talk = [("direct message", f"{sum(u.host.startswith('cloud') for u in units)} of {len(units)} units are recorded on a host that can take one. No message is recorded, so a lost one cannot be seen here"),
-            ("inbox", "late at " + ", ".join(f"{page.link('unit-' + u.name, u.name[:-9])} ({u.late})" for u in slow) if slow else "no late relay or report"),
-            ("boxes nobody reads", "<br>".join(f"{page.esc(n)}: {k} late, the newest sent {page.esc(w[:10])}" for n, k, w in lost) or "none"),
-            ("channels", "" if desks is None else ", ".join(page.link("unit-" + d, d) for d in desks) + " speaks for this system" if desks else "no desk of this system posts there")]
-    out.append(f'<div class="group"><h2>How units are reaching each other</h2>{page.facts(talk)}</div>')
-    groups: dict[str, list[Unit]] = {}
-    for u in units:
-        groups.setdefault("" if u.home else u.function, []).append(u)
-    domain = getattr(seats(), "domains", dict)()       # absent in a cabinet older than its domain lines
-    for fn in sorted(groups):
-        title = "Home" if not fn else fn + (f" ({domain[fn]})" if domain.get(fn) and domain[fn] != "home" else "")
-        kids = sorted(groups[fn], key=lambda u: (bool(u.topic), u.paired, order[u.status], u.name))
-        out.append(f'<div class="group"><h2>{page.esc(title)} <small>{len(kids)}</small></h2><div class="nodes">'
-                   + "".join(node(u, rows, on, now, desks) for u in kids) + "</div></div>")
-    if free:
-        out.append(f'<details class="lane"><summary><h2>Charters no current unit holds <small>{len(free)}</small></h2></summary>'
-                   + page.facts([(c["seat"], page.esc(c.get("domain", ""))) for c in free]) + "</details>")
-    out.append(f'<p class="lead">{past} earlier holder(s) not shown: not in a unit table and not seen within the attendance window.'
-               + (f" {odd} presence file(s) not shown: the name is outside the unit-name form." if odd else "") + "</p>")
+    out = [STYLE]
+    for title, kids in (("Dyad units: you talk in their own chat", [u for u in units if u.paired]), ("Solos: you go through the home", [u for u in units if not u.paired])):
+        kids.sort(key=lambda u: (not u.home, order[u.status], u.name))
+        if kids:
+            out.append(page.drawer(title, str(len(kids)), "".join(node(u, rows, entries, on, now, desks) for u in kids), True, "top"))
+    out.append(page.drawer("What the statuses mean", "", page.facts([(x, page.esc(SAYS[x])) for x in STATUSES])
+                           + '<p class="lead">These read the ledger alone. A unit deep in a long branch can read silent, and work done only in chat reads idle.</p>'))
     return "".join(out)
 
 

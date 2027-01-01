@@ -23,7 +23,8 @@ Rule-16 names the form's existence and reads the installed organization craft fo
 | `docs/operating-guide.md` | the Operating Guide: reading a board, opening and naming a seat, writing a charter, what only the Operator disposes, the one-pair case, and what the first live run of M4 cost |
 | `falsification/rules/` | one record per rule: `organization.md` (the tree, the precondition, the charters, the conduct), `naming.md` (the form, the syseng-table question, the history) |
 | `tests/guards/test_seats.py` | the form and its reading rule, the advisory lines over a fixture, the template's table passing the guard, the live repo never failing |
-| `tests/test_project_units.py` | the Units view over an invented system, its links with the Rows view, the record's statuses against the code's, a live run |
+| `projectors/project_notice.py` | the Notice view: the solos to look at, late mail, boxes nobody reads, charters no unit holds (steward #44) |
+| `tests/test_project_units.py`, `tests/test_project_notice.py` | the Units view over an invented system, its links with the Rows view, the record's statuses against the code's, a live run |
 
 ## Installing the organization
 `dyad craft install cabinet-<version>.tar.gz` writes `crafts/cabinet/` and its registry row (Rule-11 property 2) and

@@ -33,12 +33,15 @@ cannot check.
   of your answers), `dyad session list` (every presence file: who holds what, how fresh). A PR number in a row's
   `disposed` entry names the head you said `Y` on.
 - **Every unit and every open row on one page** (steward d-work #42). `dyad project operation` writes the Operation
-  Dashboard, one file with a Units tab and a Rows tab. Each unit opens to its charter, rows and mail, and reads one
-  of four statuses (`dmc:unit-status`): **silent**, a row of its own or late mail waits on it and it has made no ledger entry for
+  Dashboard, one file with three tabs: Units, Rows and Notice. Units is a tree of drawers: how you reach a unit, the unit,
+  its charter, status, reach and open work, whose move each row is (yours, its own, another's), then the row. A closed
+  line says what is inside, and opening a unit opens the rows that wait on you (#44). Each unit reads one of four
+  statuses (`dmc:unit-status`): **silent**, a row of its own or late mail waits on it and it has made no ledger entry for
   more than six hours; **working**, a row of its own waits on it, or late mail alone does, and it made one within them;
   **starved**, every row it has waits on someone else; **idle**, no row in flight and no late mail. Each unit also
   shows the three routes other units have to it: a direct message, its inbox, and the channels for another system. The
-  home publishes the page from the file, as a private page. It reads the ledger alone, it does not refresh itself, and
+  Notice tab holds what the records say about the units together: the solos to look at, late mail and the boxes nobody
+  reads. The home publishes the page from the file, as a private page. It reads the ledger alone, it does not refresh itself, and
   it holds no `Y`: you answer in chat.
 - **The home relays, you dispose acts, never merges.** Your own invariant (#384): you dispose the plan review and
   the execution review, never an individual merge, push or pull. Under a mandate the execution review is one

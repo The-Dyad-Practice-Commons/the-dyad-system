@@ -77,7 +77,12 @@ class UnitsTests(unittest.TestCase):
     def node(self, name: str, root=None) -> str:
         text = pu.view(root or self.root, NOW)
         start = text.rindex("<details", 0, text.index(f'id="unit-{name}"'))
-        return text[start:text.index("</details>", start)]
+        depth = 0
+        for m in re.finditer(r"<details|</details>", text[start:]):         # the unit's own drawer, those inside it included
+            depth += 1 if m[0] == "<details" else -1
+            if not depth:
+                return text[start:start + m.end()]
+        self.fail(f"{name}: an unclosed drawer")
 
     def test_status_table(self):
         for own, late, quiet, want in ((["me", "operator"], 0, True, "silent"), (["me"], 3, False, "working"), ([], 0, True, "idle"), ([], 0, False, "idle"),
@@ -91,7 +96,7 @@ class UnitsTests(unittest.TestCase):
                           HIVES: "idle", TABLED: "idle"})
         self.assertIn("mail to read", self.node(ORCH)); self.assertIn("no presence file", self.node(TABLED))
         starved = self.node(AUD)
-        self.assertIn(f"waits on another row, {ENG}, external the supplier · 1 late message(s)", starved)
+        self.assertIn("every row waits on someone else · 3 on others · 1 late message(s)</em>", starved)
         self.assertIn("2 unread, 1 of them late relays or reports; the oldest has waited 6h. Never read", starved)
         self.assertIn("Last read 1d15h ago", self.node(HIVES))                  # mail read under its earlier name
 
@@ -113,39 +118,35 @@ class UnitsTests(unittest.TestCase):
     def test_shown_and_earlier_holders(self):
         _, _, past, odd = pu.collect(self.root, NOW)
         self.assertEqual((past, odd), (1, 1)); self.assertNotIn(GONE, self.units())
-        text = pu.view(self.root, NOW)
-        self.assertIn("1 earlier holder(s) not shown", text); self.assertIn("1 presence file(s) not shown", text)
 
     def test_home_paired_and_solo(self):
         us = self.units()
         self.assertEqual({n for n, u in us.items() if u.home}, {HOME}); self.assertEqual({n for n, u in us.items() if u.paired}, {HOME, LAW})
-        for n, tag, route in ((HOME, "home", "its own chat"), (LAW, "paired", "its own chat"), (OPS, "solo", "through the home")):
-            self.assertIn(f'<span class="tag">{tag}</span>', self.node(n)); self.assertIn(f"<dt>you reach it</dt><dd>{route}</dd>", self.node(n))
-        glance = re.search(r'<div class="glance">.*?</div>', pu.view(self.root, NOW))[0]
-        self.assertIn("2 silent", glance); self.assertIn("1 starved", glance); self.assertIn("2 idle", glance); self.assertNotIn("counsel", glance)
+        text = pu.view(self.root, NOW)
+        pair, solo = text.index("Dyad units: you talk in their own chat"), text.index("Solos: you go through the home")
+        for n, mine, route in ((HOME, True, "its own chat"), (LAW, True, "its own chat"), (OPS, False, "through the home")):
+            self.assertEqual(pair < text.index(f'id="unit-{n}"') < solo, mine); self.assertIn(f"<dt>you reach it</dt><dd>{route}</dd>", self.node(n))
+        self.assertLess(text.index(f'id="unit-{HOME}"'), text.index(f'id="unit-{LAW}"'))             # the home first, whatever its status
 
     def test_direct_message_route_by_host(self):
-        for n, fact, short in ((ENG, "possible: a cloud session", "direct + inbox"), (OPS, "not possible: a terminal session", "inbox only"),
-                               (AUD, page.MISSING, "inbox; direct not recorded")):
-            self.assertIn(f"<dt>direct message</dt><dd>{fact}", self.node(n)); self.assertIn(f"· {short}</em>", self.node(n))
+        for n, fact in ((ENG, "possible: a cloud session"), (OPS, "not possible: a terminal session"), (AUD, page.MISSING)):
+            self.assertIn(f"<dt>direct message</dt><dd>{fact}", self.node(n))
 
     def test_channels_route(self):
         self.assertIsNone(pu.channel_desks(self.root)); self.assertIn(f"<dt>channels</dt><dd>{page.MISSING}", self.node(ENG))
         root = fixture(self, desk=HIVES)
         self.assertEqual(pu.channel_desks(root), [HIVES])
-        self.assertIn("it speaks for this system on the channels", self.node(HIVES, root)); self.assertIn("+ channels", self.node(HIVES, root))
-        self.assertIn(f'through <a class="x" href="#unit-{HIVES}">', self.node(ENG, root)); self.assertNotIn("+ channels", self.node(ENG, root))
+        self.assertIn("it speaks for this system on the channels", self.node(HIVES, root))
+        self.assertIn(f'through <a class="x" href="#unit-{HIVES}">', self.node(ENG, root))
         self.assertIn("no desk of this system posts there", self.node(ENG, fixture(self, desk="")))
 
     def test_boxes_nobody_reads(self):
         self.assertEqual(pu.stranded(self.root, NOW, list(self.units().values())), [(GONE, 2, ago(200))])
-        self.assertIn(f"{GONE}: 2 late, the newest sent 2026-01-26", pu.view(self.root, NOW))
 
     def test_charters(self):
         _, free, _, _ = pu.collect(self.root, NOW)
         self.assertEqual([c["seat"] for c in free], ["communicate-fair-<hp>"])
-        self.assertIn("communicate-fair-&lt;hp&gt;", pu.view(self.root, NOW))
-        self.assertIn("no charter row", self.node(HIVES)); self.assertIn("<dt>charter</dt><dd>tools</dd>", self.node(OPS))
+        self.assertIn("no charter row", self.node(HIVES)); self.assertIn("<dt>domain</dt><dd>tools</dd>", self.node(OPS))
 
     def test_no_table_no_charter(self):
         (self.root / "preferences-corpus" / "MANDATES.md").unlink()
@@ -165,7 +166,18 @@ class UnitsTests(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         self.assertTrue(set(re.findall(r'href="#([^"]+)"', text)) <= set(ids))
         units, rows = text[text.index('id="view-units"'):text.index('id="view-rows"')], text[text.index('id="view-rows"'):]
-        self.assertIn('href="#row-2"', units); self.assertIn(f'href="#unit-{ENG}"', rows)
+        self.assertIn(f'href="#unit-{ENG}"', rows); self.assertIn('id="row-2"', rows); self.assertNotIn('id="row-', units)
+
+    def test_open_work_is_drawers_by_whose_move(self):
+        us, text = self.units(), self.node(HOME)
+        rows, entries = page.rows_data(self.root)
+        inner, counts = pu.work(us[HOME], rows, entries, False, NOW)
+        self.assertEqual(counts, "1 on you · 1 on others"); self.assertIn(counts, text[:text.index("</summary>")])   # read closed
+        self.assertIn(inner, text); self.assertLess(inner.index("<b>On you</b>"), inner.index("<b>On others</b>")); self.assertNotIn("Its own move", inner)
+        self.assertIn('<details class="d" open><summary><b>On you</b>', inner)                       # two taps to a row that waits on you
+        self.assertIn('<details class="d" open><summary><b>Open work</b>', text)
+        self.assertNotIn("open", re.match(r"<details[^>]*>", text)[0])
+        self.assertIn("No open work in the ledger.", self.node(LAW))
 
     def test_the_page_discovers_this_view(self):
         self.assertIn("units", [m.VIEW[0] for m in page.view_modules()])
@@ -179,7 +191,13 @@ class UnitsTests(unittest.TestCase):
     def test_live_run(self):
         root = dyadlib.repo_root()
         text = pu.view(root, page.as_of(root))
-        self.assertIn("Solo units to look at", text); self.assertIn("How units are reaching each other", text)
+        self.assertTrue(text.startswith(pu.STYLE)); self.assertIn("What the statuses mean", text)
+
+    def test_the_tree_comes_first(self):
+        text = pu.view(self.root, NOW).removeprefix(pu.STYLE)
+        self.assertTrue(text.startswith('<details class="d top" open><summary><b>Dyad units'), text[:90])
+        for other in ("to look at", "reaching each other", GONE, "earlier holder"):                    # the Notice view's
+            self.assertNotIn(other, text)
 
 
 if __name__ == "__main__":
