@@ -41,6 +41,12 @@ class View:
         return self.body
 
 
+def join(root: Path, **projects: str):
+    """Add a `project` line to rows of the fixture: r2="1" puts row 2 in project 1."""
+    for k, v in projects.items():
+        p = root / f"agent-corpus/d-work/rows/{k[1:]}.md"; p.write_text(p.read_text() + f"project: {v}\n")
+
+
 class OperationTests(unittest.TestCase):
     def setUp(self):
         self.root = fixture(self)
@@ -82,6 +88,33 @@ class OperationTests(unittest.TestCase):
         self.assertEqual(text.count("<details"), text.count("</details>")); self.assertEqual(text.count("<details"), text.count('<details class="d'))
         self.assertIn('<details class="d top" open><summary><b>Waiting on you</b> <em>1</em>', text)
         self.assertIn('<details class="d top"><summary><b>Backlog, not started</b>', text)
+
+    def test_rows_by_project_then_by_what_they_wait_on(self):
+        rows = self.root / "agent-corpus/d-work/rows"
+        for i, t in ((7, "The <i>garden</i>"), (8, "The house")):
+            (rows / f"{i}.md").write_text(f"id: {i}\ntitle: {t}\nopened: 2026-02-01\nstate: planned\ndisposed: \nrefs: \n")
+        join(self.root, r2="7", r5="7", r1="8", r6="8")
+        text, _, failed = self.page()
+        self.assertEqual(failed, [])
+        tops = re.findall(r'<details class="d top"( open)?><summary><b>(.*?)</b> <em>(.*?)</em></summary>', text)
+        self.assertEqual(tops, [(" open", "#8", "The house · 1 on you"), ("", "#7", "The &lt;i&gt;garden&lt;/i&gt; · 1 on a unit · 1 in backlog"),
+                                ("", "Ungrouped", "1 on something else · 1 with no wait recorded")])
+        ids = re.findall(r' id="row-(\d+)"', text)
+        self.assertEqual(sorted(ids), ["1", "2", "3", "4", "5", "7", "8"])                                   # once each, a project's own row included
+        garden = text[text.index("<b>#7</b>"):text.index("<b>Ungrouped</b>")]
+        self.assertLess(garden.index("The project itself"), garden.index("Waiting on a unit")); self.assertLess(garden.index("Waiting on a unit"), garden.index("Backlog"))
+        self.assertIn('<dt>project</dt><dd><a class="x" href="#row-7">#7</a></dd>', garden); self.assertIn("7 rows not finished; 1 finished.", text)
+
+    def test_a_question_on_the_project_itself_is_never_hidden(self):
+        join(self.root, r3="1")                                                                              # row 1 waits on the operator
+        text, _, _ = self.page()
+        self.assertIn(" open><summary><b>#1</b> <em>Paint the &lt;b&gt;shed&lt;/b&gt; · the project itself on you · 1 on something else</em>", text)
+
+    def test_no_project_no_level(self):
+        text, _, _ = self.page()
+        self.assertNotIn("Ungrouped", text); self.assertNotIn("<dt>project</dt>", text); self.assertIn('<details class="d top" open><summary><b>Waiting on you', text)
+        join(self.root, r3="6")                                                                              # a finished project still heads its rows
+        self.assertIn('id="row-6"', self.page()[0])
 
     def test_record_text_is_escaped_and_no_url_survives(self):
         text, _, _ = self.page()

@@ -159,11 +159,11 @@ class FixtureTests(Fixtured):
 
     def test_register_shape(self):
         kinds = [r[0] for r in refint.REFERENCES]
-        self.assertEqual(len(kinds), 37); self.assertEqual(len(set(kinds)), 37, "one entry per kind")   # +trace.id->row (#227), +3 dmc (#507), +merge (#541), +board (#535), +message (#536), +2 decision (#644)
-        self.assertEqual(kinds[-13:], ["record.ledger->provenance", "craft_rule.text->provenance", "bundle.component->craft",
+        self.assertEqual(len(kinds), 38); self.assertEqual(len(set(kinds)), 38, "one entry per kind")   # +row.project->row (steward #45), +trace.id->row (#227), +3 dmc (#507), +merge (#541), +board (#535), +message (#536), +2 decision (#644)
+        self.assertEqual(kinds[-14:], ["record.ledger->provenance", "craft_rule.text->provenance", "bundle.component->craft",
                                        "provenance.legacy->row", "trace.id->row", "dmc.home->file", "dmc.also_in->file",
                                        "dmc.implementation->file", "merge.parent->row", "board.id->row", "message.row->row",
-                                       "decision.row->row", "decision.record->dmc"])   # #177, #196, #191, #227, #507, #541, #535, #536, #644 appended; order stable
+                                       "decision.row->row", "decision.record->dmc", "row.project->row"])   # steward #45 last; #177, #196, #191, #227, #507, #541, #535, #536, #644 appended; order stable
         for kind, src, field, ext, tgt, res in refint.REFERENCES:
             self.assertRegex(kind, r"^[a-z_]+\.[a-z_#]+->[a-z]+$")
             self.assertTrue(callable(res) or res == "world" or res.startswith("guard:"), kind)
@@ -171,7 +171,7 @@ class FixtureTests(Fixtured):
                 self.assertTrue((dyadlib.PKG / "guards" / res[6:]).exists(), f"{kind}: {res} names no guard module")
             self.assertTrue(ext is None or callable(ext), kind)
             self.assertTrue(callable(ext) or not callable(res), f"{kind}: a resolvable kind needs an extractor")
-        self.assertEqual(len(RESOLVABLE), 15)   # rule.text->row and record.ledger->row moved to `world` by source (#177); provenance.id->row (#164) unaffected; row.refs->craft added (#22); 4 sysadmin-specific rows retired to REFERENCES_CONTRIB (#101, d-work #100)
+        self.assertEqual(len(RESOLVABLE), 16)   # row.project->row added (steward #45); rule.text->row and record.ledger->row moved to `world` by source (#177); provenance.id->row (#164) unaffected; row.refs->craft added (#22); 4 sysadmin-specific rows retired to REFERENCES_CONTRIB (#101, d-work #100)
 
     # one broken reference per resolvable kind, failing under its own kind name only
     def broken(self, mutate, kind):
@@ -188,6 +188,8 @@ class FixtureTests(Fixtured):
         rows = (
             ("test_row_refs_row", "row.refs->row", False,
              lambda: self.rewrite(self.row(7), "#1,", "#42,")),
+            ("test_row_project_row", "row.project->row", False,
+             lambda: self.row(7).write_text(self.row(7).read_text() + "project: 42\n")),
             ("test_row_refs_rule", "row.refs->rule", False,
              lambda: self.rewrite(self.row(7), "Rule-2", "Rule-9")),
             ("test_plan_id_row", "plan.id->row", False,
@@ -215,7 +217,7 @@ class FixtureTests(Fixtured):
             ("test_registry_module", "registry.module->file", False,
              lambda: self.rewrite(self.pkg / "scripts" / "package.py", 'project_erd.py', 'project_nope.py')),
         )
-        self.assertEqual(len(rows), 14); self.assertEqual(len({r[0] for r in rows}), 14)
+        self.assertEqual(len(rows), 15); self.assertEqual(len({r[0] for r in rows}), 15)
         for i, (name, kind, needs_events, mutate) in enumerate(rows):
             with self.subTest(name):
                 if needs_events and not HAVE_EVENTS:

@@ -173,6 +173,18 @@ class LandTests(unittest.TestCase):
         self.assertEqual(len([e for e in row.disposed.split(";") if e.strip()]),
                          len([e for e in self.record() if e["kind"] == "disposition"]))
 
+    def test_a_project_line_lands_once_the_row_holds_it(self):
+        """Steward #45: as the slug line, `state <id> <same state> --project <id>` is not already landed until it is held."""
+        self.dwork("new", "a project", "--prompt", "open it", "--slug", "a-project", "--land")
+        rid = int(git(self.origin, "log", "-1", "--format=%s", "main").split("#")[1].split()[0])
+        rc, _, err = self.dwork("state", "1", "open", "--project", str(rid), "--land")
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(git(self.origin, "log", "-1", "--format=%s", "main"), f"ledger: #1 open (project {rid})")
+        head = git(self.origin, "rev-parse", "main")
+        self.dwork("state", "1", "open", "--project", str(rid), "--land")
+        self.assertEqual(git(self.origin, "rev-parse", "main"), head)
+        self.assertEqual(self.dwork("state", "1", "open", "--project", "none", "--land")[0], 0)
+        self.assertNotIn("project:", git(self.origin, "show", f"main:{INST}/d-work/rows/1.md"))
     def test_a_slug_line_lands_once_the_row_holds_it(self):
         """#622 Decision 2: `state <id> <same state> --slug <s>` is not already landed until the row holds that slug,
         and its subject says so; the same line again is."""

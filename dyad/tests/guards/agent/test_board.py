@@ -570,6 +570,53 @@ def without_stalls(lines: list[str]) -> list[str]:
     return out
 
 
+class ProjectsTests(unittest.TestCase):
+    """Steward d-work #45: `dyad board projects` — one unit's rows in flight by project, then by whose move."""
+    KEN, AMY = "engineer-0000000a", "operate-0000000b"
+    def setUp(self):
+        self.root = SCRATCH.mkdtemp(); w = self.root / INST / "d-work"
+        for d in ("rows", "board", "sessions"):
+            (w / d).mkdir(parents=True)
+        rows = {1: ("planned", "the barn", ""), 2: ("open", "mend the roof", "1"), 3: ("open", "buy nails", "1"), 4: ("open", "the pond", ""),
+                5: ("open", "dig it", "4"), 6: ("open", "sweep", ""), 7: ("backlog", "paint", "1"), 8: ("done", "measure", "1"), 9: ("blocked", "plant reeds", "")}
+        entries = {1: (self.KEN, f"unit {self.KEN}"), 2: (self.KEN, "operator"), 3: (self.AMY, f"unit {self.KEN}"), 4: (self.AMY, "operator"), 5: (self.KEN, "external the digger")}
+        for i, (state, title, project) in rows.items():
+            (w / "rows" / f"{i}.md").write_text(f"id: {i}\ntitle: {title}\nopened: d\nstate: {state}\ndisposed: \nrefs: \n" + (f"project: {project}\n" if project else ""))
+        for i, (o, wait) in entries.items():
+            (w / "board" / f"{i}.md").write_text(f"holder: h\nowner: {o}\nwaiting-on: {wait}\n")
+        (w / "sessions" / f"{self.KEN}.md").write_text("rows: 6 9 3\n")
+        e = unittest.mock.patch.dict(os.environ, {"DYAD_INSTANCE": INST, "DYAD_SESSION": self.KEN}); e.start(); self.addCleanup(e.stop)
+    def run_(self, *a):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = bd.cli(["projects", *a], self.root)
+        return rc, out.getvalue().splitlines(), err.getvalue()
+    def test_a_unit_s_rows_by_project(self):
+        rc, out, _ = self.run_()
+        self.assertEqual((rc, out), (0, [
+            f"projects of {self.KEN}: #1 1 on you; #4 1 on others; Ungrouped 1 its own move · 1 on others",
+            f"#1 the barn [planned], held by {self.KEN}, the project itself its own move: 1 on you", "  on you:", "    #2 [open] mend the roof",
+            f"#4 the pond [open], held by {self.AMY}: 1 on others", "  on others:", "    #5 [open] dig it — waits on external the digger",
+            "Ungrouped: 1 its own move · 1 on others", "  its own move:", "    #6 [open] sweep", "  on others:", "    #9 [blocked] plant reeds — waits on another row"]))
+    def test_another_unit_and_one_with_nothing(self):
+        out = self.run_(self.AMY)[1]
+        self.assertEqual(out[0], f"projects of {self.AMY}: #4 the project itself on you; #1 1 on others")
+        self.assertEqual(self.run_("audit-0000000c")[1], ["projects of audit-0000000c: no open row"])
+    def test_no_unit_is_refused(self):
+        with unittest.mock.patch.dict(os.environ):
+            os.environ.pop("DYAD_SESSION")
+            self.assertEqual(self.run_()[0], 1)
+        self.assertEqual(self.run_("../x")[0], 1)
+    def test_resume_prints_the_count_line_only_where_a_row_names_a_project(self):
+        def lines():
+            with unittest.mock.patch.object(bd, "stall_block", lambda *a: []):
+                return [l for l in bd.resume_lines(self.root) if l.startswith("projects of")]
+        self.assertEqual(lines(), [self.run_()[1][0]])
+        for p in (self.root / INST / "d-work" / "rows").glob("*.md"):
+            p.write_text("".join(l for l in p.read_text().splitlines(True) if not l.startswith("project:")))
+        self.assertEqual(lines(), [])
+        self.assertEqual(self.run_()[1][1].split(":")[0], "Ungrouped")
+
 class StallLiveTests(livetest.LiveCase):
     """#617: `board resume` ends with the stall findings, read from the ledger, within `STALL_CEILING_S` on this
     instance's own ledger. It reads the live instance (PKG.parent) and the hosting, so it is a live test (#622

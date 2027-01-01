@@ -2184,6 +2184,42 @@ class SlugVerbTests(unittest.TestCase):
         out = self.run_("list")[1]
         self.assertIn("#1 [open] one", out); self.assertIn("#2 [done] two", out)
 
+class ProjectVerbTests(unittest.TestCase):
+    """Steward d-work #45: `dwork new --project`, `dwork state --project <id>|none`, and the project a mandate's row takes."""
+    setUp, run_, row = SlugVerbTests.setUp, SlugVerbTests.run_, SlugVerbTests.row
+    def test_new_names_a_project_and_reads_its_title_back(self):
+        rc, out, err = self.run_("new", "three", "--prompt", "p", "--project", "1")
+        self.assertEqual((rc, out), (0, "3\n")); self.assertIn("project #1 one", err); self.assertEqual(self.row(3).project, "1")
+        for value, why in (("9", "#9 is no row"), ("2", "#2 is done"), ("3", "itself in project #1"), ("x", "not a row number")):
+            rc, _, err = self.run_("new", "four", "--prompt", "p", "--project", value)
+            self.assertEqual(rc, 1); self.assertIn(why, err)
+        self.assertFalse(self.rows.joinpath("4.md").exists())
+    def test_state_sets_changes_and_removes_until_the_row_is_finished(self):
+        for t in ("three", "four", "five"):
+            self.run_("new", t, "--prompt", "p")
+        for value, want in (("1", "1"), ("4", "4"), ("none", "")):
+            self.assertEqual(self.run_("state", "3", "open", "--project", value)[0], 0); self.assertEqual(self.row(3).project, want)
+        self.run_("state", "3", "open", "--project", "1")
+        self.assertEqual(self.run_("state", "3", "planned", "-d", "Y plan", "--said", "Y")[0], 0); self.assertEqual(self.row(3).project, "1")   # carried
+        for a, why in ((("state", "1", "open", "--project", "4"), "#1 is the project of #3"), (("state", "2", "done", "--project", "1"), "a finished row's project is fixed"),
+                       (("state", "4", "open", "--project", ""), "or `none`"), (("state", "4", "open", "--project", "4"), "its own project")):
+            rc, _, err = self.run_(*a)
+            self.assertEqual(rc, 1, a); self.assertIn(why, err)
+    def test_a_mandate_s_row_takes_its_project_or_the_mandate_when_it_is_one(self):
+        self.run_("new", "the project", "--prompt", "p")                                                   # 3
+        self.run_("state", "1", "planned", "-d", "Y plan", "--said", "Y", "--project", "3")
+        self.assertEqual(self.run_("new", "a child", "--mandate", "1")[0], 0); self.assertEqual(self.row(4).project, "3")
+        self.run_("state", "3", "planned", "-d", "Y plan", "--said", "Y")
+        self.assertEqual(self.run_("new", "a child of the project", "--mandate", "3")[0], 0); self.assertEqual(self.row(5).project, "3")
+        rc, _, err = self.run_("new", "x", "--mandate", "1", "--project", "3")
+        self.assertEqual(rc, 1); self.assertIn("takes the mandate's project", err)
+    def test_a_mandate_s_row_takes_none_when_there_is_none_or_it_is_finished(self):
+        self.run_("state", "1", "planned", "-d", "Y plan", "--said", "Y")
+        self.run_("new", "a child", "--mandate", "1"); self.assertEqual(self.row(3).project, "")
+        self.rows.joinpath("1.md").write_text(self.rows.joinpath("1.md").read_text() + "project: 2\n")      # 2 finished since
+        rc, _, err = self.run_("new", "a later child", "--mandate", "1")
+        self.assertEqual((rc, self.row(4).project), (0, "")); self.assertIn("opened with none", err)
+
 class DoneHeadPrePushTests(unittest.TestCase):
     """d-work #495 (F1 of #487): the pre-push gate refuses a push that moves a head the operative `Y done` of a row
     not yet terminal names (`Y done (merges PR #9 at <head>)`), since the push would void that `Y` (Rule-2, Binding;

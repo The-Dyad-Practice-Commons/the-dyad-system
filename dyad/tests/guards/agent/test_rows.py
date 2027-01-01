@@ -9,8 +9,8 @@ import dyadlib
 m = dyadlib.load_guard("agent", "rows")
 
 def sh(*a, cwd): return subprocess.run(a, cwd=cwd, check=True, capture_output=True, text=True).stdout
-def row(id, title, state="open", disposed="", refs="", mode="explicit", slug=""):
-    return dyadlib.format_row_file(dyadlib.Row(id, title, "d", state, disposed, refs, mode, slug))
+def row(id, title, state="open", disposed="", refs="", mode="explicit", slug="", project=""):
+    return dyadlib.format_row_file(dyadlib.Row(id, title, "d", state, disposed, refs, mode, slug, project))
 
 class Repo:
     def __init__(self):
@@ -193,6 +193,56 @@ class SlugFenceTests(unittest.TestCase):
         sh("git", "commit", "-qm", "merge main", cwd=self.r.d); h = sh("git", "rev-parse", "HEAD", cwd=self.r.d).strip()
         out = m.check_transaction(self.r.d, main_h, h)
         self.assertTrue(any("merge" in o and "changes the row slug" in o for o in out), out)
+
+class ProjectFenceTests(unittest.TestCase):
+    """Steward d-work #45: a row's `project` is set, changed or removed until the row is finished, and names a row that
+    is not finished, not itself, and in no project."""
+    def setUp(self):
+        self.r = Repo(); os.environ.pop("DYAD_INSTANCE", None)
+        for i, state, project in ((1, "open", ""), (2, "open", "1"), (3, "open", ""), (4, "done", ""), (5, "planned", ""), (6, "done", "1")):
+            self.put(i, state, project)
+        self.base = self.r.commit("root")
+    def put(self, i, state="open", project=""):
+        self.r.write(f"agent-corpus/d-work/rows/{i}.md", row(i, f"row {i}", state, "2026-01-01 Y done" if state == "done" else "", project=project))
+    def step(self, *puts, base=None):
+        for a in puts:
+            self.put(*a)
+        h = self.r.commit("step"); out = m.check_range(base or self.base, h, cwd=self.r.d)
+        sh("git", "reset", "-q", "--hard", self.base, cwd=self.r.d)
+        return out
+    def test_set_change_and_remove_pass(self):
+        for a in ((3, "open", "1"), (2, "open", "5"), (2, "open", ""), (7, "open", "5"), (2, "planned", "1")):
+            self.assertEqual(self.step(a), [], a)
+    def test_each_refusal(self):
+        for a, why in (((3, "open", "x"), "'x' is not a row number"), ((3, "open", "99"), "#99 is no row"), ((3, "open", "3"), "its own project"),
+                       ((3, "open", "4"), "#4 is done; a finished project"), ((3, "open", "2"), "itself in project #1"),
+                       ((1, "open", "5"), "#1 is the project of #2"), ((7, "open", "99"), "#99 is no row"),
+                       ((6, "done", "5"), "changes the project of row file"), ((6, "done", ""), "removes the project of row file")):
+            out = self.step(a)
+            self.assertEqual(len(out), 1, (a, out)); self.assertIn(why, out[0])
+    def test_both_rows_of_one_commit_are_judged_as_it_leaves_them(self):
+        self.assertIn("itself in project #5", self.step((3, "open", "7"), (7, "open", "5"))[0])
+    def test_a_project_that_finishes_keeps_its_rows(self):
+        self.r.write("agent-corpus/d-work/rows/1.md", row(1, "row 1", "done", "2026-01-01 Y done")); done = self.r.commit("finished")
+        self.assertEqual(m.check_range(self.base, done, cwd=self.r.d), [])
+        self.put(2, "planned", "1"); h = self.r.commit("its row goes on")
+        self.assertEqual(m.check_range(done, h, cwd=self.r.d), []); self.assertEqual([x for x in m.check_package(self.r.d) if "project" in x], [])
+    def test_the_store_fails_two_levels_and_a_value_that_is_no_number(self):
+        self.put(1, "open", "5"); self.put(3, "open", "x"); self.put(5, "planned", "5")
+        out = [x for x in m.check_package(self.r.d) if "project" in x]
+        self.assertEqual(len(out), 5, out)                     # 2 and 6 in 1, which is in 5; 1 in 5, which is in one; 5 itself; 3 no number
+    def test_a_resolution_s_own_value_is_judged_and_a_parent_s_is_not(self):
+        sh("git", "checkout", "-q", "-b", "ledger", cwd=self.r.d)
+        self.put(3, "open", "1"); self.r.commit("joins")
+        sh("git", "checkout", "-q", "main", cwd=self.r.d)
+        self.put(1, "done"); main_h = self.r.commit("the project finishes")
+        for value, n in (("1", 0), ("99", 1)):
+            sh("git", "checkout", "-q", "ledger", cwd=self.r.d)
+            sh("git", "merge", "-q", "--no-commit", "--no-ff", "main", cwd=self.r.d); self.put(3, "open", value)
+            sh("git", "commit", "-qm", "merge main", cwd=self.r.d); h = sh("git", "rev-parse", "HEAD", cwd=self.r.d).strip()
+            out = [x for x in m.check_merge(h, self.r.d, "agent-corpus") if "project" in x]
+            self.assertEqual(len(out), n, (value, out))
+            sh("git", "reset", "-q", "--hard", "HEAD~1", cwd=self.r.d)
 
 class ContractTests(unittest.TestCase):
     def test_package_check_over_a_store(self):

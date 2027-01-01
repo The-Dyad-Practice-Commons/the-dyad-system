@@ -31,7 +31,9 @@ two, and nothing judged the shape before (#67, #100). Entries already present ar
 `mode` (dyadlib.OPTIONAL_FIELDS, d-work #290) is append-only in the same way: it never changes after the
 commit that adds the row, in either direction, so a mandate is neither revoked nor granted by an edit; and a
 row born `implicit` is born `open` carrying exactly one `disposed` entry `<date> Y plan (mandate #<id>)`,
-since implicit mode takes no disposition of its own and a `backlog` row can carry no PR. Two clauses keep the Done order Rule-3's completion clause prescribes (d-work #202): one commit may not
+since implicit mode takes no disposition of its own and a `backlog` row can carry no PR. A row's `project` (steward
+d-work #45) may be set, changed or removed until the row is finished, and names a row that is no finished project, not
+the row itself, and in no project of its own (`project_problems`). Two clauses keep the Done order Rule-3's completion clause prescribes (d-work #202): one commit may not
 both record a `Y done` that names a merge and set the row `done` (`done_order_problems`), since the state
 follows the merge; and the commit that does set `done` must show every head those entries name as an
 ancestor of itself (`landing_problems`), an unresolvable sha printing one line rather than failing. The
@@ -128,6 +130,13 @@ def check_package(root: Path | None = None, pkg: Path = dyadlib.PKG) -> list[str
             fails.append(f"{rel}: refs {r.refs!r} holds a bracket, the shape of a list written into the row, not "
                          f"space-separated references (#439)")
         seen.add(r.id); parsed.append(r)
+    held = {r.id: r for r in parsed}
+    for r in parsed:                       # steward #45: what two sides of a merge can build and no one commit wrote
+        pid = dyadlib.project_of(r)
+        if r.project and pid is None:
+            fails.append(f"d-work/rows/{r.id}.md: project {r.project!r} is not a row number")
+        elif pid == r.id or (pid in held and held[pid].project):
+            fails.append(f"d-work/rows/{r.id}.md: project #{pid} is {'the row itself' if pid == r.id else 'itself in a project; projects are one level'}")
     return fails + done_recorded_not_closed(parsed)
 
 def summary(root: Path | None = None) -> str:
@@ -416,6 +425,20 @@ def slug_problems(path: str, before, after, label: str) -> list[str]:
         return [f"FAIL [main-fence]: {label} writes to row file {path} {why} (Rule-16)"]
     return []
 
+# ---- the row's project (steward d-work #45): grouping only, changed freely until the row is finished
+def project_problems(path: str, before, after, label: str, sha: str, cwd) -> list[str]:
+    """A `project` a commit writes names a row that may be this row's project (`dyadlib.project_problem`, judged on the
+    rows as the commit leaves them), and a finished row's is neither changed nor removed. `before` None is an added row.
+    A row whose `project` the commit leaves as it was is never judged again, so a project that finishes keeps its rows."""
+    old, new = (before.project if before else ""), after.project
+    if old == new:
+        return []
+    if before and before.state in dyadlib.TERMINAL_STATES:
+        return [f"FAIL [main-fence]: {label} {'changes' if new else 'removes'} the project of row file {path}, which is "
+                f"{before.state} (Rule-16: a finished row's project is fixed)"]
+    why = dyadlib.project_problem(after.id, new, {r.id: r for r in dyadlib.read_rows(Path(cwd), at=sha)}) if new else None
+    return [f"FAIL [main-fence]: {label} row file {path}: {why} (Rule-16)"] if why else []
+
 def born_implicit_problems(path: str, new, label: str) -> list[str]:
     """What an added `implicit`-mode row must look like: born `open`, since a `backlog` row carries no PR and
     moves only on the Operator's own prompt (Rule-3); and carrying exactly one `disposed` entry
@@ -537,6 +560,7 @@ def check_commit(sha: str, cwd, instance: str, base: str | None = None) -> list[
                 fails.append(f"FAIL [main-fence]: {label} row file {path} state {how} {before.state}→{after.state}")
             fails += mode_changed(path, before, after, label)
             fails += slug_problems(path, before, after, label)                  # #622
+            fails += project_problems(path, before, after, label, sha, cwd)     # steward #45
             fails += intent_close_problems(path, before, after, label)
             fails += refs_shape_problems(path, before, after, label)
             fails += disposed_problems(path, before.disposed, after.disposed, label)
@@ -553,6 +577,7 @@ def check_commit(sha: str, cwd, instance: str, base: str | None = None) -> list[
                 fails.append(f"FAIL [main-fence]: {label} adds row file {path} in state {new.state} (not one of {' '.join(sorted(dyadlib.NEW_STATES))})")
             fails += born_implicit_problems(path, new, label)
             fails += slug_problems(path, None, new, label)                      # #622
+            fails += project_problems(path, None, new, label, sha, cwd)         # steward #45
             fails += refs_shape_problems(path, None, new, label)
             fails += disposed_problems(path, "", new.disposed, label)
             fails += trace_problems(path, None, new, label, sha, cwd)
@@ -652,6 +677,16 @@ def check_merge(sha: str, cwd, instance: str) -> list[str]:
         except (subprocess.CalledProcessError, ValueError):
             continue
         fails += merge_disposition_warnings(path, old, after, f"merge {label}", sha, cwd)
+        # steward #45: a `project` the resolution itself writes, held by no parent that has the row; one that arrived
+        # from either side was judged by the commit that wrote it, when its project was still open
+        was = []
+        for par in parents:
+            try:
+                was.append(dyadlib.parse_row_file(git("show", f"{par}:{path}", cwd=cwd, stderr=subprocess.DEVNULL)))
+            except (subprocess.CalledProcessError, ValueError):
+                pass
+        if was and all(w.project != after.project for w in was):
+            fails += project_problems(path, next((w for w in was if w.state in dyadlib.TERMINAL_STATES), was[0]), after, f"merge {label}", sha, cwd)
     return fails
 
 def check_id_collisions(root: Path, base: str, head: str) -> list[str]:
@@ -734,7 +769,8 @@ def describe(root: Path, pkg: Path = dyadlib.PKG) -> dict:
     return {"store": f"{rel}/<id>.md", "parser": "`dyadlib.parse_row_file` / `read_rows`", "observed": len(rows),
             "note": f"append-only; id, title and mode immutable; optional `mode` ({' | '.join(sorted(dyadlib.MODES))}, "
                     f"written only when not `{dyadlib.DEFAULT_MODE}`); optional `slug`, the row slug, written once and "
-                    f"never changed (#622); transitions (`dyadlib.TRANSITIONS`): {trans}",
+                    f"never changed (#622); optional `project`, the number of this row's project, changed until the row is "
+                    f"finished (steward #45); transitions (`dyadlib.TRANSITIONS`): {trans}",
             "fields": [(f, types[f], allowed.get(f, ""), True, str(getattr(ex, f)) if ex else "", "dyadlib.FIELDS") for f in FIELDS]}
 
 def main(argv):

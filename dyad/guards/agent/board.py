@@ -60,6 +60,8 @@ Coming part as `audit-due <n>`). Unlike a row the store is overwritten freely; i
                                      brief when stored here, the accreted rows, the trace, orchestrate's sections
                                      marked, and the question `asked` would store; printed, or written to a file outside
                                      the work tree; never posted (the inbox refuses a disposition-shaped body)
+  dyad board projects [<unit>]       read-only: one unit's rows in flight (this seat's by default) by project, then by
+                                     whose move; the rows that name no project last, as Ungrouped (steward #45)
   dyad board groom                   read-only: the backlog grooming report (#625, scripts/groom.py, dispatched by
                                      package.py): each backlog row's facts — refs, nearest board anchor, promises,
                                      plan roots, its hygiene lines — then each craft's last tag; never a judgement
@@ -117,7 +119,7 @@ PROSE_SLOT = "TODO plan-departure: facts | outcome"   # #648: the draft's fixed 
 USAGE = ("usage: dyad board | dyad board set <id>|_cos[-<operator>] key=value… [--drop] | dyad board resume | dyad board phases | "
          "dyad board cards [--full] [--html <file>] | "
          "dyad board advance <id> [<id>…] <event> --expect <phase>|none [key=value…] [--said-file <path>] [--mirror <branch>] | "
-         "dyad board draft <id> [--out <file>] | dyad board groom")
+         "dyad board draft <id> [--out <file>] | dyad board projects [<unit>] | dyad board groom")
 
 INVARIANTS = [   # crafts/syseng/rules/invariants.md
     ("holder-is-required-everywhere", lambda: all(k in FIELDS and k in COS_FIELDS for k in REQUIRED)),
@@ -1577,6 +1579,89 @@ def last_acts(root: Path, seats: list[str]) -> dict[str, str]:
     return out
 
 
+# ---- a unit's own board (steward d-work #45): its rows in flight, by project and then by whose move
+MOVES = ("on you", "its own move", "on others")
+UNGROUPED = "Ungrouped"                                 # the rows that name no project
+
+
+def move(wait: str) -> str:
+    """Whose move a row of `unit_rows` is, one of MOVES."""
+    return MOVES[0] if wait == "operator" else MOVES[1] if wait == "me" else MOVES[2]
+
+
+def unit_rows(names, claimed: set[int], rows: dict, entries: dict[int, dict[str, str]]) -> list[tuple[int, str]]:
+    """(row id, what it waits on) for each row in flight of the unit known by `names`: a row whose entry names it as an
+    owner, or one its presence file claims (`claimed`) whose entry names no owner. What it waits on is "me" for the
+    unit itself, else as the entry records it; with nothing recorded, "another row" for a blocked row, else "me"."""
+    out = []
+    for i, r in sorted(rows.items()):
+        if r.state in dyadlib.TERMINAL_STATES or r.state == "backlog":
+            continue
+        e = entries.get(i, {})
+        own, wait = set(owners(e)), e.get("waiting-on", "").strip()
+        if own & set(names) if own else i in claimed:
+            out.append((i, "me" if wait.removeprefix("unit ") in names else wait or ("another row" if r.state == "blocked" else "me")))
+    return out
+
+
+def group_counts(own: str | None, groups: dict[str, list[int]], words: dict[str, str]) -> str:
+    """A project's closed line: its rows by group in the order of `words` (group -> its words, the operator's first),
+    and the project row's own wait when it is the operator, so a question on the project itself is never hidden."""
+    first = next(iter(words))
+    return " · ".join((["the project itself " + words[first]] if own == first else [])
+                      + [f"{len(groups[g])} {w}" for g, w in words.items() if groups.get(g)]) or "no open row"
+
+
+def unit_projects(root: Path, unit: str, rows: dict, entries: dict[int, dict[str, str]]) -> tuple[list, dict[int, str]]:
+    """(`dyadlib.by_project` over the unit's rows in flight, {row id: what it waits on})."""
+    p = sessions().sessions_dir(root) / f"{unit}.md"
+    claims = sessions().parse(p.read_text(errors="ignore")).get("rows", "") if p.is_file() else ""
+    waits = dict(unit_rows([unit], {int(x) for x in claims.split() if x.isdigit()}, rows, entries))
+    return dyadlib.by_project([(i, move(w)) for i, w in waits.items()], rows, MOVES[0]), waits
+
+
+def projects_line(root: Path, unit: str, rows: dict, entries: dict[int, dict[str, str]]) -> str:
+    """The count line of `board projects`: each project of the unit with its counts, then Ungrouped."""
+    got, on = unit_projects(root, unit, rows, entries)[0], dyadlib.slugs_on(root)
+    words = {m: m for m in MOVES}
+    return f"projects of {unit}: " + ("; ".join(
+        f"{UNGROUPED if p is None else dyadlib.row_label(p, rows, on)} {group_counts(own, g, words)}" for p, own, g in got) or "no open row")
+
+
+def projects_lines(root: Path, unit: str) -> list[str]:
+    """`dyad board projects`: the count line, then each project with its title, state and holder, and its rows."""
+    rows = {r.id: r for r in dyadlib.read_rows(root)}
+    entries = {int(n): f for n, f in load(root) if not is_cos(n)}
+    got, waits = unit_projects(root, unit, rows, entries)
+    on, words = dyadlib.slugs_on(root), {m: m for m in MOVES}
+    def row(i):
+        return (f"{dyadlib.row_label(i, rows, on)} [{rows[i].state}] {rows[i].title}"
+                + ("" if waits[i] in ("operator", "me") else f" — waits on {waits[i]}"))
+    out = [projects_line(root, unit, rows, entries)]
+    for p, own, groups in got:
+        if p is None:
+            head = UNGROUPED
+        elif p in rows:
+            head = (f"{dyadlib.row_label(p, rows, on)} {rows[p].title} [{rows[p].state}], held by "
+                    f"{', '.join(owners(entries.get(p, {}))) or 'not recorded'}" + (f", the project itself {own}" if own and own != MOVES[0] else ""))
+        else:
+            head = f"#{p} (no such row)"
+        out.append(f"{head}: {group_counts(own, groups, words)}")
+        for m in MOVES:
+            if groups.get(m):
+                out += [f"  {m}:"] + [f"    {row(i)}" for i in groups[m]]
+    return out
+
+
+def cmd_projects(a: list[str], repo: Path) -> int:
+    unit = a[0] if a else os.environ.get("DYAD_SESSION")
+    if len(a) > 1 or not unit or not re.fullmatch(r"[\w.][\w.-]*", unit):
+        print("refused: dyad board projects [<unit>]: one unit's name, or none for this seat's (`DYAD_SESSION`)", file=sys.stderr)
+        return 1
+    print("\n".join(projects_lines(repo, unit)))
+    return 0
+
+
 # ---- #694: when an asked question is presented again (dyad/dmc/re-present.jsonld), read from the records alone
 RE_PRESENT = ("void", "full", "remind", "pending")      # the record's outcomes, highest first
 _Q_HEAD = re.compile(r"PR #(\d+) at ([0-9a-f]{7,40})")
@@ -1672,6 +1757,8 @@ def resume_lines(root: Path) -> list[str]:
            f"inbox {seat}: {v['unread']} unread — `dyad inbox read` before any other act"]
     if (w := sessions().attention_warning(root, os.environ.get("DYAD_SESSION"))):   # #703: the home owes the log
         out.append(w)
+    if dyadlib.project_rows(v["rows"]) and seat != "?":    # steward #45: only where some row names a project
+        out.append(projects_line(root, seat, v["rows"], {int(n): f for n, f in load(root) if not is_cos(n)}))
     def block(title, f, keys):
         out.append(title)
         for k in keys:
@@ -2994,6 +3081,8 @@ def cli(a: list[str], repo: Path | None = None) -> int:
         print("\n".join(phases_lines())); return 0
     if a and a[0] == "draft":
         return cmd_draft(a[1:], repo)
+    if a and a[0] == "projects":
+        return cmd_projects(a[1:], repo)
     if a and a[0] == "advance":                       # the runner routes here with its own readers (package.cmd_board)
         run = dyadlib.runner_module()
         return cmd_advance(a[1:], repo, run.DWORK_VALUE_FLAGS, run.dwork_args, run.words)
