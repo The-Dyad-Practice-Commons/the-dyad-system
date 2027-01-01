@@ -1,0 +1,186 @@
+"""Units view tests (crafts/cabinet/projectors/project_units.py; steward d-work #42): an invented system of beekeepers
+renders one node per holder, each with the status its records give, its charter, rows, mail and three routes; late mail
+in a box no current unit reads is named; a charter nobody holds and a unit with no charter row are both said; record
+text is escaped; two renders are equal bytes; the page links units and rows both ways; `dmc:unit-status` names the same
+statuses; a live run over this instance."""
+import datetime, json, os, re, subprocess, sys, tempfile, unittest
+from pathlib import Path
+from unittest import mock
+CRAFT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(CRAFT.parents[1] / "dyad" / "scripts"), str(CRAFT / "projectors")]
+import dyadlib
+import project_operation as page
+import project_units as pu
+
+NOW = datetime.datetime(2026, 2, 3, 12, tzinfo=datetime.timezone.utc)
+ago = lambda hours: (NOW - datetime.timedelta(hours=hours)).isoformat()
+HOME, ENG, OPS, AUD, LAW, SHIP, ORCH = ("program-0000000a", "engineer-0000000b", "operate-0000000c", "audit-0000000d",
+                                        "counsel-0000000e", "distribute-0000000f", "orchestrate-00000010")
+HIVES, HIVES_WAS, TABLED, GONE = "engineer-hives-00000011", "operate-hives-00000011", "communicate-00000012", "audit-00000013"
+PRESENCE = {HOME: (1, "cloud linux x", "1"), ENG: (1, "cloud linux x", "2 8 9"), OPS: (9, "terminal linux x", "3"), AUD: (1, "", "4 5 7"),
+            LAW: (48, "cloud linux x", ""), SHIP: (9, "cloud linux x", ""), ORCH: (1, "cloud linux x", ""),
+            HIVES: (2, "cloud linux x", ""), HIVES_WAS: (30, "cloud linux x", ""), GONE: (480, "cloud linux x", ""), "desk-one": (1, "", "")}
+ROWS = {1: ("open", "Name the <b>queen</b>", f"owner: {HOME}\nwaiting-on: operator"),
+        2: ("planned", "Build a hive stand", f"owner: {ENG} [s1]; {HOME}\nwaiting-on: unit {ENG}"),
+        3: ("open", "Oil the smoker", f"owner: {OPS}\nwaiting-on: unit {OPS}"),
+        4: ("open", "Count the frames", f"owner: {AUD}\nwaiting-on: external the supplier"),
+        5: ("open", "Check the stand", f"owner: {AUD}\nwaiting-on: unit {ENG}"),
+        6: ("done", "Buy a veil", f"owner: {LAW}\nwaiting-on: unit {LAW}"), 7: ("blocked", "Weigh the honey", ""),
+        8: ("open", "Paint the lid", ""), 9: ("open", "Cut the mesh", "waiting-on: external the weather"), 10: ("backlog", "Plant clover", "")}
+MAIL = [(AUD, 6, "report", False), (AUD, 2, "relay", False), (SHIP, 7, "relay", False), (ORCH, 50, "report", False), (LAW, 90, "notice", False),
+        (HIVES_WAS, 40, "report", True), (GONE, 300, "report", False), (GONE, 200, "relay", False), ("nobody", 200, "report", True)]
+CHARTERS = [("program-<hp>", "the yard"), (ENG, "stands & <i>lids</i>"), ("operate-<hp>", "tools"), ("audit-<hp>", "counts"), ("counsel-<hp>", "the yard's rules"),
+            ("distribute-<hp>", "jars"), ("orchestrate-<hp>", "the season"), ("communicate-<hp>", "labels"), ("communicate-fair-<hp>", "the summer fair")]
+
+
+def fixture(tc, desk: str | None = None) -> Path:
+    """The invented system as a committed repository; `desk`: the unit its member entry names on a channels checkout."""
+    tmp = tempfile.TemporaryDirectory(prefix="dyad-units-"); tc.addCleanup(tmp.cleanup)
+    root = Path(tmp.name) / "bee-yard"
+    work = root / "agent-corpus" / "d-work"
+
+    def write(p: Path, text: str):
+        p.parent.mkdir(parents=True, exist_ok=True); p.write_text(text)
+    for n, (h, host, rows) in PRESENCE.items():
+        write(work / "sessions" / f"{n}.md", f"session: {n}\nseen: {ago(h)}\nroot: /x\nrows: {rows}\nfiles: \n" + (f"host: {host}\n" if host else ""))
+    for i, (state, title, entry) in ROWS.items():
+        write(work / "rows" / f"{i}.md", f"id: {i}\ntitle: {title}\nopened: 2026-02-01\nstate: {state}\ndisposed: \nrefs: \n")
+        if entry:
+            write(work / "board" / f"{i}.md", f"holder: {HOME}\n{entry}\nsince: {ago(3)}\n")
+    write(work / "board" / "_cos.md", f"holder: {HOME}\nseats: {ENG} [s1]; {TABLED}\n")
+    for k, (to, h, kind, read) in enumerate(MAIL):
+        write(work / "inbox" / to / f"m{k}.md", f"from: {HOME}\nto: {to}\nrow: 2\nkind: {kind}\nsent: {ago(h)}\nbody: hello\n")
+        if read:
+            write(work / "inbox" / to / f"m{k}.read", f"read: {ago(h - 1)}\nreader: {to}\n")
+    write(root / "preferences-corpus" / "PREFERENCES.md", "| key | value | allowed | read by |\n|---|---|---|---|\n| paired-units | counsel | x | x |\n")
+    cols = pu.seats().MANDATE_COLUMNS
+    write(root / "preferences-corpus" / "MANDATES.md", "| " + " | ".join(cols) + " |\n" + "|---" * len(cols) + "|\n"
+          + "".join(f"| {s} | {s.split('-')[0]} | {d} | the shed | 2 | a new hive | x |\n" for s, d in CHARTERS))
+    if desk is not None:
+        write(root / "agent-corpus" / "channels.local.txt", f"clone: {root.parent / 'channels'}\nsystem: bees\n")
+        write(root.parent / "channels" / "registry" / "members" / "bees.md", f"system: bees\nunits: {desk}\n")
+    env = {**dyadlib.git_env(), "GIT_COMMITTER_DATE": NOW.isoformat(), "GIT_AUTHOR_DATE": NOW.isoformat()}
+    for a in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@example.org", "commit", "-qm", "x"]):
+        subprocess.run(["git", *a], cwd=root, check=True, capture_output=True, env=env)
+    return root
+
+
+class UnitsTests(unittest.TestCase):
+    def setUp(self):
+        for k in ("DYAD_INSTANCE", "DYAD_SESSION"):
+            p = mock.patch.dict(os.environ); p.start(); self.addCleanup(p.stop); os.environ.pop(k, None)
+        self.root = fixture(self)
+
+    def units(self, root=None) -> dict[str, pu.Unit]:
+        return {u.name: u for u in pu.collect(root or self.root, NOW)[0]}
+
+    def node(self, name: str, root=None) -> str:
+        text = pu.view(root or self.root, NOW)
+        start = text.rindex("<details", 0, text.index(f'id="unit-{name}"'))
+        return text[start:text.index("</details>", start)]
+
+    def test_status_table(self):
+        for own, late, quiet, want in ((["me", "operator"], 0, True, "silent"), (["me"], 3, False, "working"), ([], 0, True, "idle"), ([], 0, False, "idle"),
+                                       ([], 1, True, "silent"), ([], 1, False, "working"), (["operator"], 0, True, "starved"),
+                                       (["operator"], 1, True, "silent"), (["operator"], 1, False, "starved")):
+            self.assertEqual(pu.status(own, late, quiet), want, (own, late, quiet))
+
+    def test_each_unit_reads_its_status_from_the_records(self):
+        self.assertEqual({n: u.status for n, u in self.units().items()},
+                         {HOME: "starved", ENG: "working", OPS: "silent", AUD: "starved", LAW: "idle", SHIP: "silent", ORCH: "working",
+                          HIVES: "idle", TABLED: "idle"})
+        self.assertIn("mail to read", self.node(ORCH)); self.assertIn("no presence file", self.node(TABLED))
+        starved = self.node(AUD)
+        self.assertIn(f"waits on another row, {ENG}, external the supplier · 1 late message(s)", starved)
+        self.assertIn("2 unread, 1 of them late relays or reports; the oldest has waited 6h. Never read", starved)
+        self.assertIn("Last read 1d15h ago", self.node(HIVES))                  # mail read under its earlier name
+
+    def test_the_window_the_page_states_is_the_store_s(self):
+        self.assertEqual(pu.seats().presence().STALE_AFTER, datetime.timedelta(hours=6))
+
+    def test_rows_of_a_unit(self):
+        us = self.units()
+        self.assertEqual(us[ENG].rows, [(2, "me"), (8, "me"), (9, "external the weather")])   # owned; claimed; entry with no owner
+        self.assertEqual(us[AUD].rows, [(4, "external the supplier"), (5, "unit " + ENG), (7, "another row")])
+        self.assertEqual(us[HOME].rows, [(1, "operator"), (2, "unit " + ENG)]); self.assertEqual(us[LAW].rows, [])
+
+    def test_one_node_per_holder_under_its_newest_name(self):
+        us = self.units()
+        self.assertEqual(us[HIVES].names, [HIVES, HIVES_WAS]); self.assertNotIn(HIVES_WAS, us)
+        node = self.node(HIVES_WAS)
+        self.assertIn(f'id="unit-{HIVES}"', node); self.assertIn(f"<dd>{HIVES_WAS}</dd>", node)
+
+    def test_shown_and_earlier_holders(self):
+        _, _, past, odd = pu.collect(self.root, NOW)
+        self.assertEqual((past, odd), (1, 1)); self.assertNotIn(GONE, self.units())
+        text = pu.view(self.root, NOW)
+        self.assertIn("1 earlier holder(s) not shown", text); self.assertIn("1 presence file(s) not shown", text)
+
+    def test_home_paired_and_solo(self):
+        us = self.units()
+        self.assertEqual({n for n, u in us.items() if u.home}, {HOME}); self.assertEqual({n for n, u in us.items() if u.paired}, {HOME, LAW})
+        for n, tag, route in ((HOME, "home", "its own chat"), (LAW, "paired", "its own chat"), (OPS, "solo", "through the home")):
+            self.assertIn(f'<span class="tag">{tag}</span>', self.node(n)); self.assertIn(f"<dt>you reach it</dt><dd>{route}</dd>", self.node(n))
+        glance = re.search(r'<div class="glance">.*?</div>', pu.view(self.root, NOW))[0]
+        self.assertIn("2 silent", glance); self.assertIn("1 starved", glance); self.assertIn("2 idle", glance); self.assertNotIn("counsel", glance)
+
+    def test_direct_message_route_by_host(self):
+        for n, fact, short in ((ENG, "possible: a cloud session", "direct + inbox"), (OPS, "not possible: a terminal session", "inbox only"),
+                               (AUD, page.MISSING, "inbox; direct not recorded")):
+            self.assertIn(f"<dt>direct message</dt><dd>{fact}", self.node(n)); self.assertIn(f"· {short}</em>", self.node(n))
+
+    def test_channels_route(self):
+        self.assertIsNone(pu.channel_desks(self.root)); self.assertIn(f"<dt>channels</dt><dd>{page.MISSING}", self.node(ENG))
+        root = fixture(self, desk=HIVES)
+        self.assertEqual(pu.channel_desks(root), [HIVES])
+        self.assertIn("it speaks for this system on the channels", self.node(HIVES, root)); self.assertIn("+ channels", self.node(HIVES, root))
+        self.assertIn(f'through <a class="x" href="#unit-{HIVES}">', self.node(ENG, root)); self.assertNotIn("+ channels", self.node(ENG, root))
+        self.assertIn("no desk of this system posts there", self.node(ENG, fixture(self, desk="")))
+
+    def test_boxes_nobody_reads(self):
+        self.assertEqual(pu.stranded(self.root, NOW, list(self.units().values())), [(GONE, 2, ago(200))])
+        self.assertIn(f"{GONE}: 2 late, the newest sent 2026-01-26", pu.view(self.root, NOW))
+
+    def test_charters(self):
+        _, free, _, _ = pu.collect(self.root, NOW)
+        self.assertEqual([c["seat"] for c in free], ["communicate-fair-<hp>"])
+        self.assertIn("communicate-fair-&lt;hp&gt;", pu.view(self.root, NOW))
+        self.assertIn("no charter row", self.node(HIVES)); self.assertIn("<dt>charter</dt><dd>tools</dd>", self.node(OPS))
+
+    def test_no_table_no_charter(self):
+        (self.root / "preferences-corpus" / "MANDATES.md").unlink()
+        self.assertEqual(pu.collect(self.root, NOW)[1], []); self.assertIn("no charter row", self.node(OPS))
+
+    def test_an_entry_later_than_the_commit_is_no_negative_age(self):
+        self.assertEqual(pu.since(ago(-2), NOW), "0h"); self.assertEqual(pu.since(ago(2), NOW), "2h")
+
+    def test_page_escapes_links_and_repeats(self):
+        mods = [pu, page]
+        with mock.patch.object(page, "view_modules", lambda pkg=None: mods):
+            text, _, failed = page.build(self.root)
+            self.assertEqual(text, page.build(self.root)[0])
+        self.assertEqual(failed, [])
+        self.assertIn("stands &amp; &lt;i&gt;lids&lt;/i&gt;", text); self.assertNotIn("<b>queen", text)
+        ids = re.findall(r' id="([^"]+)"', text)
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertTrue(set(re.findall(r'href="#([^"]+)"', text)) <= set(ids))
+        units, rows = text[text.index('id="view-units"'):text.index('id="view-rows"')], text[text.index('id="view-rows"'):]
+        self.assertIn('href="#row-2"', units); self.assertIn(f'href="#unit-{ENG}"', rows)
+
+    def test_the_page_discovers_this_view(self):
+        self.assertIn("units", [m.VIEW[0] for m in page.view_modules()])
+
+    def test_record_names_the_same_statuses(self):
+        rec = json.loads((CRAFT / "dmc" / "unit-status.jsonld").read_text())
+        self.assertEqual(sorted(t["termCode"] for t in rec["hasDefinedTerm"]), sorted(pu.STATUSES))
+        self.assertEqual([t["name"] for t in rec["hasDefinedTerm"]], [t["termCode"] for t in rec["hasDefinedTerm"]])
+        self.assertEqual(rec["dyad:judgedBy"], {"dyad:kind": "mechanical", "dyad:implementation": "projectors/project_units.py"})
+
+    def test_live_run(self):
+        root = dyadlib.repo_root()
+        text = pu.view(root, page.as_of(root))
+        self.assertIn("Solo units to look at", text); self.assertIn("How units are reaching each other", text)
+
+
+if __name__ == "__main__":
+    unittest.main()
