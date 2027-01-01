@@ -320,10 +320,22 @@ class InflightTests(unittest.TestCase):
         got = [l for l in self.run_it() if " W11 " in l]
         self.assertEqual(got, ["inflight W11 phase age: row #1 in plan-asked since 2025-11-03T20:00Z",
                                "inflight W11 phase age: row #3 in building since 2025-11-01T00:00Z"])
-        self.assertEqual(set(hy.INFLIGHT_W11_HOURS) | set(hy.INFLIGHT_W11_TUNED), set(dyadlib.ORCH_PHASES))
+        self.assertEqual(set(hy.INFLIGHT_W11_HOURS) | set(hy.INFLIGHT_W11_TUNED) | set(hy.INFLIGHT_W11_ELSEWHERE), set(dyadlib.ORCH_PHASES))
         am = dyadlib.load_module(PKG / "scripts" / "automaton.py", "automaton")
         groups = am.notice_groups([f"finding: {l}" for l in got] + ["finding: inflight W1 relay unread: x"])
         self.assertEqual([k for k, _ in groups], ["work in flight W1", "work in flight W11"])   # its own notice
+
+    def test_w12_a_staged_row_past_its_deadline(self):
+        """steward #43: worded from the recorded deadline; a row with no deadline is never late, and W11 never names one."""
+        bd = dyadlib.load_guard("agent", "board")
+        for i, tier, due in ((1, "asap", "2025-11-04T10:00Z"), (2, "asap", "2026-11-04T10:00Z"), (3, "not-urgent", None)):
+            self.row(i)
+            f = {"holder": "home-1", "owner": "eng-1", "since": "2025-10-01T00:00Z",
+                 "phase": bd.phase_render("staged", {"unit": ["eng-1"], "tier": [tier], "due": [due] if due else []})}
+            self.put(f"board/{i}.md", bd.render({**f, **bd.derive(i, f)}, bd.FIELDS))
+        self.commit()
+        got = [l for l in self.run_it() if " W11 " in l or " W12 " in l]
+        self.assertEqual(got, ["inflight W12 staged late: row #1 staged asap since 2025-10-01T00:00Z, due 2025-11-04T10:00Z"])
 
     def test_two_cabinets_each_read_with_its_own_cos(self):
         """#594: on a two-cabinet board B's unit raises no W7a against A's seats, `_cos-bob`'s promise and row 2's entry's

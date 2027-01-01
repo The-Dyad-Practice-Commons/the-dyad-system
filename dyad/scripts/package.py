@@ -165,6 +165,12 @@ means `dyad/bin/dyad` from the git root (or python3.12 dyad/scripts/package.py).
                                 dmc:attention-due): its source a plan that runs the attention play-book or names
                                 dmc:attention-work (A1), at most `attention-ceiling` in flight; its Done is
                                 asked at the next weekly review, with the others, as one batch
+  dyad dwork state <id> planned --mandate-preference plan-mandate
+                                plan an open row as its batch starts, its plan question stood for by its accepted
+                                intent (steward d-work #43; dyad/playbooks/staging.md): the entry and the grant's
+                                words as above. Refuses the preference not `on`, a row with no `Y intent` or not
+                                staged on the board, and a plan whose files it cannot read whole, that touches
+                                governing text or that does not state `acts: none`; its Done is always asked
   dyad dwork new|state … --land [--mirror <branch>]
                                 the verb, committed and pushed in one call (scripts/land.py; #447, child C1
                                 of plan #443): run in the tool-owned worktree `<git common dir>/dyad-land`,
@@ -2271,6 +2277,30 @@ def retired_rows(entry: str) -> list[int]:
     m = RETIRES.search(entry or "")
     return [int(x) for x in re.findall(r"#(\d+)", m.group(1))] if m else []
 
+def plan_mandate_plan(r, state: str, root: Path):
+    """(entry, provenance entries) for planning row `r` under `plan-mandate` as its batch starts (steward #43), or exit
+    with the refusal, before any write: open -> planned only, staged on the board, and the whole fence read again
+    (`staging.start_problems`). A touched file `main` moved past since the plan's base commit is a warning: whether it
+    changes the plan is judged, and a plan it changes is escalated (Rule-15 phase 2)."""
+    import dyadlib
+    st = dyadlib.load_module(PKG / "scripts" / "staging.py", "staging")
+    ask = f"ask the plan question for #{r.id} instead (Rule-3 Plan)"
+    if state != "planned":
+        sys.exit(f"refused: --mandate-preference {st.MANDATE} plans an open row (open -> planned); asked {state}")
+    if (why := st.start_problems(r, root)):
+        sys.exit(f"refused: #{r.id}: {'; '.join(why)}; {ask}, or stage it first (`dyad board advance {r.id} stage`, "
+                 f"dyad/playbooks/staging.md)")
+    pl = dyadlib.load_guard("agent", "plans")
+    text = (pl.plans_dir(root) / f"{r.id}.md").read_text(encoding="utf-8")
+    base = pl.parse(text)["base commit"].strip("`.,;")
+    if (moved := pl.moved_files(root, base, dyadlib.load_guard("agent", "sessions").files_touched(text)) if base else []):
+        print(f"warn [plan] #{r.id}: main has moved past {', '.join(moved)} since {base}; escalate it if that changes the "
+              f"plan (Rule-15 phase 2)", file=sys.stderr)
+    _, gwords, gdate = preference_grant(st.MANDATE, root)
+    fence_for("disposition", gwords)
+    return mandate_preference_entry(st.MANDATE), [("disposition", gwords, f"mandate preference {st.MANDATE}, {gdate}")]
+
+
 def mandate_words(rows, raw, kind="Y plan"):
     """The mandate's own words and the date they were given: the *last* `disposition` entry of
     `<instance>/d-work/provenance/<id>.md` whose note holds `kind` — `Y plan` for the authorization an accreted
@@ -2613,7 +2643,10 @@ def cmd_dwork(a):
             if any(x in vals for x in ("--mandate", "--retired-by", "--relayed-via")) or d is not None or prompt is not None:
                 sys.exit("refused: --mandate-preference carries the mandate's own words (Rule-7 property 4); "
                          "it takes no -d, --said, --prompt, --relayed-via, --mandate or --retired-by")
-            d, entries = mandate_preference_open(rows, r, state, vals["--mandate-preference"], REPO)
+            if vals["--mandate-preference"] == "plan-mandate":   # steward #43: a mandate over a question, never over a row
+                d, entries = plan_mandate_plan(r, state, REPO)
+            else:
+                d, entries = mandate_preference_open(rows, r, state, vals["--mandate-preference"], REPO)
         if r.state == "backlog" and state == "open" and prompt is None and "--mandate-preference" not in vals:
             sys.exit(f"refused: a backlog row opens on the Operator's prompt (Rule-3); give its words with --prompt[-file] (Rule-7)")
         # #202: the Done state follows the merge. Every refusal here precedes the first write (Rule-7 p3),

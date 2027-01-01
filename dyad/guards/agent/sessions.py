@@ -241,7 +241,11 @@ def name_problems(sid: str, root: Path | None = None, pkg: Path = dyadlib.PKG) -
     return out
 
 def files_touched(plan_text: str) -> list[str]:
-    """A stored plan's own `files touched:` line (Rule-15) and any continuation lines that
+    """The paths `files_read` read: its first half, for every reader that only needs the paths."""
+    return files_read(plan_text)[0]
+
+def files_read(plan_text: str) -> tuple[list[str], list[str]]:
+    """(paths, dropped): a stored plan's own `files touched:` line (Rule-15) and any continuation lines that
     follow it up to a blank line or a heading — real plans wrap a long list across several
     physical lines (#24, #179, #185 among them). Bare paths, comma- or space-separated, a
     trailing `(...)` annotation and punctuation stripped. A `{a,b}`-brace shorthand group is
@@ -251,21 +255,24 @@ def files_touched(plan_text: str) -> list[str]:
     it is path-shaped (`_is_path`), and a matched line that names text but no path at all is
     prose that happens to begin with the phrase: it contributes nothing and takes no continuation
     lines (#350). Not attempted here: the `## files touched` heading form some plans use (#174,
-    #181) is not this pattern and is not read; a stated limitation, not a crash."""
-    lines, out, i = plan_text.splitlines(), [], 0
+    #181) is not this pattern and is not read; a stated limitation, not a crash. `dropped` names what was
+    there and is in no path: each token that is not path-shaped (prose, a brace fragment), and the whole
+    text of a line that named no path; advisory readers ignore it, the staging fence reads it (steward #43)."""
+    lines, out, dropped, i = plan_text.splitlines(), [], [], 0
     while i < len(lines):
         m = re.match(r"^\s*files touched(?: \([^)]*\))?:\s*(.*)$", lines[i], re.I)
         if not m:
             i += 1; continue
-        first = _path_tokens(m.group(1)); i += 1
+        first = _path_tokens(m.group(1), lost := []); i += 1
         if m.group(1).strip() and not first:
+            dropped.append(m.group(1).strip())
             continue                     # prose that begins with the phrase: no paths, no continuation
-        out += first
+        out += first; dropped += lost
         chunk = []
         while i < len(lines) and lines[i].strip() and not lines[i].lstrip().startswith("#"):
             chunk.append(lines[i]); i += 1
-        out += _path_tokens(" ".join(chunk))
-    return out
+        out += _path_tokens(" ".join(chunk), dropped)
+    return out, dropped
 
 _PATH_TOKEN = re.compile(r"[A-Za-z0-9_.][A-Za-z0-9_.*-]*(?:/[A-Za-z0-9_.*-]+)*/?")
 _EXTENSION = re.compile(r"\.[A-Za-z0-9]{1,8}$")
@@ -278,7 +285,7 @@ def _is_path(tok: str) -> bool:
     extension (`Makefile`) — advisory, so a missed signal costs nothing a corruption would."""
     return bool(_PATH_TOKEN.fullmatch(tok)) and ("/" in tok or bool(_EXTENSION.search(tok)))
 
-def _path_tokens(text: str) -> list[str]:
+def _path_tokens(text: str, dropped: list[str] | None = None) -> list[str]:
     out = []
     for tok in re.split(r"[,\s]+", text.strip()):
         tok = tok.strip().strip("`'\"()").rstrip(".,;:")
@@ -289,6 +296,8 @@ def _path_tokens(text: str) -> list[str]:
         # dash are not path-shaped and fall to `_is_path`.
         if tok and "{" not in tok and "}" not in tok and _is_path(tok):
             out.append(tok)
+        elif tok and dropped is not None:
+            dropped.append(tok)
     return out
 
 class SessionUnset(Exception):

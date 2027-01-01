@@ -101,6 +101,13 @@
     },
     {
       "@type": "DefinedTerm",
+      "termCode": "W12",
+      "name": "a staged row past its deadline",
+      "dyad:when": "a staged board entry's recorded deadline has passed (dmc:urgency-tier)",
+      "dyad:then": "the home starts its batch, or sends the row back to be asked; nothing else starts it"
+    },
+    {
+      "@type": "DefinedTerm",
       "termCode": "young",
       "name": "Each threshold is a minimum age",
       "dyad:when": "the work is younger than its threshold",

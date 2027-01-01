@@ -822,7 +822,7 @@ class MachineTests(unittest.TestCase):
 
     def test_derive_golden_for_every_phase(self):
         sub = {"unit": [ENG], "pr": [f"650 at {H1}"], "evidence": [EV], "from": ["building"], "on": ["external run 1"]}
-        want = {"planning": f"unit {ENG}", "intent-asked": "operator", "plan-ready": f"unit {HOME}", "plan-asked": "operator", "building": f"unit {ENG}",
+        want = {"planning": f"unit {ENG}", "intent-asked": "operator", "plan-ready": f"unit {HOME}", "staged": f"unit {HOME}", "plan-asked": "operator", "building": f"unit {ENG}",
                 "verifying": f"unit {HOME}", "done-ready": f"unit {HOME}", "done-asked": "operator",
                 "landing": "external merge PR #650", "held": "external run 1"}
         for p in dyadlib.ORCH_PHASES:
@@ -1967,6 +1967,159 @@ class AdvanceTests(unittest.TestCase):
         rc, _, err = self.adv("7", "plan-landed", "--expect", "planning", session="stranger-dddddddd")
         self.assertEqual(rc, 1); self.assertIn("a unit event is an owner's or the holder's", err)
         self.assertEqual(self.main(), before)
+
+    # ---- staging (steward #43)
+    PLAN = "# Plan #{}\n\nfiles touched: dyad/scripts/a.py\nacts: none\n"
+    def staging_world(self, value="on", disposed="2026-11-01 Y intent", plan=PLAN):
+        prefs = (self.seat / dyadlib.PREFERENCES_REL).read_text()
+        self.assertIn("| plan-mandate | off |", prefs)                                # the scratch install seeds it off
+        ready = {f"board/{i}.md": phased(i, "plan-ready", {"unit": [ENG]}) for i in (5, 6)}
+        row = lambda i, d: f"id: {i}\ntitle: row {i}\nopened: 2026-11-01\nstate: open\ndisposed: {d}\nrefs: \n"
+        self.seed_board({**ready, **{f"rows/{i}.md": row(i, disposed) for i in (5, 6)}, **{f"plans/{i}.md": plan.format(i) for i in (5, 6)},
+                         "../../" + dyadlib.PREFERENCES_REL: prefs.replace("| plan-mandate | off |", f"| plan-mandate | {value} |")})
+
+    def test_stage_waits_open_with_its_deadline_and_a_hold_keeps_it(self):
+        self.staging_world()
+        rc, out, err = self.adv("5", "stage", "--expect", "plan-ready", "tier=asap", "note=the shop waits")
+        self.assertEqual(rc, 0, out + err)
+        f = self.entry(5); sub = bd.phase_of(f["phase"])[1]
+        self.assertEqual((bd.phase_name(f), sub["tier"], f["note"]), ("staged", ["asap"], "the shop waits"))
+        self.assertEqual(bd.parse_since(sub["due"][0]) - bd.parse_since(f["since"]), datetime.timedelta(minutes=256))
+        self.assertIn("state: open\ndisposed: 2026-11-01 Y intent\n", self.show("rows/5.md"))      # no plan-Y while it waits
+        self.assertEqual(bd.check_entry("5", self.show("board/5.md"), {5: "open"}), [])
+        self.assertEqual(self.adv("5", "hold", "--expect", "staged", "note=wait", "on=operator")[0], 0)
+        self.assertEqual(self.adv("5", "release", "--expect", "held")[0], 0)
+        self.assertEqual(bd.phase_of(self.entry(5)["phase"]), ("staged", {"unit": [ENG], "tier": ["asap"], "due": sub["due"]}))
+        before = self.main()
+        rc, _, err = self.adv("5", "run", "--expect", "staged")
+        self.assertEqual(rc, 1); self.assertIn("the row is open, not planned", err); self.assertEqual(self.main(), before)
+        rc, out, err = self.adv("5", "escalate", "--expect", "staged", "note=it needs a Rule")
+        self.assertEqual(rc, 0, out + err)
+        self.assertEqual(bd.phase_of(self.entry(5)["phase"]), ("plan-ready", {"unit": [ENG]}))
+        self.assertNotIn("Y plan", self.show("rows/5.md"))                                        # sent back: no authority held
+        self.assertEqual(self.adv("5", "asked", "--expect", "plan-ready")[0], 0)
+
+    def test_stage_is_refused_and_lands_nothing(self):
+        for kw, pairs, msg in (({"value": "off"}, ["tier=asap"], "is 'off'"), ({"disposed": ""}, ["tier=asap"], "no accepted intent"),
+                               ({"plan": "# Plan #{}\n\nacts: none\n"}, ["tier=asap"], "names no file"),
+                               ({"plan": self.PLAN.replace("scripts/a.py", "rules/RULE-1.md")}, ["tier=asap"], "governing text"),
+                               ({"plan": self.PLAN.replace("acts: none\n", "")}, ["tier=asap"], "no `acts: none` line"),
+                               ({}, ["tier=soon"], "tier='soon' is not one of"), ({}, [], "needs tier=")):
+            with self.subTest(msg=msg):
+                git(self.seat, "pull", "-q", "--ff-only", "origin", "main")
+                p = self.racer / dyadlib.PREFERENCES_REL
+                git(self.racer, "fetch", "-q", "origin"); git(self.racer, "checkout", "-q", "--detach", "origin/main")
+                p.write_text(p.read_text().replace("| plan-mandate | on |", "| plan-mandate | off |"))
+                if git(self.racer, "status", "--porcelain"):
+                    self.seed_board({})
+                self.staging_world(**kw); before = self.main()
+                rc, _, err = self.adv("5", "stage", "--expect", "plan-ready", *pairs)
+                self.assertEqual(rc, 1, err); self.assertIn(msg, err); self.assertEqual(self.main(), before)
+
+    def test_a_batch_starts_in_one_commit_once_its_rows_are_planned(self):
+        self.staging_world()
+        for i in "56":
+            self.assertEqual(self.adv(i, "stage", "--expect", "plan-ready", "tier=optimal")[0], 0)
+        e = "2026-11-01 Y intent; 2026-11-02 Y plan (mandate preference plan-mandate)"
+        self.seed_board({f"rows/{i}.md": f"id: {i}\ntitle: row {i}\nopened: 2026-11-01\nstate: planned\ndisposed: {e}\nrefs: \n" for i in (5, 6)})
+        rc, _, err = self.adv("5", "escalate", "--expect", "staged", "note=x")
+        self.assertEqual(rc, 1); self.assertIn("already planned has started", err)
+        before = self.main()
+        rc, out, err = self.adv("5", "6", "run", "--expect", "staged")
+        self.assertEqual(rc, 0, out + err); self.assertEqual(self.commits(before), 1)
+        self.assertEqual([bd.phase_of(self.entry(i)["phase"]) for i in (5, 6)], [("building", {"unit": [ENG]})] * 2)
+
+    ENTRY = "Y plan (mandate preference plan-mandate)"
+    GRANT = "an accepted intent stands for the plan"
+    def dy(self, *argv, inp=None):
+        r = subprocess.run([sys.executable, str(self.seat / "dyad/scripts/package.py"), *argv], cwd=self.seat, capture_output=True, text=True,
+                           input=inp, env={**os.environ, "DYAD_SESSION": HOME})
+        return r.returncode, r.stdout + r.stderr
+
+    def refused(self, before, head):
+        rg = dyadlib.load_guard("agent", "rows")
+        return [m for m in rg.check_transaction(self.seat, before, head) if "claims the preference plan-mandate" in m]
+
+    def granted_world(self, staged=True, plan=PLAN):
+        """The preference `on` with its grant, rows 5 and 6 holding an accepted intent in row and record."""
+        self.staging_world(plan=plan)
+        prefs = self.show("../../" + dyadlib.PREFERENCES_REL) or (self.seat / dyadlib.PREFERENCES_REL).read_text()
+        rec = lambda i: (f"# Provenance #{i}\n\n## 1 prompt 2026-11-01\n\n```\n{self.GRANT}\n```\n\n## 2 disposition 2026-11-01 Y intent\n\n```\nY\n```\n")
+        self.seed_board({"../../" + dyadlib.PREFERENCES_REL: prefs.replace("- `plan-mandate` —", "- `plan-mandate` — granted: d-work #5 entry 1."),
+                         **{f"provenance/{i}.md": rec(i) for i in (5, 6)}})
+        if staged:
+            self.assertEqual(self.adv("5", "stage", "--expect", "plan-ready", "tier=asap")[0], 0)
+            git(self.seat, "pull", "-q", "--ff-only", "origin", "main")
+
+    def by_hand(self, entry=ENTRY, words="Y"):
+        """Row 5 and its record edited as an agent would without the verb."""
+        row, rec = (self.seat / INST / "d-work" / s / "5.md" for s in ("rows", "provenance"))
+        t = re.sub(r"(?m)^state: .*$", "state: planned", row.read_text())
+        row.write_text(re.sub(r"(?m)^disposed: ?(.*)$", lambda m: "disposed: " + "; ".join(x for x in (m[1], f"2026-11-02 {entry}") if x), t))
+        rec.write_text(rec.read_text() + f"\n## {rec.read_text().count(chr(10) + '## ') + 1} disposition 2026-11-02\n\n```\n{words}\n```\n")
+
+    def test_the_verb_lands_the_entry_and_the_fence_admits_it(self):
+        self.granted_world(); before = self.main()
+        rc, out = self.dy("dwork", "state", "5", "planned", "--mandate-preference", "plan-mandate", "--land")
+        self.assertEqual(rc, 0, out)
+        self.assertRegex(self.show("rows/5.md"), r"state: planned\ndisposed: 2026-11-01 Y intent; \S+ Y plan \(mandate preference plan-mandate\)")
+        self.guards_pass(before, self.main())
+        self.assertEqual(self.adv("5", "run", "--expect", "staged")[0], 0)
+
+    def test_every_route_around_the_verb_is_refused_where_it_lands(self):
+        """steward #43: one check, on the commit that writes the entry, whatever wrote it; the preference is on and granted."""
+        self.granted_world(staged=False); base = self.main()
+        files = [f"{INST}/d-work/{s}/5.md" for s in ("rows", "provenance")]
+        routes = {"state -d": lambda: self.dy("dwork", "state", "5", "planned", "-d", self.ENTRY, "--said", "Y", "--land"),
+                  "state -d, other spelling": lambda: self.dy("dwork", "state", "5", "planned", "-d", "Y plan (batch #5, mandate preference plan_mandate)", "--said", "Y", "--land"),
+                  "batch": lambda: self.dy("dwork", "batch", "-", "--land", inp=f"state 5 planned -d '{self.ENTRY}' --said Y\n"),
+                  "new -d": lambda: self.dy("dwork", "new", "a shed", "--slug", "a-shed", "--prompt", "paint it", "-d", self.ENTRY, "--said", "Y", "--land"),
+                  "land a hand edit": lambda: (self.by_hand(), self.dy("dwork", "land", *files, "-m", "ledger: x"))[1],
+                  "git commit": lambda: (self.by_hand(), git(self.seat, *livetest.IDENTITY, "commit", "-qam", "ledger: x"),
+                                         git(self.seat, "push", "-q", "--no-verify", "origin", "HEAD:main"), (0, ""))[-1]}
+        for name, go in routes.items():
+            with self.subTest(route=name):
+                rc, out = go(); self.assertEqual(rc, 0, out)
+                git(self.seat, "fetch", "-q", "origin"); self.assertNotEqual(self.main(), base)
+                self.assertEqual(len(self.refused(base, self.main())), 1)
+                git(self.seat, "push", "-q", "--no-verify", "-f", "origin", f"{base}:main"); git(self.seat, "fetch", "-q", "origin")
+                git(self.seat, "reset", "-q", "--hard", "origin/main"); git(self.seat, "clean", "-fdq", INST)
+
+    def test_a_work_branch_its_merge_and_a_resolution_are_judged(self):
+        self.granted_world(staged=False); base = self.main()
+        ident = livetest.IDENTITY
+        git(self.seat, "checkout", "-q", "-b", "side"); self.by_hand(); (self.seat / "dyad" / "x.txt").write_text("x")
+        git(self.seat, "add", "-A"); git(self.seat, *ident, "commit", "-qm", "code and a row")
+        self.assertEqual(len(self.refused(base, git(self.seat, "rev-parse", "HEAD"))), 1)
+        git(self.seat, "checkout", "-q", "main"); git(self.seat, *ident, "merge", "-q", "--no-ff", "-m", "m", "side")
+        self.assertEqual(len(self.refused(base, git(self.seat, "rev-parse", "HEAD"))), 1)
+        git(self.seat, "reset", "-q", "--hard", base); git(self.seat, "checkout", "-q", "-b", "clean")
+        (self.seat / "dyad" / "y.txt").write_text("y"); git(self.seat, "add", "-A"); git(self.seat, *ident, "commit", "-qm", "code")
+        git(self.seat, "checkout", "-q", "main"); git(self.seat, *ident, "merge", "-q", "--no-ff", "--no-commit", "clean")
+        self.by_hand(); git(self.seat, "add", "-A"); git(self.seat, *ident, "commit", "-qm", "a resolution")
+        self.assertEqual(len(self.refused(base, git(self.seat, "rev-parse", "HEAD"))), 1)
+
+    def test_the_fence_reads_the_commits_own_tree(self):
+        """A staged row written by hand passes only when all the verb checks holds at that commit, the grant's words included."""
+        self.granted_world(); base = self.main()
+        board, prefs, plan = self.seat / INST / "d-work/board/5.md", self.seat / dyadlib.PREFERENCES_REL, self.seat / INST / "d-work/plans/5.md"
+        cases = ((lambda: None, "does not hold the grant's words"), (lambda: board.unlink(), "not staged"),
+                 (lambda: plan.write_text(plan.read_text().replace("scripts/a.py", "rules/RULE-1.md")), "governing text"),
+                 (lambda: plan.write_text(plan.read_text().replace("acts: none", "")), "no `acts: none` line"),
+                 (lambda: prefs.write_text(prefs.read_text().replace("| plan-mandate | on |", "| plan-mandate | off |")), "is 'off'"),
+                 (lambda: prefs.write_text(prefs.read_text().replace("granted: d-work #5 entry 1", "granted: d-work #5 entry 9")), "names no grant"))
+        for change, msg in cases:
+            with self.subTest(msg=msg):
+                change(); self.by_hand(); git(self.seat, "add", "-A"); git(self.seat, *livetest.IDENTITY, "commit", "-qm", "ledger: x")
+                (got,) = self.refused(base, git(self.seat, "rev-parse", "HEAD")); self.assertIn(msg, got)
+                git(self.seat, "reset", "-q", "--hard", base)
+
+    def test_check_phased_reads_the_staged_sub_keys(self):
+        def msgs(**sub):
+            return bd.check_entry("5", phased(5, "staged", {"unit": [ENG], **{k: [v] for k, v in sub.items()}}), {5: "open"})
+        self.assertEqual(msgs(tier="asap", due="2026-11-04T14:16Z"), []); self.assertEqual(msgs(tier="not-urgent"), [])
+        for sub in ({}, {"tier": "soon"}, {"tier": "asap"}, {"tier": "asap", "due": "later"}, {"tier": "not-urgent", "due": "2026-11-04T14:16Z"}):
+            self.assertEqual(len(msgs(**sub)), 1, sub)
 
     def test_asked_over_two_ids_stores_one_batch_question(self):
         self.seed_board({"board/5.md": phased(5, "plan-ready", {"unit": [ENG]}), "board/6.md": phased(6, "plan-ready", {"unit": [ENG]})})

@@ -67,7 +67,7 @@ Coming part as `audit-due <n>`). Unlike a row the store is overwritten freely; i
                                      plan roots, its hygiene lines — then each craft's last tag; never a judgement
 
 **The machine (#587).** An entry may carry `phase` (one of `dyadlib.ORCH_PHASES`; its continuation lines the sub-keys
-`unit`, `pr` (`<n> at <hex>`, repeating), `evidence`, `from`, `on`) and `note` (free text: the one field no table
+`unit`, `pr` (`<n> at <hex>`, repeating), `evidence`, `from`, `on`, `tier`, `due`) and `note` (free text: the one field no table
 derives). On a phased entry `waiting-on`, `next`, `since`, `question` and `phase` are written by `board advance` alone:
 `waiting-on` and `next` are `derive(phase, holder)` and the guard fails a drift; `question` exists only in an asked
 phase. An entry without `phase` behaves exactly as before. `owner` accumulates (`opened` adds the unit). One event has no
@@ -116,7 +116,7 @@ CLI_FLAGS = dyadlib.cli_forms("board")   # #592 R-a: {verb: its dyadlib.CLI form
 DROP, = CLI_FLAGS["set"].bare
 OUT, DECISIONS_OUT = CLI_FLAGS["draft"].value_flags   # #587 X7: the skeleton's file, never under the work tree; #648
 PROSE_SLOT = "TODO plan-departure: facts | outcome"   # #648: the draft's fixed slot for a prose ruling
-USAGE = ("usage: dyad board | dyad board set <id>|_cos[-<operator>] key=value… [--drop] | dyad board resume | dyad board phases | "
+USAGE = ("usage: dyad board | dyad board set <id>|_cos[-<operator>] key=value… [--drop] | dyad board resume | dyad board phases | dyad board stage | "
          "dyad board cards [--full] [--html <file>] | "
          "dyad board advance <id> [<id>…] <event> --expect <phase>|none [key=value…] [--said-file <path>] [--mirror <branch>] | "
          "dyad board draft <id> [--out <file>] | dyad board projects [<unit>] | dyad board groom")
@@ -407,6 +407,12 @@ def check_phased(name: str, f: dict[str, str], rows: dict | None) -> list[str]:
     for k in ("unit",) + PHASE_REQUIRES.get(p, ()):
         if not sub.get(k):
             msgs.append(f"{where}: phase {p} needs sub-key {k!r}")
+    if sub.get("tier") and sub["tier"][0] not in staging().TIERS:
+        msgs.append(f"{where}: phase tier {sub['tier'][0]!r} is not one of {', '.join(staging().TIERS)} (dmc:urgency-tier)")
+    elif p == "staged" and sub.get("tier"):
+        if not parse_since(first(sub, "due") or "") if staging().TIERS[sub["tier"][0]] else sub.get("due"):
+            msgs.append(f"{where}: phase staged under {sub['tier'][0]} has due {first(sub, 'due')!r}: a tier with a deadline "
+                        f"records it, and not-urgent has none")
     if p == "held":
         if sub.get("from") and (sub["from"][0] not in dyadlib.ORCH_PHASES or sub["from"][0] == "held"):
             msgs.append(f"{where}: phase held: 'from' {sub['from'][0]!r} is not a phase other than held")
@@ -939,6 +945,8 @@ def awaiting_line(root: Path, got: list[tuple[str, dict[str, str]]] | None = Non
             parts.append(f"audit-due {n}")   # #691: the audit's due state, seen unasked (dmc:audit-trigger)
         if (n := sum(1 for f in foreign if f.get("kind") == "in-flight")):
             parts.append(f"in-flight {n}")   # #700: matters in flight in the operator's other systems
+        if (p := staging().coming_part(got, cabinet)):
+            parts.append(p)   # steward #43: a row waiting for its batch is never out of view
         pres = presentation(root, got, cabinet, reader)   # #706: held back by a gating edge, or by the bound
         for o in ("gated", "deferred", "weekly"):   # #707: weekly, an attention Done held for the weekly review
             if (n := sum(1 for t in pres if t["outcome"] == ("defer" if o == "deferred" else o))):
@@ -1807,17 +1815,18 @@ def stall_block(root: Path, cabinet: str | None) -> list[str]:
 
 
 # ---- the orchestration machine (d-work #587: X1 derived fields, X2 relays, X3 questions, X4 the answer, X9 --expect)
-PHASE_SUBKEYS = ("unit", "pr", "evidence", "from", "on", "retires", "releases")   # #659: the asked Done's two stated sets
+PHASE_SUBKEYS = ("unit", "pr", "evidence", "from", "on", "retires", "releases", "tier", "due")   # #659: the asked Done's two stated sets; steward #43: staging's two
 PR_HEAD = re.compile(r"(\d+) at ([0-9a-f]{7,40})")      # a stored head reads 7-40 hex, as `rows.PR_AT` accepts: history
 HEX64 = re.compile(r"[0-9a-f]{64}")
 HEAD_HEX = re.compile(r"[0-9a-f]{40}")                  # #661: a head written by `pr-up`/`head-moved` is full, as merge.FULL_SHA
 DERIVED = ("phase", "waiting-on", "next", "since", "question")   # written by `board advance` alone on a phased entry
 PHASE_REQUIRES = {                                       # phase -> the sub-keys it must carry beside `unit`
     "verifying": ("pr",), "landing": ("pr", "evidence"), "done-ready": ("evidence",), "done-asked": ("evidence",),
-    "held": ("from", "on")}
+    "held": ("from", "on"), "staged": ("tier",)}
 ADVANCE_USAGE = ("usage: dyad board advance <id> [<id>…] <event> --expect <phase>|none [key=value…] (asked from done-ready: [retires=#<row>,…] [releases=<tag>,…]) "
                  "[--said-file <path>] [--mirror <branch>]")
 MULTI_ID_EVENTS = ("asked", "answered-Y", "answered-N")
+BATCH_EVENTS = ("run",)                                  # steward #43: several ids with no question: a batch starts in one commit
 ASKED_KIND = {"intent-asked": "intent", "plan-asked": "plan", "done-asked": "done"}
 INTENT_KEY = "intent-reading"                           # #615: the preference that asks the intent question (absent: off)
 BARE_N = frozenset({"n", "no"})                         # #615: a bare N's words (Rule-3 Answer grammar: one N, any case)
@@ -1825,7 +1834,7 @@ CATCH_UP_PLAN = ("plan-ready", "plan-asked")            # a hand-recorded Y plan
 CATCH_UP_DONE = ("done-ready", "done-asked")            # a hand-recorded Y done likewise
 ASKED_OF = {"plan-ready": "plan-asked", "done-ready": "done-asked"}   # the catch-up reads a *-ready entry as asked
 BATCH_IDS = re.compile(r"\bbatch (#\d+(?:,#\d+)*)")
-PAIR_KEYS = ("unit", "pr", "head", "evidence", "on", "note", "retires", "releases")
+PAIR_KEYS = ("unit", "pr", "head", "evidence", "on", "note", "retires", "releases", "tier")
 ASK_OPTIONAL = {("done-ready", "asked"): ("retires", "releases")}   # #659: optional pairs, beside each event's required
 RETIRE_ITEM = re.compile(r"(?:(\d+):)?#?(\d+)")                       # `#r`, or `<id>:#r` in a batch
 RELEASE_TAG = re.compile(r"(?:[a-z][a-z0-9-]*-)?v\d+\.\d+\.\d+")       # Rule-11 p4 and p7: `<craft>-vX.Y.Z` or `vX.Y.Z`
@@ -1941,6 +1950,7 @@ DERIVE: dict[str, tuple[str, str]] = {   # phase -> (waiting-on template, next t
     "planning":   ("unit {unit}",   "write plans/{id}.md; then: dyad board advance {id} plan-landed --expect planning"),
     "intent-asked": ("operator",    "record the Operator's answer: dyad board advance <the question's ids> answered-Y|answered-N --expect intent-asked --said-file <F> (a bare N archives)"),
     "plan-ready": ("unit {holder}", "ask the plan question: dyad board advance {id} asked --expect plan-ready"),
+    "staged":     ("unit {holder}", "wait for its batch (dyad board stage); then: dyad dwork state {id} planned --mandate-preference plan-mandate; then: dyad board advance {id} run --expect staged"),
     "plan-asked": ("operator",      "record the Operator's answer: dyad board advance <the question's ids> answered-Y|answered-N --expect plan-asked --said-file <F>"),
     "building":   ("unit {unit}",   "execute plans/{id}.md; then: dyad board advance {id} pr-up --expect building pr=<n> head=<sha>"),
     "verifying":  ("unit {holder}", "verify {prs} (dyad check --evidence on each head); then: dyad board advance {id} evidence-verified --expect verifying evidence=<sha256>"),
@@ -2188,6 +2198,10 @@ def rows_guard():
     return dyadlib.load_guard("agent", "rows")
 
 
+def staging():
+    return dyadlib.load_module(dyadlib.PKG / "scripts" / "staging.py", "staging")
+
+
 def land_mod():
     return dyadlib.load_module(dyadlib.PKG / "scripts" / "land.py", "land")
 
@@ -2267,6 +2281,17 @@ def transition(rid: int, entry: dict[str, str], row, event: str, pairs: dict[str
         sub.pop("evidence", None)
     elif event == "hold":
         sub["from"], sub["on"] = [cur], [pairs["on"]]
+    elif event == "stage":                                # steward #43: the deadline is written once, so a hold never moves it
+        due = staging().due_of(pairs["tier"], now)
+        sub["tier"], sub["due"] = [pairs["tier"]], [due] if due else []
+    elif event in ("run", "escalate"):
+        if event == "run" and (row is None or row.state != "planned"):
+            raise Refused(f"#{rid} run: the row is {row.state if row else 'absent'}, not planned; plan it under the mandate first: "
+                          f"dyad dwork state {rid} planned --mandate-preference plan-mandate")
+        if event == "escalate" and (row is None or row.state != "open"):
+            raise Refused(f"#{rid} escalate: the row is {row.state if row else 'absent'}; a row already planned has started, and a "
+                          f"departure from its plan is a new plan (Rule-3 Plan)")
+        sub.pop("tier", None); sub.pop("due", None)
     elif event == "release":
         target = dyadlib.orch_release_to(first(sub, "from"))
         sub.pop("from", None); sub.pop("on", None)
@@ -2359,8 +2384,8 @@ def parse_advance(a: list[str]) -> tuple[list[int], str, dict[str, str], str | N
                       f"marker; board advance does not take it (#587 S10)")
     if event not in dyadlib.ORCH_CLI_EVENTS:
         raise Refused(f"{event!r} is not an event (events: {', '.join(sorted(dyadlib.ORCH_CLI_EVENTS))})")
-    if len(ids) > 1 and event not in MULTI_ID_EVENTS:
-        raise Refused(f"only {', '.join(MULTI_ID_EVENTS)} take several ids, not {event}")
+    if len(ids) > 1 and event not in MULTI_ID_EVENTS + BATCH_EVENTS:
+        raise Refused(f"only {', '.join(MULTI_ID_EVENTS + BATCH_EVENTS)} take several ids, not {event}")
     if len(set(ids)) != len(ids):
         raise Refused("an id named twice")
     expect = said = mirror = decisions = None
@@ -2412,6 +2437,10 @@ def parse_advance(a: list[str]) -> tuple[list[int], str, dict[str, str], str | N
     for k, v in pairs.items():
         if k == "on" and (r := retired_waiting(v)):
             raise Refused(f"on={v!r}: {r}")
+        if k == "tier":
+            if v not in staging().TIERS:
+                raise Refused(f"tier={v!r} is not one of {', '.join(staging().TIERS)} (dmc:urgency-tier)")
+            continue
         if k == "retires":
             parse_retires(v, ids); continue
         if k == "releases":
@@ -2595,6 +2624,10 @@ def advance_builder(ids, event: str, pairs: dict[str, str], expect: str | None, 
             for rid in ids:
                 if not (wt / inst / "d-work" / "plans" / f"{rid}.md").is_file():
                     raise Refused(f"#{rid} plan-landed: plans/{rid}.md is not on origin/main; land it first (`dyad dwork land`)")
+        if event == "stage":                             # steward #43: the fence, before the row waits
+            for rid in ids:
+                if (why := staging().admission_problems(rows[rid], wt)):
+                    raise Refused(f"#{rid} stage: {'; '.join(why)}; ask the plan question instead (Rule-3 Plan)")
         qtext = None
         if event == "asked" and exp == "planning":       # #615: the intent question is the preference's, never the agent's
             if dyadlib.preference(INTENT_KEY, wt) != "on":
@@ -3077,6 +3110,8 @@ def cli(a: list[str], repo: Path | None = None) -> int:
         return cmd_cards(a[1:], repo)
     if a and a[0] == "resume" and len(a) == 1:
         print("\n".join(resume_lines(repo))); return 0
+    if a == ["stage"]:
+        print("\n".join(staging().stage_lines(repo))); return 0
     if a == ["phases"]:
         print("\n".join(phases_lines())); return 0
     if a and a[0] == "draft":

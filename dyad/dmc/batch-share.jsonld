@@ -39,6 +39,14 @@
   ],
   "dyad:precedence": "A gating edge first, then the unit, then the files. An edge nobody recorded is judgement, and is recorded before the batch starts.",
   "dyad:default": "apart",
+  "dyad:tunables": [
+    {
+      "dyad:preference": "batch-min",
+      "dyad:defaultValue": "2",
+      "dyad:allowed": "a positive integer (staged rows that share their work)",
+      "dyad:readBy": "scripts/staging.py"
+    }
+  ],
   "dyad:judgedBy": {
     "dyad:kind": "inference",
     "dyad:implementation": null
@@ -46,6 +54,7 @@
   "isPartOf": "urn:dyad:craft:dyad-operator",
   "dyad:home": "playbooks/staging.md",
   "dyad:alsoIn": [
+    "scripts/staging.py",
     "dmc/urgency-tier.jsonld"
   ],
   "dyad:owner": "Rule-3"

@@ -35,7 +35,9 @@ worded from fixed record times, never a computed age, so a finding told once is 
   W11 phase age           a phased board entry (#587) whose `since` is older than its phase's threshold:
                           `done-ready` the tunable `inflight-done-ready-hours` (#587 S9: a drafted Done held 13 h), every
                           other phase INFLIGHT_W11_HOURS (an asked phase 24 h, every other 3 days): plan #587 F5's one
-                          rule, "phase older than N", worded from the entry's `since` alone
+                          rule, "phase older than N", worded from the entry's `since` alone; `staged` is W12's
+  W12 staged late         a `staged` entry (steward #43) whose start deadline, its phase's `due`, has passed; a row with no
+                          deadline is never late
 
 A ring owed (#587 X8: a relay posted by home to a unit, unread) is W1: every unread `relay` is one, whoever sent it,
 and a `report` or `notice` home posts never rings (`land.ring_list` rings every kind but `notice`, and the machine's
@@ -88,12 +90,16 @@ INFLIGHT_W11_HOURS = {          # W11 (#587 F5): a phased entry in this phase lo
     "planning": 72, "intent-asked": 24, "plan-ready": 72, "plan-asked": 24, "building": 72, "verifying": 72,
     "done-asked": 24, "landing": 72, "held": 72}
 INFLIGHT_W11_TUNED = {"done-ready": "W11"}   # #587 S9: the phases whose threshold is a tunable (a TUNABLES key), never a constant
-INFLIGHT_KINDS = ("W1", "W2", "W3", "W4", "W5", "W6", "W7a", "W7b", "W7c", "W8", "W9", "W10'", "W11")
+INFLIGHT_KINDS = ("W1", "W2", "W3", "W4", "W5", "W6", "W7a", "W7b", "W7c", "W8", "W9", "W10'", "W11", "W12")
+INFLIGHT_W11_ELSEWHERE = {"staged": "W12"}   # steward #43: a phase another reading owns
 
 INVARIANTS = [   # crafts/syseng/rules/invariants.md
     ("max-df-in-range", lambda: 0 < HYGIENE_MAX_DF < 1),
-    ("tunable-keys-distinct", lambda: len(set(TUNABLES.values())) == len(TUNABLES) == 10 and len(set(INFLIGHT_KINDS)) == 13),
-    ("w11-covers-every-phase", lambda: set(INFLIGHT_W11_HOURS) | set(INFLIGHT_W11_TUNED) == set(dyadlib.ORCH_PHASES)
+    ("tunable-keys-distinct", lambda: len(set(TUNABLES.values())) == len(TUNABLES) == 10 and len(set(INFLIGHT_KINDS)) == 14),
+    ("w11-covers-every-phase", lambda: set(INFLIGHT_W11_HOURS) | set(INFLIGHT_W11_TUNED) | set(INFLIGHT_W11_ELSEWHERE)
+                                           == set(dyadlib.ORCH_PHASES)
+                                       and not set(INFLIGHT_W11_ELSEWHERE) & (set(INFLIGHT_W11_HOURS) | set(INFLIGHT_W11_TUNED))
+                                       and set(INFLIGHT_W11_ELSEWHERE.values()) <= set(INFLIGHT_KINDS)
                                        and not set(INFLIGHT_W11_HOURS) & set(INFLIGHT_W11_TUNED)
                                        and set(INFLIGHT_W11_TUNED.values()) <= set(TUNABLES)
                                        and all(h > 0 for h in INFLIGHT_W11_HOURS.values())
@@ -108,7 +114,8 @@ TREE_INVARIANTS = [   # loads a guard or reads the DMC store, so never at import
         "candidate: #4 and #5 similar (0.40): a / b",
         "inflight W1 relay unread: row #6's relay to engineer-1 sent 2026-11-03T10:00:00Z has no read marker",
         "inflight W9 operator wait: row #7 waits on the operator with no question recorded",
-        "inflight W11 phase age: row #8 in done-asked since 2026-11-03T10:00Z"))),
+        "inflight W11 phase age: row #8 in done-asked since 2026-11-03T10:00Z",
+        "inflight W12 staged late: row #9 staged asap since 2026-11-03T10:00Z, due 2026-11-03T14:16Z"))),
 ]
 
 
@@ -454,6 +461,7 @@ def inflight_cabinets(repo: Path, base: str, now: float, pulls: list[dict] | Non
             out.append(f"inflight W10' report after board: row #{i}'s board since {f.get('since')}, but {m['from']} "
                        f"reported on it at {m.get('sent')}")
     out += phase_age(entries, nowdt, {p: w[k] for p, k in INFLIGHT_W11_TUNED.items()})
+    out += staged_late(entries, nowdt)
     return [(special[line] if line in special else cab(m[1]) if (m := ROW_REF.search(line)) else bd.SOLO, line)
             for line in out]
 
@@ -473,6 +481,14 @@ def phase_age(entries: dict[int, dict[str, str]], nowdt, tuned: dict[str, int | 
         if p in hours and t and (nowdt - t).total_seconds() > hours[p] * 3600:
             out.append(f"inflight W11 phase age: row #{i} in {p} since {f['since']}")
     return out
+
+
+def staged_late(entries: dict[int, dict[str, str]], nowdt) -> list[str]:
+    """W12 (steward #43): one line per `staged` entry whose recorded `due` has passed, worded from the record alone. Time
+    starts nothing, so this is read by the home (`dyad board resume`), never an alarm (Rule-14 property 3)."""
+    st = dyadlib.load_module(dyadlib.PKG / "scripts" / "staging.py", "staging")
+    return [f"inflight W12 staged late: row #{e['id']} staged {e['tier']} since {entries[e['id']]['since']}, due "
+            f"{st.minute(e['due'])}" for e in st.staged(entries.items()) if e["due"] and e["due"] < nowdt]
 
 
 dyadlib.enforce(INVARIANTS, __name__)   # Rule-12 p1: the fail-loud check, at import

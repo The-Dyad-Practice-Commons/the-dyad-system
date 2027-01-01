@@ -69,5 +69,8 @@
   },
   "isPartOf": "urn:dyad:craft:dyad-operator",
   "dyad:home": "playbooks/staging.md",
+  "dyad:alsoIn": [
+    "scripts/staging.py"
+  ],
   "dyad:owner": "Rule-3"
 }

@@ -3606,6 +3606,63 @@ class MandatePreferenceTests(unittest.TestCase):
         self.assertEqual(self.run_("3", "open", "--mandate-preference", "hardening-mandate")[0], 0)
 
 
+class PlanMandateTests(unittest.TestCase):
+    """steward d-work #43: `dwork state <id> planned --mandate-preference plan-mandate` plans a staged row as its batch
+    starts, on the grant's words; every refusal names the plan question and precedes a write."""
+    GRANT = "an accepted intent stands for the plan"
+    PLAN = "# Plan #2\n\nbase commit: 0000000\nfiles touched: src/a.py\nacts: none\n"
+    def setUp(self):
+        self.pkg = load_package()
+        self.d = scratch_repo(["README.md"])
+        inst = self.d / "inst" / "d-work"
+        self.rows, self.rec, self.plans, self.board = (inst / s for s in ("rows", "provenance", "plans", "board"))
+        for p in (self.rows, self.rec, self.plans, self.board):
+            p.mkdir(parents=True)
+        self.row(1, "done", "2026-11-10 Y plan; 2026-11-10 Y done")
+        self.rec.joinpath("1.md").write_text(f"# Provenance #1\n\n## 1 prompt 2026-11-12\n\n```\n{self.GRANT}\n```\n")
+        self.row(2, "open", "2026-11-13 Y intent")
+        self.plans.joinpath("2.md").write_text(self.PLAN)
+        self.phase("staged", tier="asap", due="2026-11-13T14:16Z")
+        self.prefs("on")
+        e = unittest.mock.patch.dict(os.environ, {"DYAD_INSTANCE": str(self.d / "inst")}); e.start(); self.addCleanup(e.stop)
+        r = unittest.mock.patch.object(self.pkg, "REPO", self.d); r.start(); self.addCleanup(r.stop)
+    def row(self, rid, state, disposed):
+        self.rows.joinpath(f"{rid}.md").write_text(f"id: {rid}\ntitle: row {rid}\nopened: d\nstate: {state}\ndisposed: {disposed}\nrefs: \n")
+    def phase(self, name, **sub):
+        bd = dyadlib.load_guard("agent", "board")
+        f = {"holder": "h", "owner": "u", "phase": bd.phase_render(name, {"unit": ["u"], **{k: [v] for k, v in sub.items()}}), "since": "2026-11-13T10:00Z"}
+        self.board.joinpath("2.md").write_text(bd.render({**f, **bd.derive(2, f)}, bd.FIELDS))
+    def prefs(self, value, granted=True):
+        p = self.d / "preferences-corpus" / "PREFERENCES.md"; p.parent.mkdir(exist_ok=True)
+        p.write_text(f"| key | value | allowed | read by |\n|---|---|---|---|\n| plan-mandate | {value} | `off` \\| `on` | Rule-3 |\n\n"
+                     "- `plan-mandate` — the mandate." + (" granted: d-work #1 entry 1.\n" if granted else "\n"))
+    run_ = MandatePreferenceTests.run_
+    snapshot = MandatePreferenceTests.snapshot
+    def plan_it(self, *more):
+        return self.run_("2", "planned", "--mandate-preference", "plan-mandate", *more)
+    def test_plans_a_staged_row_on_the_grants_words(self):
+        rc, out = self.plan_it()
+        self.assertEqual(rc, 0, out)
+        row = dyadlib.parse_row_file(self.rows.joinpath("2.md").read_text())
+        self.assertEqual(row.state, "planned"); self.assertRegex(row.disposed, r"; \d{4}-\d{2}-\d{2} Y plan \(mandate preference plan-mandate\)$")
+        e = dyadlib.load_guard("agent", "provenance").parse(self.rec.joinpath("2.md").read_text())
+        self.assertEqual([(x["kind"], x["text"], x["note"]) for x in e], [("disposition", self.GRANT, "mandate preference plan-mandate, 2026-11-12")])
+        self.assertTrue(dyadlib.load_guard("agent", "prs").has_plan_y(row.disposed))
+    def test_refuses_before_any_write(self):
+        self.assertIn("asked done", self.run_("2", "done", "--mandate-preference", "plan-mandate")[1])
+        self.assertIn("takes no -d", self.plan_it("-d", "Y plan", "--said", "Y")[1])
+        for change, msg in ((lambda: self.prefs("off"), "is 'off'"), (lambda: self.prefs("on", False), "names no grant"),
+                            (lambda: self.phase("plan-ready"), "not staged"), (lambda: self.board.joinpath("2.md").unlink(), "not staged"),
+                            (lambda: self.row(2, "open", ""), "no accepted intent"),
+                            (lambda: self.plans.joinpath("2.md").write_text(self.PLAN.replace("src/a.py", "dyad/rules/RULE-1.md")), "governing text"),
+                            (lambda: self.plans.joinpath("2.md").write_text(self.PLAN.replace("acts: none", "acts: a tag")), "it states acts: a tag")):
+            with self.subTest(msg=msg):
+                self.prefs("on"); self.row(2, "open", "2026-11-13 Y intent"); self.plans.joinpath("2.md").write_text(self.PLAN)
+                self.phase("staged", tier="asap", due="2026-11-13T14:16Z"); change()
+                before = self.snapshot(); rc, err = self.plan_it()
+                self.assertEqual(rc, 1); self.assertIn(msg, err); self.assertEqual(self.snapshot(), before, "nothing written")
+
+
 class AttentionMandateTests(unittest.TestCase):
     """d-work #707: `dwork state <id> open --mandate-preference attention-mandate`, the same verb under its own class
     check (dmc:attention-work A1) and its own ceiling (`attention-ceiling`), `hardening-mandate` unchanged."""
