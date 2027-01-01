@@ -55,6 +55,8 @@ defines what each value means.
 | hardening-ceiling | 1 | a positive integer (hardening rows in flight under the mandate at once) | Rule-3 (the mandate's capacity: `dyad dwork state --mandate-preference`; default `dyad/dmc/hardening-due.jsonld`) |
 | attention-mandate | off | `off` \| `on` | Rule-3 (Scope and Ledger: a standing mandate that opens a backlog row of attention work with no intent or plan question, its Done asked at the weekly review; `dyad/dmc/attention-work.jsonld`, `dyad/dmc/attention-due.jsonld`), Rule-2 (Binding: a mandate preference) |
 | attention-ceiling | 1 | a positive integer (attention rows in flight under the mandate at once) | Rule-3 (the mandate's capacity: `dyad dwork state --mandate-preference`; default `dyad/dmc/attention-due.jsonld`) |
+| plan-mandate | off | `off` \| `on` | Rule-3 (Scope, Plan and What a `Y` binds: a standing mandate under which an accepted intent stands for the plan question of a row whose plan states `acts: none`, names every file and touches no governing text; `dyad/playbooks/staging.md`), Rule-2 (Binding: a mandate preference) |
+| batch-min | 2 | a positive integer (staged rows that share their work) | Rule-3 (staging: how many rows start a batch before any deadline: `dyad/scripts/staging.py`; default `dyad/dmc/batch-share.jsonld`) |
 | attention-conflict | goals-first | `goals-first` \| `blend` | Rule-3 (Batch disposition: the Recommended part ordered by the attention strategy, `dyad/scripts/strategy.py`; `dyad/dmc/attention-strategy.jsonld`) |
 | focus-half-life-days | 1 | a positive number of days (a focus's weight halves over each) | Rule-3 (the attention strategy's focus decay: `dyad/scripts/strategy.py`; default `dyad/dmc/attention-strategy.jsonld`) |
 | inferred-focus-weight | 0.5 | a number between 0 and 1 (an inferred focus's weight against a stated one's 1) | Rule-3 (the attention strategy: `dyad/scripts/strategy.py`; default `dyad/dmc/attention-strategy.jsonld`) |
@@ -328,6 +330,16 @@ defines what each value means.
   ships and the reading of an absent key, opens nothing.
 - `attention-ceiling` — how many rows may be in flight under `attention-mandate` at once (a tunable; default
   `dyad/dmc/attention-due.jsonld`, 1).
+- `plan-mandate` — the standing disposition over a row's plan question (Rule-3 Scope; Rule-2 Binding; steward d-work #43;
+  play-book `dyad/playbooks/staging.md`). Under `on` the `Y` to a row's intent also stands for its plan, when the plan stays
+  inside that reading, states `acts: none`, names every file it touches and touches no governing text: no Rule, `CLAUDE.md`,
+  charter, preference, vocabulary, decision record or play-book. The row waits and is planned when its batch starts, by
+  `dyad dwork state <id> planned --mandate-preference plan-mandate`. Its Done is always asked. An authority preference: its
+  description names its grant, `granted: d-work #<id> entry <n>`, whose words each row's record copies (Rule-7 property 4). It
+  acts only on a row with an accepted intent, so under `intent-reading: off` it does nothing. `off`, the value this template
+  ships and the reading of an absent key: every plan is asked.
+- `batch-min` — how many staged rows that share their work start a batch before any of them is due (a tunable; default
+  `dyad/dmc/batch-share.jsonld`, 2).
 - `work-owner` — whose work this instance's attention is: an account or organization handle, with an optional note,
   for example `<handle> (personal project)` (d-work #740). It selects the calendar binding the home reads, the central
   repository's `calendar.<work-owner>` key, and is changed later by value alone, when the work moves to another owner.

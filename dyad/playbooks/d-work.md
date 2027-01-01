@@ -122,7 +122,8 @@ property 1).
     `details: dyad board cards`. The page is a cache of the board and holds no `Y`: every answer is given in chat (#706).
 
 Branches: an accreted row skips 2–4 and its Done rides the mandate's; a `backlog` row enters at 1 on a later prompt or
-leaves by a Done's `retires` or the retirement form; a terminal row is never reopened, a new row refs it. Run each step
+leaves by a Done's `retires` or the retirement form; under `plan-mandate: on` a row inside that mandate's class is not asked at 3–4
+but staged and run in a batch (`dyad/playbooks/staging.md`, steward #43); a terminal row is never reopened, a new row refs it. Run each step
 by name; a hand-written script that repeats one is a recurring task (Rule-13 property 1) and becomes a step through its
 own row.
 

@@ -106,7 +106,9 @@ not edited when they are added (G5).
   delete events with no attendees on the one calendar binding marked `write` (the attention play-book's A7), each marked
   as the home's and reported in the next reply with its undo. It never carries an event with attendees, an answer to
   an invitation, a change to an event the home did not make, or a write to any other calendar, each of which reaches
-  another party or another record, so each stays its own question (#749).
+  another party or another record, so each stays its own question (#749). A sixth, `plan-mandate`, is a mandate for one
+  class of question: under `on` the intent-`Y` of a row inside the class Rule-3 Scope names stands for its plan question.
+  It carries no never-accretable act; the done-`Y` is always asked (steward #43).
 
 ## Enforcement
 Three mechanical checks read the record; the binding itself stays inference.
@@ -173,6 +175,8 @@ carried forward; a write records and never decides, and a registration is setup;
 2026-11-14 (d-work #707); see `../falsification/rules/rule-3-d-work.md`, amendment #707. Binding names the fifth authority preference,
 `calendar-mandate`, 2026-11-17 (d-work #749): the operator asked the home to manage the operator's calendar, and every
 calendar write was its own question; the mandate carries writes that reach no one else; see the same Rule's record,
-`../falsification/rules/rule-2-no-self-ratify.md`, amendment #749.
+`../falsification/rules/rule-2-no-self-ratify.md`, amendment #749. Binding names the sixth authority
+preference, `plan-mandate`, 2027-01-01 (steward d-work #43): an accepted intent was asked about a second time in its plan
+question; see `../falsification/rules/rule-3-d-work.md`, amendment steward #43.
 
 Set: System Requirements.

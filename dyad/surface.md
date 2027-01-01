@@ -189,6 +189,8 @@ the operator's. The key names and allowed values are the surface.
 | calendar-mandate | frozen |
 | attention-mandate | frozen |
 | attention-ceiling | frozen |
+| plan-mandate | frozen |
+| batch-min | frozen |
 
 ## S4 Rules
 
@@ -241,6 +243,8 @@ Every `@id` is `urn:dyad:dmc:dyad-operator/<name>`; `context.jsonld` is the shar
 | backlog-hygiene | frozen |
 | backlog-staleness | frozen |
 | batch-engagement | frozen |
+| batch-share | frozen |
+| urgency-tier | frozen |
 | blocker-home | frozen |
 | board-lines | frozen |
 | bundle-row | frozen |

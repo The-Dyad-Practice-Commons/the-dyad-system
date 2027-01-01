@@ -69,7 +69,8 @@ built on.
    (Rule-3, Scope: `hardening-mandate`, `attention-mandate`) gains, as the entry for that transition, the operator's words that granted the
    preference — the entry the instance's description of the key names as `granted: d-work #<id> entry <n>` — copied
    verbatim and noted `mandate preference <key>, <the grant's date>`, the date the grant's, for the reason an accreted
-   row's note carries its mandate's date (#692). A row a done-`Y` archives under `retires` (Rule-3,
+   row's note carries its mandate's date (#692). A row planned under `plan-mandate` gains the grant's words for its plan
+   entry the same way. A row a done-`Y` archives under `retires` (Rule-3,
    Completion counter-prompt) gains that `Y`'s words the same way, noted `done #<id>, <date>`, so each retired row's
    record holds the disposition its `disposed` gains (#585). A disposition the operator gives
    on the hosting rather than in words — the approval of a publishing run under Rule-11's release gate — has no
@@ -154,6 +155,7 @@ amendment #606. Enforcement's alarm comes at the next ledger push's
 stores check, in the automaton sweep, in place of a twice-daily scheduled sweep 2026-11-06 (d-work #617); see
 `../falsification/rules/rule-14-system-infrastructure.md`, amendment #617. Property 4 and Enforcement gain the mandate preference's entry 2026-11-12 (d-work #692): a row opened from
 `backlog` under `hardening-mandate` has no prompt of its own; see `../falsification/rules/rule-3-d-work.md`, amendment #692. Property 4 names the second mandate preference, `attention-mandate`,
-2026-11-14 (d-work #707); see `../falsification/rules/rule-3-d-work.md`, amendment #707. Enforcement's credential shapes gain the calendar id 2026-11-16 (d-work #740): the attention calendar's binding is private, and an id pasted into a prompt would otherwise be recorded verbatim; see `../falsification/rules/rule-3-d-work.md`, amendment #740.
+2026-11-14 (d-work #707); see `../falsification/rules/rule-3-d-work.md`, amendment #707. Enforcement's credential shapes gain the calendar id 2026-11-16 (d-work #740): the attention calendar's binding is private, and an id pasted into a prompt would otherwise be recorded verbatim; see `../falsification/rules/rule-3-d-work.md`, amendment #740. Property 4 names `plan-mandate`'s entry
+2027-01-01 (steward d-work #43); see `../falsification/rules/rule-3-d-work.md`, amendment steward #43.
 
 Set: System Requirements.
