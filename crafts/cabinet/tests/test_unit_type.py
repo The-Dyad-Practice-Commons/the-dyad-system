@@ -1,6 +1,6 @@
 """Unit type sheet tests (crafts/cabinet/scripts/unit_type.py; steward d-work #46): the command writes nothing; a charter is
 held only as a row on `origin/main`, so a proposal, a local edit, a commit on a branch and another holder's row are not;
-the kit reaches program units and desks as its lines say; an operator's own type gets the narrowest proposal."""
+the kit reaches the home, areas and other units as its lines say; an operator's own type gets the narrowest proposal."""
 import contextlib, hashlib, io, os, subprocess, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
@@ -96,7 +96,7 @@ class UnitTypeTests(unittest.TestCase):
         for d in everyone:
             self.assertIn(d, sec); self.assertIn(d, home); self.assertNotIn(d, desk)
         own = seats.kit_lines("duty", "audit", False, root=CRAFT); self.assertTrue(own); self.assertIn(own[0], sec); self.assertIn(own[0], desk)
-        self.assertIn("a secretary, a program unit", sec); self.assertIn("a desk of Assurance, not a program unit", desk); self.assertIn("the home, a program unit", home)
+        self.assertIn(", an area\n", sec); self.assertIn(", a unit under Assurance\n", desk); self.assertIn(", the home\n", home)
         self.assertIn("project operation --unit audit-<hp>", sec); self.assertIn('"ws/assurance Operation Dashboard", private', sec); self.assertNotIn("dashboard", desk)
         self.assertIn('"ws/home Operation Dashboard"', home); self.assertIn("dyad/playbooks/incident-hardening.md", sec)
 

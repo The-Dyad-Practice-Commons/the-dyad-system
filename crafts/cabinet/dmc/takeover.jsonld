@@ -35,7 +35,7 @@
       "termCode": "nudge",
       "name": "Nudge the unit",
       "dyad:when": "the claiming unit is live and the act waits on it (a relay unread past inflight-unread-hours, a doorbell not rung); or the claiming unit is a dyad unit whose act has stalled for any other reason",
-      "dyad:then": "one doorbell to that unit, re-rung once; never taken over. A dyad unit's stall past that is the operator's to see, at that desk or in the aggregate desk (#700), never the home's to resume"
+      "dyad:then": "one doorbell to that unit, re-rung once; never taken over. A dyad unit's stall past that is the operator's to see, in its chat or in the aggregate desk (#700), never the home's to resume"
     },
     {
       "@type": "DefinedTerm",

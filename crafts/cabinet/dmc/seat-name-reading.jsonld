@@ -23,23 +23,23 @@
     {
       "@type": "DefinedTerm",
       "termCode": "leader",
-      "name": "leader",
+      "name": "home",
       "dyad:when": "program and a holder handle, or program, an operator handle and a holder handle",
-      "dyad:then": "the cos: keeps the board of programs; sorted first in a seat list"
+      "dyad:then": "the home: keeps the system's board; sorted first in a seat list"
     },
     {
       "@type": "DefinedTerm",
       "termCode": "secretary",
-      "name": "secretary",
+      "name": "area",
       "dyad:when": "any other function and a holder handle",
-      "dyad:then": "a secretary keeping the board of that function"
+      "dyad:then": "an area: tracks the units of that function's domain"
     },
     {
       "@type": "DefinedTerm",
       "termCode": "desk",
-      "name": "desk",
+      "name": "unit",
       "dyad:when": "a function, a topic and a holder handle",
-      "dyad:then": "a desk on that function's board"
+      "dyad:then": "a unit under that function's area, or under the home where it has none"
     },
     {
       "@type": "DefinedTerm",

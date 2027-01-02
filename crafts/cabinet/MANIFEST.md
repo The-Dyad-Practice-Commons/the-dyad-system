@@ -17,7 +17,8 @@ attack 5: born after C2, `requires: countersign` never). The floor is the core's
 `dyad-operator>=1.7.0` since steward d-work #42: `projectors/project_units.py` imports the page it is a view of,
 `dyad/scripts/project_operation.py`, first shipped in that core. 1.7.1 since #44: the view is built of that page's `drawer` and `row_drawer`.
 1.8.0 since #45: the view reads a unit's rows and their projects through that core's board guard.
-1.11.0 since #46: a program unit's own page is that core's `dyad project operation --unit`, which the kit names. 1.12.0 since #48: Units is cut by that core's `parts`.
+1.11.0 since #46: the home's and each area's own page is that core's `dyad project operation --unit`, which the kit names. 1.12.0 since #48: Units is cut by that core's `parts`.
+1.13.0 since #49: that core defines `home`, `area` and `unit`, which this craft no longer does.
 
 No `seeds:`. The mandates table this craft templates (`templates/mandates.md`) lives in the preferences corpus
 (`preferences-corpus/MANDATES.md`, the Operator's, by a preferences-zone PR), and the craft guard admits a `seeds:`
@@ -26,4 +27,4 @@ never `preferences`. Stated here and in the README's *Installing the organizatio
 its own (its record, D25); nothing warns while the table is absent, and `seats.py` prints one `skip` line.
 
 name: cabinet
-requires: dyad-operator>=1.12.0
+requires: dyad-operator>=1.13.0

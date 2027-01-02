@@ -27,7 +27,7 @@ class SeatForm(unittest.TestCase):
         self.assertEqual(k("program-59cec502"), "leader")
         self.assertEqual(k("counsel-0032b4c0"), "secretary")
         self.assertEqual(k("engineer-ledgerd-1537d8fb"), "desk")
-        self.assertEqual(k("program-alice-59cec502"), "leader")   # a member pair's leader in a multi-Operator tree: the leader keeps no desk (naming.md §1)
+        self.assertEqual(k("program-alice-59cec502"), "leader")   # another operator's home in a multi-Operator tree (naming.md §1); the words are data
         self.assertEqual(k("foo-0032b4c0"), "unknown-function")
         self.assertEqual(seats.parse_seat("counsel-0032b4c0", self.form), {"seat": "counsel-0032b4c0", "function": "counsel", "topic": "", "hp": "0032b4c0"})
     def test_history_is_outside_the_form(self):
@@ -51,11 +51,11 @@ class Advisory(unittest.TestCase):
         self.assertIn("program-0032b4c0, program-59cec502", msgs[0])
         self.assertEqual(seats.check_leaders(two, form, functions, always), [])          # a stale seat is off the board (d-work #531)
         operators = [rec("program-alice-59cec502"), rec("program-bob-0032b4c0"), rec("program-1537d8fb")]
-        self.assertEqual(seats.check_leaders(operators, form, functions, never), [])     # one leader per Operator: no warning
+        self.assertEqual(seats.check_leaders(operators, form, functions, never), [])     # one home per Operator: no warning
         same = operators + [rec("program-alice-1537d8fb")]
         msgs = seats.check_leaders(same, form, functions, never)
         self.assertEqual(len(msgs), 1); self.assertIn("Operator 'alice'", msgs[0])
-        self.assertEqual(seats.check_leaders([rec("cos-1"), rec("cos-59cec502"), rec("program-59cec502")], form, functions, never), [])   # history is not a leader
+        self.assertEqual(seats.check_leaders([rec("cos-1"), rec("cos-59cec502"), rec("program-59cec502")], form, functions, never), [])   # history is not a home
     def test_check_package_reads_live_leaders(self):
         root = fixture(["program-59cec502", "program-0032b4c0"], TEMPLATE.read_text()); self.addCleanup(shutil.rmtree, root, ignore_errors=True)
         self.assertEqual(seats.check_package(root), [])                                  # the fixture's `seen` is past the stale window
@@ -109,8 +109,8 @@ class Domains(unittest.TestCase):
         self.assertIn("not one lower-case word", self.one(ok[:3] + [("engineer", "")]))
         self.assertIn("share the scope 'governance'", self.one(ok[:2] + [("audit", "governance")] + ok[3:]))
         msgs = seats.check_domains(ok[:3] + [("engineer", "home")], self.FNS)
-        self.assertTrue(any("cos's scope" in m for m in msgs) and any("share the scope 'home'" in m for m in msgs), msgs)
-        self.assertIn("desk topic 'engineering'", self.one(ok, ["engineering", "ledgerd"]))
+        self.assertTrue(any("home's scope" in m for m in msgs) and any("share the scope 'home'" in m for m in msgs), msgs)
+        self.assertIn("topic 'engineering'", self.one(ok, ["engineering", "ledgerd"]))
         self.assertIn("second domain line", self.one(ok + [("audit", "oversight")]))
         self.assertIn("no `function:` line names", self.one(ok + [("ghost", "ghosts")]))
     def test_desk_topics_skip_a_leaders_operator_handle(self):
@@ -119,7 +119,7 @@ class Domains(unittest.TestCase):
     def test_check_package_warns_on_a_desk_topic_equal_to_a_scope(self):
         root = fixture(["engineer-assurance-1537d8fb"], TEMPLATE.read_text()); self.addCleanup(shutil.rmtree, root, ignore_errors=True)
         msgs = seats.check_package(root)
-        self.assertEqual(len(msgs), 1, msgs); self.assertIn("desk topic 'assurance' equals the scope of audit", msgs[0])
+        self.assertEqual(len(msgs), 1, msgs); self.assertIn("topic 'assurance' equals the scope of audit", msgs[0])
 
 class Types(unittest.TestCase):
     """steward d-work #46: a type's label and purpose, and the operator's own file, one list with the craft's."""

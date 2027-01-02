@@ -1,6 +1,6 @@
-# cabinet — the cabinet: units beside the operator, one chief of staff among them, secretaries over the functions, desks under them (Tended craft, `crafts/cabinet/`, zone `craft`)
+# cabinet — the cabinet: the home beside the operator, an area for each domain, units under them (Tended craft, `crafts/cabinet/`, zone `craft`)
 
-M4 as the default organization: a tree of Operator–seat pairs in which the cos and every secretary keep a board, authority is
+M4 as the default organization: a tree of Operator–seat pairs in which the home and every area keep a board, authority is
 granted by content-scoped charters in the Operator's hand, and every pair reads and writes the same ledgers
 (`rules/organization.md`); the seat-name form `<function>[-<topic>]-<hp>` and its reading rule (`rules/naming.md`);
 an advisory guard over the presence store and the mandates table (`guards/seats.py`); the mandates template; and
@@ -15,10 +15,10 @@ Rule-16 names the form's existence and reads the installed organization craft fo
 | path | holds |
 |------|-------|
 | `rules/organization.md` | M4: the tree (§1), the same-ledgers precondition (§2), charters as the mandates table in the #253 band form (§3), the default six functions and the seams between them (§4), the standing conduct of every seat (§5) |
-| `rules/naming.md` | the unit types, their labels and purposes, and the operator's own (§5, steward #46); the seat-name form (§1), the reading rule — leader, secretary, desk from the tokens alone (§2), the session title `<system>/<scope>: <role> (<unit name>)` (§3), a function's scope, the cos's and every secretary's (§4, `dmc:function-scope`), the names history keeps (§6) |
-| `vocabulary/CRAFT.md` | `charter`, `cos`, `desk`, `roll-up`, `function`, `topic`, `secretary`, `cos-board` (this craft's since #560), `holder handle`, `operator handle`, `system handle`, `title scope` (steward #29; a bare "handle" is no term), `program unit`, `unit type` (steward #46) — referenced by the Agent vocabulary as `cabinet:<term>`, never defined there; `unit name` is the core's |
-| `guards/seats.py`, `guards/seats_rules.txt` | entity `seat`, corpus `agent`: every presence file's name against the form (one summary line for the names outside it, never a failure — Rule-16 Presence), the mandates table against the template's columns and the function list (one line per row that differs; absent table, one `skip`); the `domain:` lines against the functions and the desk topics (S5 of `dmc:function-scope`, warnings); the data holds the form's one regex, the standing functions, each function's domain noun and its purpose, read, with the operator's own `preferences-corpus/unit_types.txt`, by the guard and by the core's `dyad session name` |
-| `projectors/project_units.py`, `dmc/unit-status.jsonld` | the Units view of the core's Operation Dashboard (`dyad project operation`; alone, `dyad project units`): a sub-tab for the home and each secretary (#48), and one node per current unit with its status, charter, rows, mail and routes; the record defines the four statuses (steward #42) |
+| `rules/naming.md` | the unit types, their labels and purposes, and the operator's own (§5, steward #46); the seat-name form (§1), the reading rule — the home, an area, or a unit under one, from the tokens alone (§2), the session title `<system>/<scope>: <role> (<unit name>)` (§3), a function's scope, the home's and every area's (§4, `dmc:function-scope`), the names history keeps (§6) |
+| `vocabulary/CRAFT.md` | `charter`, `roll-up`, `function`, `topic`, `holder handle`, `operator handle`, `system handle`, `title scope` (steward #29; a bare "handle" is no term), `unit type` (steward #46); `home`, `area`, `unit` and `unit name` are the core's since steward #49 — referenced by the Agent vocabulary as `cabinet:<term>`, never defined there |
+| `guards/seats.py`, `guards/seats_rules.txt` | entity `seat`, corpus `agent`: every presence file's name against the form (one summary line for the names outside it, never a failure — Rule-16 Presence), the mandates table against the template's columns and the function list (one line per row that differs; absent table, one `skip`); the `domain:` lines against the functions and the topics in use (S5 of `dmc:function-scope`, warnings); the data holds the form's one regex, the standing functions, each function's domain noun and its purpose, read, with the operator's own `preferences-corpus/unit_types.txt`, by the guard and by the core's `dyad session name` |
+| `projectors/project_units.py`, `dmc/unit-status.jsonld` | the Units view of the core's Operation Dashboard (`dyad project operation`; alone, `dyad project units`): a sub-tab for the home and each area (#48), and one node per current unit with its status, charter, rows, mail and routes; the record defines the four statuses (steward #42) |
 | `scripts/unit_type.py`, `templates/mandate-row.md`, `tests/test_unit_type.py` | what a type brings when a unit opens: its charter as held on `origin/main` or proposed, its duties, what to read, its first commands; prints, writes nothing (steward #46) |
 | `templates/mandates.md` | the mandates table with a charter for each of the craft's eight types; copied by hand to `preferences-corpus/MANDATES.md` (the Operator's PR; no `seeds:` line, `MANIFEST.md` says why) |
 | `docs/operating-guide.md` | the Operating Guide: reading a board, opening and naming a seat, writing a charter, what only the Operator disposes, the one-pair case, and what the first live run of M4 cost |
@@ -39,5 +39,5 @@ preference `organization` (its key and row: the core's template, #369 C7) says w
 
 ## Not in this craft
 The preference value and the instance's mandates table (preferences zone, the Operator's); the seat-name sentence
-of Rule-16, the vocabulary rows `cos-board`, `secretary`, `seat name`, and `dyad session name` (the core, #369
+of Rule-16, the vocabulary rows `home`, `area`, `unit` and `unit name`, and `dyad session name` (the core, #369
 C7); the bus and the rendered board (backlog #303, #304); any host value.

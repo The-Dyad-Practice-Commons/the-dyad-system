@@ -1,5 +1,5 @@
 """The monitor unit's registration (d-work #689): play-book step M6 and the Operating Guide's §3 item 3 say a monitor
-desk opens no row of its own and registers by a touch with no row, its other acts riding an existing row (a post the
+unit opens no row of its own and registers by a touch with no row, its other acts riding an existing row (a post the
 row holding its posting Y, a set-up host action the row that spawned or configures it); a unit that executes rows
 keeps its registration row and touches with `-r`; and the stale reason, that a bare touch claims every open row, is
 kept only as history, with #567's touch_owned as the reason now."""
@@ -32,7 +32,7 @@ class MonitorRegistrationTests(unittest.TestCase):
         text = item3()
         self.assertIn("A unit that executes rows takes its registration row", text)
         self.assertIn("session touch -r <row>", text)
-        self.assertIn("A monitor desk opens no row of its own", text)
+        self.assertIn("A monitor unit opens no row of its own", text)
         self.assertIn("monitor-unit.md` M6", text)
 
     def test_the_stale_reason_is_history_and_the_current_one_is_stated(self):

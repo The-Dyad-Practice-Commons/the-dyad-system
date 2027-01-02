@@ -7,35 +7,36 @@ nothing: your Rules do (`dyad/rules/`), and every sentence here that says "a uni
 you wrote, lets it".
 
 ## 1. What M4 is, in one paragraph
-The organization is a **cabinet** of units: one chief of staff beside you, secretaries over the functions, desks
-under them. You keep one unit beside you — the home, your **cos**, named `program-<hp>` — and it keeps the board
-of programs: every parent row you opened and the children it was decomposed into, across the member units. Each
-member unit is a **secretary**: it holds one function you want to watch — `counsel`, `audit`, `engineer`,
-`distribute`, `operate`, `orchestrate` by default — under a **charter** you wrote in the mandates table, and keeps its own board
-of the rows and the **desks** under it, a desk being a unit it opens for one topic (`engineer-ledgerd-<hp>`). Every
-unit reads and writes the same ledgers, on the same `main`, so you never need a message to know where anything
-stands: the row's state, its record and its presence file are the report. You dispose, every unit proposes;
-nothing moves on silence. The home holds your attention, not authority; the members hold authority you granted
-by content — paths and kinds of act — never by who they are, because who they are is the one thing the system
-cannot check.
+The organization is a **cabinet** of units in three kinds: the home, the areas, and the units under them. You keep one
+unit beside you — the **home**, named `program-<hp>` — and it keeps the system's board: every parent row you opened and
+the children it was decomposed into, across the areas. An **area** is a unit whose charter covers a whole domain, one
+function you want to watch — `counsel`, `audit`, `engineer`,
+`distribute`, `operate`, `orchestrate` by default — under a **charter** you wrote in the mandates table, and keeps its
+own board of its rows and the units under it, each opened for one topic (`engineer-ledgerd-<hp>`). To track a unit is
+to keep it on a board: it gives no authority, and every question still reaches you through the home or in a paired
+unit's own chat. Every unit reads and writes the same ledgers, on the same `main`, so you never need a message to know
+where anything stands: the row's state, its record and its presence file are the report. You dispose, every unit
+proposes; nothing moves on silence. The home holds your attention, not authority; the areas hold authority you granted
+by content — paths and kinds of act — never by who they are, because who they are is the one thing the system cannot
+check.
 
 ## 2. Reading a board
-- **Your board is the home's roll-up**: one line per member unit — children held, open questions, the oldest,
+- **Your board is the home's roll-up**: one line per area — children held, open questions, the oldest,
   the stale — folded to at most seven lines: quiet units share a line, and a unit that is stale or owes you a
   question keeps its own. A longer board is a channel matter (§12 item 5, `dmc/attention-problem.jsonld`), never a
   reason to retire, merge or split a unit. Your span is the dyad units, at most seven (§8); solos are never counted,
   and how many run is bounded by the host's capacity (§11).
-- **Desks are not on your board.** A secretary opens desks as its concurrent work needs; a desk is solo
-  unless `paired-units` names it; the home reads secretaries, never desks. Desks, like every solo, count
-  against no span: what bounds them is the secretary's charter, its ceiling read per plan (#416), and the host's
-  capacity (§11).
+- **The units under an area are not on your board.** An area opens them as its concurrent work needs; each is solo
+  unless `paired-units` names it; the home's roll-up has a line for an area, never for a unit under it. They, like
+  every solo, count against no span: what bounds them is the area's charter, its ceiling read per plan (#416), and the
+  host's capacity (§11).
 - **A unit's state is on `main`**: `dyad dwork list` (every row by state), the row file (`disposed` is the chain
   of your answers), `dyad session list` (every presence file: who holds what, how fresh). A PR number in a row's
   `disposed` entry names the head you said `Y` on.
 - **Every unit and every open row on one page** (steward d-work #42). `dyad project operation` writes the Operation
   Dashboard, one file with three tabs: Units, Rows and Notice. Units has a sub-tab for the home and one for each
-  secretary, with its status and how many units it holds (#48). Inside, that unit is open, then its desks; a desk
-  whose function has no secretary sits under the home, which works that charter until one opens (§3). Each unit is a
+  area, with its status and how many units it holds (#48). Inside, that unit is open, then the units under it; a unit
+  whose function has no area sits under the home, which works that charter until one opens (§3). Each unit is a
   drawer: its charter, status, reach and open work, whose move each row is (yours, its own, another's), then the row.
   A closed line says what is inside, a unit's its plain label, its purpose and whether you reach it in its own chat or
   through the home, and opening a unit opens the rows that wait on you (#44). Each unit reads one of four statuses
@@ -44,73 +45,75 @@ cannot check.
   **starved**, every row it has waits on someone else; **idle**, no row in flight and no late mail. Each unit also
   shows the three routes other units have to it: a direct message, its inbox, and the channels for another system. The
   Notice tab holds what the records say about the units together: the solos to look at, late mail and the boxes nobody
-  reads. Every program unit publishes its own from the file, as a private page: the home's is the whole system, a
-  secretary's its own program, its desks and their rows, made by `dyad project operation --unit <name>` (#46). It
+  reads. The home and every area publish their own from the file, as a private page: the home's is the whole system, an
+  area's its own domain, the units under it and their rows, made by `dyad project operation --unit <name>` (#46). It
   reads the ledger alone, it does not refresh itself, and it holds no `Y`: you answer in chat.
 - **Work by project** (steward d-work #45). A row may name its project: another row, by number (`dyad dwork new …
   --project <id>`, changed with `dyad dwork state <id> <state> --project <id>|none` until the row is finished). The page
   then groups Rows, and each unit's open work, by project first, those with something on you at the top, and *Ungrouped*
   last. A unit reads the same of itself with `dyad board projects`: at session start, when it takes over a position, and
   before it opens a row. A project row is a heading and counts in no unit's status. Where no row names a project nothing
-  changes. Every checkout of the ledger needs a core that has the field first: an older one drops it when it writes the row.
+  changes. Every checkout of the ledger needs a core that has the field first: an older one drops it when it writes
+  the row.
 - **The home relays, you dispose acts, never merges.** Your own invariant (#384): you dispose the plan review and
   the execution review, never an individual merge, push or pull. Under a mandate the execution review is one
-  question: when the member units' children are done, their evidence travels through the home into the
+  question: when the areas' children are done, their evidence travels through the home into the
   parent's completion reply, and you answer once over the set that reply lists (the mandate form of Rule-3:
   `Y/N: Done with #<id> … (accreted #a, #b, …, merges PR #w, #x, …)?`). A `Y` ratifies exactly that set — the rows
   and the PRs — and a child or a PR left out of the list is left out of the `Y`. After it, each unit executes its
   own merges clerically, referent before referrer (Rule-2: execution is clerical, never disposal), with `dyad merge
-  <pr> --head <sha>` once your `Y` is recorded on `main` — whether you gave it in the unit's chat or the cos's; the
+  <pr> --head <sha>` once your `Y` is recorded on `main` — whether you gave it in the unit's chat or the home's; the
   verb reads only that record and the PR's live head, and runs from `main`'s code (#532, #540). The first run passed
   with no refusal; whether your allow rule or the harness's own judgement admitted it is not yet established (the
   unit's session predated the rule). If a unit's harness
-  refuses it, the unit stops and reports the refusal word for word, and the cos executes that merge as the fallback,
+  refuses it, the unit stops and reports the refusal word for word, and the home executes that merge as the fallback,
   reported to you. The home
   closes the parent once every named head is on `main` (Rule-3's three acts, #202). No unit asks you a Done of its
   own, and no merge is asked separately; a release (Rule-11) and a destructive host action (Rule-8) stay their own
   questions whatever the mandate says. How the Rules' text is reconciled with that invariant is #384's work.
 
-### What your cos does itself, and what it hands on (#432)
-Your cos stays available to you only if it does little itself. Its minimum is five acts, each short — a ledger-only
+### What your home does itself, and what it hands on (#432)
+Your home stays available to you only if it does little itself. Its minimum is five acts, each short — a ledger-only
 commit or a line of chat:
 1. **Receive** — record each prompt and disposition of yours verbatim (row and provenance, one ledger-only commit)
    and open the row it names.
-2. **Route** — dispatch each new row to the secretary whose charter covers it, with your words verbatim (R29):
+2. **Route** — dispatch each new row to the area whose charter covers it, with your words verbatim (R29):
    counsel for falsifications, Rule and vocabulary text; engineer for the machine; distribute for releases and
    ports; audit for findings and hardening; operate for the host.
    **Before routing: which charter, and does it recur** (`dmc:charter-route`, steward d-work #40). Read the new
    work against the charters' domains and its lifetime — a stream that will recur, one topic, or one act — before
    any row is planned. The first that applies: **a question back** when two domains cover it or the words do not show
-   its lifetime; **a desk**, asked, for a stream of its own topic under a busy unit; **the charter's unit** when a
-   domain covers it and its unit is open; **the home inside the charter** when none is open, inside that charter's
-   fence and escalations, a stream also asked as Seat a function; **a proposed charter**, asked as a mandates row, for
-   a stream no domain covers, its first item worked meanwhile as **an ordinary row**, which one act no domain covers
-   is too. The record informs; every charter and unit stays yours (§5).
+   its lifetime; **a unit under the area**, asked, for a stream of its own topic when that area is busy; **the
+   charter's unit** when a domain covers it and its unit is open; **the home inside the charter** when none is open,
+   inside that charter's fence and escalations, a stream also asked as Seat a function; **a proposed charter**, asked
+   as a mandates row, for a stream no domain covers, its first item worked meanwhile as **an ordinary row**, which one
+   act no domain covers is too. The record informs; every charter and unit stays yours (§5).
 3. **Present** — one question per reply, in the form `relay-form` names (§3 item 4), the unit's text as evidence;
    a preference or a charter as its own question, presented and never pushed (§3 item 5).
 4. **Relay back** — each of your dispositions to its unit verbatim; the unit executes it (record, merge, close —
    the merge and the close the automaton's when it is on, below).
-5. **Board** — read the board of programs and report it to you; keep the check-in armed.
+5. **Board** — read the system's board and report it to you; keep the check-in armed.
 
-Never done at the cos, always handed on: drafting a plan file (a fork of the cos or the owning secretary writes it;
-the cos asks you the `Y`); a falsification analysis (counsel); an evidence run and a merge (the unit that holds the
-row, by `dyad merge` — the cos merges only as the reported fallback when that unit's harness refused, #540); a branch push or a PR of any zone, preferences included (the secretary whose row needs it); an incident row
-(the unit whose act it was); cutting a release (distribute); rendering the board and verifying a head (the cos's own
-fork, #425). **Availability:** the cos's checkout runs nothing longer than a ledger-only push; anything that runs the
-suite runs in a unit or in a worktree. The price when it did not: the cos was away from you for ten to twenty
-minutes at a time while a hook or an evidence run held its one checkout (#432).
+Never done at the home, always handed on: drafting a plan file (a fork of the home or the owning area writes it;
+the home asks you the `Y`); a falsification analysis (counsel); an evidence run and a merge (the unit that holds the
+row, by `dyad merge` — the home merges only as the reported fallback when that unit's harness refused, #540); a branch
+push or a PR of any zone, preferences included (the area whose row needs it); an incident row (the unit whose act it
+was); cutting a release (distribute); rendering the board and verifying a head (the home's own fork, #425).
+**Availability:** the home's checkout runs nothing longer than a ledger-only push; anything that runs the suite runs
+in a unit or in a worktree. The price when it did not: the home was away from you for ten to twenty minutes at a time
+while a hook or an evidence run held its one checkout (#432).
 
 **Take over or wait (dyad-system #698).** A unit's claimed act stays with that unit: its board entry's owner, or a row
 in its presence `rows`. The criterion is `dmc:takeover` (`dmc/takeover.jsonld`), with four outcomes, first match wins:
-wait and retry, nudge the unit, take the act over, and leave it with the unit (the default). Under an outside-service outage (a
-hosting 5xx, a refused connection, a timeout) the home starts none of a live unit's claimed acts: the unit retries its
-own with backoff, and the home retries its own ledger pushes and never hands them off. When the act waits on a live
-unit, the home rings it once and once more. The home takes a claimed act over only from a **solo**, and only when
-that solo is gone, or you ask, or the act is one of the home's reserved acts (recording a `Y`, asking a question). It
-announces the take-over first: the board's owner moves to the home and the old owner is told by notice. Only then
-does it do the act, in a fork or a worktree unless it is a ledger-only push (Availability, above). A **dyad unit** is
-never taken over: you are at that desk, so its stall is yours to see there or in the aggregate desk (#700), and the
-home nudges and leaves it. A take-over without the owner change is an incident.
+wait and retry, nudge the unit, take the act over, and leave it with the unit (the default). Under an outside-service
+outage (a hosting 5xx, a refused connection, a timeout) the home starts none of a live unit's claimed acts: the unit
+retries its own with backoff, and the home retries its own ledger pushes and never hands them off. When the act waits
+on a live unit, the home rings it once and once more. The home takes a claimed act over only from a **solo**, and only
+when that solo is gone, or you ask, or the act is one of the home's reserved acts (recording a `Y`, asking a
+question). It announces the take-over first: the board's owner moves to the home and the old owner is told by notice.
+Only then does it do the act, in a fork or a worktree unless it is a ledger-only push (Availability, above). A **dyad
+unit** is never taken over: you are in its chat, so its stall is yours to see there or in the aggregate desk (#700),
+and the home nudges and leaves it. A take-over without the owner change is an incident.
 
 ### Three layers, and which unit runs each (dyad-system #556)
 The d-work play-book (`dyad/playbooks/d-work.md`, Layers) splits every d-work into three layers, one per unit kind:
@@ -119,7 +122,7 @@ The d-work play-book (`dyad/playbooks/d-work.md`, Layers) splits every d-work in
   layer, and it is the only layer you sit in.
 - **Orchestration and execution — a solo.** The play-book itself: dispatching to units, collecting inbox reports,
   verifying heads and evidence, judging departures, drafting the completion evidence and the Done question for the
-  home to present. Its unit is the **orchestrating secretary**, function `orchestrate` (`orchestrate-<hp>`, #557):
+  home to present. Its unit is the **orchestrating area**, function `orchestrate` (`orchestrate-<hp>`, #557):
   it orchestrates and never authors — ledger-only commits to the board and the inbox, read-only over the tree,
   evidence in its own worktree, no branch, PR or merge of its own — and it drafts the Done question while the home
   presents it and records your `Y`. It runs only once you have chartered it, by your own row in `MANDATES.md`, asked
@@ -132,34 +135,34 @@ The d-work play-book (`dyad/playbooks/d-work.md`, Layers) splits every d-work in
   yours to set, as `RELEASE_APPROVAL` is.
 
 **When the automaton is on, units stop merging.** The record of your Done is the last act an inferring unit takes:
-no unit runs `dyad merge` on a row the automaton serves, and the cos's fallback merge above becomes the automaton's
+no unit runs `dyad merge` on a row the automaton serves, and the home's fallback merge above becomes the automaton's
 refusal notice, read by the home and handed to the owning unit to resolve. With the switch off, every unit merges its
 own PR as before. Every unit, the home included, runs the run-book's steps by name (`verify-prs`, `done-record`,
 `close-landed`, `sync-mirror`), never a hand-written copy of one; a new recurring script becomes a step by its own
 row.
 
 ## 3. Opening a unit
-1. **Name it before it exists.** Pick the function, which is the unit's type, and, for a desk, the topic. The type gives
-   its plain label and its purpose: **Engineering**, *builds and repairs the tools*. To change those words, or to add a
-   type of your own (a household's, a hobby's, a trade's), write the lines in `preferences-corpus/unit_types.txt`
-   (`../rules/naming.md` §5, steward #46). A type gives a unit no authority; your charter row does (§4).
-   **One command says the rest**: `dyad/bin/dyad-python crafts/cabinet/scripts/unit_type.py <type> [--topic <topic>]` prints
-   the unit's charter, held or proposed, its duties, what it reads first, its first commands and a first prompt to paste.
-   It writes nothing. The new session runs it again as its first act, as does any session that takes the unit over.
-   Opening the unit, creating the session and giving the charter stay yours.
-   The unit's holder handle (`<hp>`) is the first eight hex characters of the harness session you are about to
-   create, so the full name is known only once the session exists.
+1. **Name it before it exists.** Pick the function, which is the unit's type, and, for a unit under an area, the
+   topic. The type gives its plain label and its purpose: **Engineering**, *builds and repairs the tools*. To change
+   those words, or to add a type of your own (a household's, a hobby's, a trade's), write the lines in
+   `preferences-corpus/unit_types.txt` (`../rules/naming.md` §5, steward #46). A type gives a unit no authority; your
+   charter row does (§4). **One command says the rest**: `dyad/bin/dyad-python crafts/cabinet/scripts/unit_type.py
+   <type> [--topic <topic>]` prints the unit's charter, held or proposed, its duties, what it reads first, its first
+   commands and a first prompt to paste. It writes nothing. The new session runs it again as its first act, as does
+   any session that takes the unit over. Opening the unit, creating the session and giving the charter stay yours. The
+   unit's holder handle (`<hp>`) is the first eight hex characters of the harness session you are about to create, so
+   the full name is known only once the session exists.
 2. **Create the session** (a cloud or terminal session of your harness with the repository attached) and **title
-   it** `<system>/<scope>: <role> (<unit>)` — your system handle first, then the scope (`home` for the cos, a
-   secretary's domain noun such as `engineering`, a desk's topic), the role (`cos`, `secretary`, `<function> desk`)
-   and the unit name last: `steward/engineering: secretary (engineer-1a2b3c4d)`. The session list clips each title at
+   it** `<system>/<scope>: <role> (<unit>)` — your system handle first, then the scope (`home` for the home, an
+   area's domain noun such as `engineering`, any other unit's topic), the role (`home`, `area`, `<function> unit`)
+   and the unit name last: `steward/engineering: area (engineer-1a2b3c4d)`. The session list clips each title at
    about twenty characters, so what survives the clip is the system and the scope, and the list reads as your cabinet's
    tree. `dyad session name` prints the title for you to paste (`rules/naming.md` §3–§4).
 3. **The unit's first act is its registration.** A unit that executes rows takes its registration row, accreted under
    the program that opens it or under your own prompt: `dyad dwork new "registration of seat <seat>: …"` and
    `DYAD_SESSION=<unit> dyad session touch -r <row>`, the `-r` naming the row the unit takes. Since #567 a bare touch
    claims only the rows the unit already owns (`sessions.touch_owned`); before it, a bare touch claimed every open row
-   on the board (#130, #325). A monitor desk opens no row of its own, since its loop is monitoring, which opens none
+   on the board (#130, #325). A monitor unit opens no row of its own, since its loop is monitoring, which opens none
    (Rule-3 Ledger): it registers by `DYAD_SESSION=<unit> dyad session touch` alone, and its other acts ride a row that
    already exists (`playbooks/monitor-unit.md` M6). The presence file now carries `host` and `holder`, and `seats.py`
    reads its name against the form.
@@ -167,22 +170,22 @@ row.
    on is your verbatim prompt and the plan disposition that authorized it, carried by the home with the row and
    date they were given on (R29); a unit never acts on the home's paraphrase. *To you:* a question a unit that is
    not paired owes you reaches you in the form your preference `relay-form` names (#424). Under `verbatim` the
-   unit's question and evidence pass through as written. Under `brief` the cos meets you at your altitude: WHAT —
+   unit's question and evidence pass through as written. Under `brief` the home meets you at your altitude: WHAT —
    the matter and its state; WHY — what it bears on, in your terms rather than the unit's; HOW — the path, its
-   strongest counter and the reconciliation (Rule-10's form, applied by the cos to the unit's question); then the
+   strongest counter and the reconciliation (Rule-10's form, applied by the home to the unit's question); then the
    unit's own question as the last line, so your `Y` binds to what the unit asked. The unit's text is citation and
    evidence, its evidence block quoted verbatim, never the body.
-5. **Preferences and charters are presented by the cos, pushed by the unit that needs them.** A preference value
-   or a charter (a row of `MANDATES.md`) reaches you from the cos, each as its own question (WHAT / WHY / HOW, item
-   4), never folded into a unit's plan or Done; a secretary never asks you for one itself. The secretary whose row
-   needs it drafts the exact `preferences-corpus/` diff, pushes the branch and opens the preferences-zone PR; the cos
+5. **Preferences and charters are presented by the home, pushed by the unit that needs them.** A preference value
+   or a charter (a row of `MANDATES.md`) reaches you from the home, each as its own question (WHAT / WHY / HOW, item
+   4), never folded into a unit's plan or Done; an area never asks you for one itself. The area whose row
+   needs it drafts the exact `preferences-corpus/` diff, pushes the branch and opens the preferences-zone PR; the home
    presents it and never pushes it — its name is on the question, not on the push (#427, as amended by #432).
 Four units were opened this way in #369 — the home renamed twice as the name form was falsified (`cos-1` →
 `cos-59cec502` → `program-59cec502`; the old files stay, that is the store's memory), then `counsel`, `engineer`,
 `distribute` — each registering itself within minutes of creation.
 
-**Posture.** Every unit you open, the cos included, splits its own work between its main chat and the sub-agents it
-spawns (forks, worktrees). Which posture it takes depends on whether you attend it (§8): a dyad unit — the cos
+**Posture.** Every unit you open, the home included, splits its own work between its main chat and the sub-agents it
+spawns (forks, worktrees). Which posture it takes depends on whether you attend it (§8): a dyad unit — the home
 always, and any unit your `paired-units` names — reads your preference `delegation-posture`; every other unit
 reads `delegation-posture-unattended` (#436, #441). The floor never moves: the main chat alone writes rows, asks and
 answers questions, pushes, opens PRs, merges and runs host actions (Rule-3's subagent clause). Above it,
@@ -191,9 +194,9 @@ most tokens, an answer at once; `balanced` keeps work the chat can finish in 2 m
 sends the rest; `efficient` keeps its own drafting and verification and spawns only for work that must run in
 parallel or in its own worktree, or that Rule-10 hands to a sub-agent under `concise-mode: on` — fewest tokens, the
 chat away for the duration. The posture matters where you are waiting: a solo's chat has nobody waiting
-on it but the cos, which relays and moves on, so it can spend its time instead of your tokens. If your preferences
+on it but the home, which relays and moves on, so it can spend its time instead of your tokens. If your preferences
 carry neither key, a dyad unit runs `responsive` and a solo one `efficient`. The posture never moves an
-act between units — the charter does (§4) — and the cos's availability rule (§2) holds under every value.
+act between units — the charter does (§4) — and the home's availability rule (§2) holds under every value.
 
 **Until a function's unit opens** (steward #30), the home works that charter's domain itself, inside the charter's
 fence and escalations: a charter row is never the trigger to open its unit — outstanding work is (§11, Step 1), and
@@ -202,7 +205,7 @@ then `dmc:unit-lifecycle`'s Seat a function opens it.
 **Opening a monitor unit (#682).** A unit whose one job is to watch a stream opens by its own play-book,
 `../playbooks/monitor-unit.md` (`dmc:monitor-setup`), which cites this section for the steps every unit shares.
 
-**Opening the orchestrating secretary (#557).** Open it as any unit, once its charter row is in your mandates
+**Opening the orchestrating area (#557).** Open it as any unit, once its charter row is in your mandates
 table: `DYAD_SESSION=orchestrate-<hp>`. The home then hands it the rows it routes by inbox relay, and from then on
 the home's own share of a d-work is four acts — record your prompt, relay the plan question, present the Done
 question, record your `Y`.
@@ -222,10 +225,10 @@ else.
 Every plan (`Y/N: proceed with #<id> as planned?`), every completion — the execution review, which under a
 mandate names every accreted row and every PR of the program at once (§2) — every release tag, every destructive
 host action, every preference value, every unit opened or retired, every intake's admission. Not the merges,
-pushes and pulls themselves (#384): a leader or member *executes* what you ratified — a merge after your done-`Y`
-is clerical — and may never decide it. When a unit finds that the plan it holds cannot be done as written (the first run found three such cases,
-§7), it does not improvise: it records the finding, states the shapes that would work, and waits for your word,
-while doing everything the finding does not block.
+pushes and pulls themselves (#384): the home or an area *executes* what you ratified — a merge after your done-`Y`
+is clerical — and may never decide it. When a unit finds that the plan it holds cannot be done as written (the first
+run found three such cases, §7), it does not improvise: it records the finding, states the shapes that would work, and
+waits for your word, while doing everything the finding does not block.
 
 ## 6. The one-pair case
 With one unit beside you, you are already running M4: that unit is the home, your ledger is its board, and the
@@ -244,7 +247,7 @@ craft is absent, and checks nothing).
   vocabulary while the craft still defined them. The child landed its table, held its rows, recorded the two
   shapes that satisfy the fence, and went on to the next child; you dispose the shape. Budget one such finding per
   program and read it as the program working, not failing.
-- **Corrections travel as state, not as orders.** A member found that a tag the plan cited had never been cut;
+- **Corrections travel as state, not as orders.** An area found that a tag the plan cited had never been cut;
   the home wrote a Corrections section into the plan on `main`, announced it to every unit, and ordered nothing.
   Each unit read it at its next push. The cost was one ledger commit and one message; the alternative — a plan
   revision needing your `Y` — would have cost you a question for a fact.
@@ -266,7 +269,7 @@ craft is absent, and checks nothing).
 ## 8. The three modes of attendance, and where a question is asked
 You are not at every unit at once. The organization has three **modes**, read from the units you declare you
 attend and checked against what you did (#388, #412; the rule's own sentence: `../rules/organization.md` §6):
-- **pure M3** — only the home is paired: every member unit's question comes to you through the
+- **pure M3** — only the home is paired: every area's question comes to you through the
   home;
 - **pure M4** — every live unit is paired: each unit asks you in its own chat;
 - **hybrid** — the home and some of the others are paired: the paired ones ask you directly, the
@@ -274,28 +277,27 @@ attend and checked against what you did (#388, #412; the rule's own sentence: `.
 
 **One span, and a channel.** Your span is the units you attend — sit at, read, answer in their own chat: the dyad
 units, at most seven, the home among them. The home's roll-up is not a span: it is the channel you read, folded to
-seven lines (§2). Neither is how many units run: solos scale with the host's capacity (§11, dyad-system #620). A hundred units are one span for you while you
-attend only the home and it orchestrates the rest through its members; what you would feel is a second
-or a third unit you have to watch, never the hundredth you do not (#412).
+seven lines (§2). Neither is how many units run: solos scale with the host's capacity (§11, dyad-system #620). A
+hundred units are one span for you while you attend only the home and it tracks the rest through its areas; what you
+would feel is a second or a third unit you have to watch, never the hundredth you do not (#412).
 
 **Attendance is declared, and the records check it.** The units you attend beside the home are the
 preference `paired-units`, yours to set: unit names, or unit names without their `-<hp>` (`counsel` covers every
 holder of the counsel unit), or `none`. Its default is `none`: only the home is paired, and every
-other unit's question reaches you through the home. Pairing a unit — or unpairing it — is a preferences-zone PR you dispose, like
-any preference; nothing a unit writes about itself makes it paired (#295: a holder is what the process says).
-The records are the check, read over the **attendance window** (the preference `attendance-window`, default 7
-days): a disposition you gave in a live unit's own chat — not a mandate's inherited `Y`, not a relayed one — that
-the preference does not declare prints `undeclared`, because you answered where you said you were not — the
-home reports it to you once, and no member unit reports it as an incident of its own; a declared
-unit with no disposition of yours within the window prints `warn`, because you said you were there and have not
-been. The mode is read over the live units (presence files within the stale window): only the home
-paired → M3, the default; every live unit → M4; otherwise hybrid. `dyad session list` prints the declared set,
-the mode, each unit's kind (`dyad` or `solo`) and route (`chat` or `relayed`), and the two check lines.
-The check is only as true as the notes a unit writes, so a unit records the two dispositions that are not its
-own in the forms that say so: an accreted row closes on its mandate's done-`Y` with `dyad dwork state <id> done
---mandate <parent>` (the note `mandate #<parent>, <date>`), and a disposition you gave in another unit's chat is
-entered with `--relayed-via <unit>` beside `--said` (the note `… relayed via <unit>`). Either note, anywhere in
-it, keeps the entry out of the unit's own attendance (#422).
+other unit's question reaches you through the home. Pairing a unit — or unpairing it — is a preferences-zone PR you
+dispose, like any preference; nothing a unit writes about itself makes it paired (#295: a holder is what the process
+says). The records are the check, read over the **attendance window** (the preference `attendance-window`, default 7
+days): a disposition you gave in a live unit's own chat — not a mandate's inherited `Y`, not a relayed one — that the
+preference does not declare prints `undeclared`, because you answered where you said you were not — the home reports
+it to you once, and no area reports it as an incident of its own; a declared unit with no disposition of yours within
+the window prints `warn`, because you said you were there and have not been. The mode is read over the live units
+(presence files within the stale window): only the home paired → M3, the default; every live unit → M4; otherwise
+hybrid. `dyad session list` prints the declared set, the mode, each unit's kind (`dyad` or `solo`) and route (`chat`
+or `relayed`), and the two check lines. The check is only as true as the notes a unit writes, so a unit records the
+two dispositions that are not its own in the forms that say so: an accreted row closes on its mandate's done-`Y` with
+`dyad dwork state <id> done --mandate <parent>` (the note `mandate #<parent>, <date>`), and a disposition you gave in
+another unit's chat is entered with `--relayed-via <unit>` beside `--said` (the note `… relayed via <unit>`). Either
+note, anywhere in it, keeps the entry out of the unit's own attendance (#422).
 
 **The route table.** An escalation — a counter-prompt a unit owes you (a plan, a Done, a fence it cannot cross,
 a release or destructive action that is always its own question) — is asked where you will see it:
@@ -303,7 +305,7 @@ a release or destructive action that is always its own question) — is asked wh
 | the unit is | the question is asked | the answer travels | the record |
 |---|---|---|---|
 | paired | in the unit's own chat, by the unit | directly: your words in that unit's provenance | the unit's provenance record (Rule-7) |
-| not paired | in the home's chat, by the home, with the unit named, in the form `relay-form` names (§3 item 4) | relayed back to the unit verbatim (R29: a cos relays, never answers) | the unit's plan file quotes the question; the home's provenance carries your answer; the unit's row cites it (#314's shape, until the bus of #303 lands) |
+| not paired | in the home's chat, by the home, with the unit named, in the form `relay-form` names (§3 item 4) | relayed back to the unit verbatim (R29: the home relays, never answers) | the unit's plan file quotes the question; the home's provenance carries your answer; the unit's row cites it (#314's shape, until the bus of #303 lands) |
 | the home itself | in the home's chat | — | the home's provenance |
 
 The board lists every outstanding question with its route (R17), so you see in one place what to answer and
@@ -357,47 +359,47 @@ being handled, and the strongest counter with its reconciliation. You read them 
 - You answer in chat, as before. The page holds no `Y`; it is a copy of the board, and an answer typed anywhere else
   is not a disposition.
 
-## 9. Opening a host desk (dyad-system #531)
-You work on more than one machine — a Linux workstation, a MacBook — and your cos is a cloud session bound to
+## 9. Opening a host unit (dyad-system #531)
+You work on more than one machine — a Linux workstation, a MacBook — and your home is a cloud session bound to
 neither: you reach it from either one through the Claude app. What is bound to a machine is a host action (Rule-8),
-that host's files and credentials, a tool only its terminal has, and its change log. Those get a **host desk**: a
-desk whose topic is the host, on the board of the function whose acts they are (`../rules/organization.md` §1,
+that host's files and credentials, a tool only its terminal has, and its change log. Those get a **host unit**: a
+unit whose topic is the host, on the board of the function whose acts they are (`../rules/organization.md` §1,
 Workstations). `operate-mac-<hp>` runs the Mac's host actions under operate's charter; `engineer-mac-<hp>` runs the
-builds and tests only macOS can. You never open a `mac` secretary: a place is a topic, never a function, so no act
+builds and tests only macOS can. You never open a `mac` area: a place is a topic, never a function, so no act
 is owned by two charters.
-1. **Decide standing or per act.** A host with a stream of work keeps a standing desk; a host you touch once a week
-   gets a desk opened for the act and retired by its own row after it.
+1. **Decide standing or per act.** A host with a stream of work keeps a standing unit; a host you touch once a week
+   gets a unit opened for the act and retired by its own row after it.
 2. **Open it as §3 says**, from one of two kinds of session:
    - **a terminal session on the host** — it runs where the acts run, with that host's files and credentials. It
-     cannot receive a message from the cos, so it **reports by the ledgers**: it reads its rows and its presence file
+     cannot receive a message from the home, so it **reports by the ledgers**: it reads its rows and its presence file
      at start and at each of your prompts, and reports by row state, events and its presence file on `main`, where
-     the cos reads them (§2's precondition: no message is needed to know where anything stands);
-   - **a cloud session attached to the host by Remote Control** — it receives the cos's messages like any cloud
-     unit. Remote Control ties a session to the first computer it attaches to, so a desk serves one host for its
-     whole life, and a second host is a second desk.
+     the home reads them (§2's precondition: no message is needed to know where anything stands);
+   - **a cloud session attached to the host by Remote Control** — it receives the home's messages like any cloud
+     unit. Remote Control ties a session to the first computer it attaches to, so a unit serves one host for its
+     whole life, and a second host is a second unit.
 3. **Title it** with the host as topic, `operate-mac-<hp>: terminal (ds) - <what>`, and register it with
    `dyad session touch -r <row>`; its presence file records `host` and `holder`, so you can see which machine it
    is on.
 4. **Its facts live under the host's own name.** Each host's facts and change log are in the host corpus under
-   that host's name (operate's charter); a desk never writes another host's.
+   that host's name (operate's charter); a unit never writes another host's.
 Two checkouts on two machines cannot collide: each has its own clone, both push to the one `main` through the fence,
 and the id allocator's contiguity fence rejects a true collision of row ids.
 
 ## 10. Home follows you: the destination (dyad-system #531)
-Today your cos is one session. Where it is headed is an **office** any session can hold, whose holder
+Today your home is one session. Where it is headed is an **office** any session can hold, whose holder
 changes while the office persists — what the core already says of every unit, held by one harness session at a time
-and by many over time. You open any session on any machine, say "cos", and you are talking to your cos.
-- **Continuity lives in the corpus, never in a chat.** Everything a cos knows is readable from `main` — the board,
+and by many over time. You open any session on any machine, say "home", and you are talking to your home.
+- **Continuity lives in the corpus, never in a chat.** Everything the home knows is readable from `main` — the board,
   the pending queue, every question in flight and whose it is, every relay and its answer, every unit and its state
-  — so a fresh session that takes the office reconstructs the cos with nothing told to it.
+  — so a fresh session that takes the office reconstructs the home with nothing told to it.
 - **One holder at a time, by a lease.** The office is the unit `program` (`program-<operator>` with several
   Operators); taking it is an explicit act that records the new holder and makes the old one yield. The lease is
   advisory, as presence is: a second holder is warned on, never locked out, because the order of pushes to `main`
   is the only arbiter the kernel has.
 - **Units reach the office, not a session**, through an inbox on `main` the holder reads every turn, so a terminal
   holder that receives no message is reachable and a hand-off loses nothing in transit.
-- **Its acts are unchanged**: the five of §2. Host work stays with the host desks (§9); an office sitting on your Mac
-  may open a Mac desk, and never becomes one.
+- **Its acts are unchanged**: the five of §2. Host work stays with the host units (§9); an office sitting on your Mac
+  may open a Mac unit, and never becomes one.
 - **Authority is unchanged.** You dispose wherever the office is; your words are recorded verbatim with the unit that
   received them.
 
@@ -406,53 +408,53 @@ and by many over time. You open any session on any machine, say "cos", and you a
 |---|---|---|
 | S1 | one chief of staff beside you (§1) | the office is that office, the lease its holder |
 | S2 | the home holds your attention, not authority | **exclusive**: only a session holding no other unit may take the office, and taking it never carries a charter |
-| S3 | attendance is not leadership (`organization.md` §6) | the office follows you only into a session holding no unit; a paired secretary or desk stays what it is |
-| S4 | authority by content, never by identity | the lease grants nothing: a wrongly held lease confers no authority, because the cos has none |
+| S3 | attendance is not leadership (`organization.md` §6) | the office follows you only into a session holding no unit; a paired unit, area or not, stays what it is |
+| S4 | authority by content, never by identity | the lease grants nothing: a wrongly held lease confers no authority, because the home has none |
 | S5 | every unit reads and writes the same ledgers (§2 of the rule) | the office requires it: the queue and relays move from chat into the corpus |
-| S6 | one leader per operator, at most seven lines | one office per operator; no unit count changes |
+| S6 | one home per operator, at most seven lines | one office per operator; no unit count changes |
 | S7 | a relayed question is asked in the home's chat, checked from records naming the unit | the home's chat is the holder's session, and the records name the unit `program`, never the harness session |
-| S8 | the cos does only its five short acts (#432) | the office's act list stays the five; host work goes to the host desk |
+| S8 | the home does only its five short acts (#432) | the office's act list stays the five; host work goes to the host unit |
 
 **The roadmap.** Each phase leaves a working system and is planned as its own d-work when you ask for it; each is a
 `backlog` row of the ledger.
 | phase | what lands | row | exit test |
 |---|---|---|---|
-| P1 — **delivered** (#535) | the cos's state externalized: the board rendered from the corpus; the pending queue and every question and relay in flight written as records on `main` (a Rule-3 amendment) | #535 | end the cos session mid-work; a fresh session reconstructs board, queue and open questions with no difference |
-| P2 — **delivered** (#536) | a store inbox on `main`: units post there instead of to a session id; the cos reads it every turn | #536 | a terminal session holding a test unit receives and answers a relay with no message |
-| P3 | the lease: take, yield, status; a stable unit name for the cos; a take by a session holding another unit refused (warned); two holders warned | #537 | the cos is handed cloud → Mac terminal → cloud with no lost question, and two holders are warned on |
-| P4 | the office as one loadable unit the cabinet craft ships: take the lease, render the board, read the inbox, report the queue | #538 | you open any session on any machine, say "cos", and are talking to the cos |
-| P5 | follow into an unseated session: a fresh session takes the office on your first message; a paired secretary or desk never does | #539 | writing in a paired secretary's chat leaves it a secretary |
-P1 comes first because without the state in the corpus a hand-off loses the cos; P2 before P3 because a lease is
-useless while units can reach only a session id; P4 is packaging once P1–P3 hold. P1 alone makes today's cos
-crash-safe, and P2 alone lets a terminal host desk (§9) hear the cos.
+| P1 — **delivered** (#535) | the home's state externalized: the board rendered from the corpus; the pending queue and every question and relay in flight written as records on `main` (a Rule-3 amendment) | #535 | end the home session mid-work; a fresh session reconstructs board, queue and open questions with no difference |
+| P2 — **delivered** (#536) | a store inbox on `main`: units post there instead of to a session id; the home reads it every turn | #536 | a terminal session holding a test unit receives and answers a relay with no message |
+| P3 | the lease: take, yield, status; a stable unit name for the home; a take by a session holding another unit refused (warned); two holders warned | #537 | the home is handed cloud → Mac terminal → cloud with no lost question, and two holders are warned on |
+| P4 | the office as one loadable unit the cabinet craft ships: take the lease, render the board, read the inbox, report the queue | #538 | you open any session on any machine, say "home", and are talking to the home |
+| P5 | follow into an unseated session: a fresh session takes the office on your first message; a paired unit never does | #539 | writing in a paired area's chat leaves it an area |
+P1 comes first because without the state in the corpus a hand-off loses the home; P2 before P3 because a lease is
+useless while units can reach only a session id; P4 is packaging once P1–P3 hold. P1 alone makes today's home
+crash-safe, and P2 alone lets a terminal host unit (§9) hear the home.
 
-**The hop, as P1 delivers it (#535).** The cos's orchestration in flight lives in the **board store**,
+**The hop, as P1 delivers it (#535).** The home's orchestration in flight lives in the **board store**,
 `<instance>/d-work/board/` (Rule-16 Store): one file per open row — who holds the work and in which session (`owner`),
 what it waits on (`waiting-on`: you, a unit, or something external such as a release run), its next act (`next`), the
 question you owe word for word (`question`), and the follow-ups promised you (`promised`) — and `_cos.md` for the
-pending queue's counts, the unit table with each unit's session id, and the last question asked. The cos writes it
+pending queue's counts, the unit table with each unit's session id, and the last question asked. The home writes it
 **write-ahead** (Rule-3, Batch disposition): the entry first, then the dispatch, the relay or the question it
-records, each write one ledger-only commit (`dyad board set <id> key=value…`). So when the cos's session ends and
+records, each write one ledger-only commit (`dyad board set <id> key=value…`). So when the home's session ends and
 another takes over — a **hop** — nothing in flight is lost:
 1. The new session takes the unit (`DYAD_SESSION=program-<hp>`, as §3) and runs `dyad board resume`, which prints the
    questions you owe verbatim, the dispatched work and its waits, the external gates and the units to announce to.
 2. It re-presents an open question unchanged, or tells you it is still pending; it never re-derives one, and asks
-   you nothing about state. What you see of the hop is one line: "cos resumed in <session>".
-3. It reads its inbox (`dyad inbox read`): every report a unit posted while the cos was between sessions is there,
+   you nothing about state. What you see of the hop is one line: "home resumed in <session>".
+3. It reads its inbox (`dyad inbox read`): every report a unit posted while the home was between sessions is there,
    addressed to the unit `program`, not to the old session, so nothing a unit sent is lost and no unit needs to be
-   told where the cos now is (P2, #536).
+   told where the home now is (P2, #536).
 4. `dyad board` renders your board from the rows and the board store; it warns when the board's last `writer` is not
    this session, the sign of two holders, which P3's lease will arbitrate.
-**The inbox, as P2 delivers it (#536).** Units and the cos write to each other through the inbox store
+**The inbox, as P2 delivers it (#536).** Units and the home write to each other through the inbox store
 (`<instance>/d-work/inbox/<seat>/`, Rule-16 Store), one file per message, addressed by unit: a report is `dyad inbox
 post program --row <id> --kind report …`, a relay `dyad inbox post <unit> --row <id> --kind relay …`. Every unit reads
 its inbox at the start of every turn; `dyad board resume` and `dyad session touch` print the unread count. A chat
-message to a session becomes a doorbell only, so a terminal desk (§9), which receives no chat message, hears the cos
-by reading its inbox, and a report reaches the cos however many hops it has made. Which message rings is the core's
+message to a session becomes a doorbell only, so a terminal unit (§9), which receives no chat message, hears the home
+by reading its inbox, and a report reaches the home however many hops it has made. Which message rings is the core's
 criterion, `dyad/dmc/message-route.jsonld` (Rule-3 Batch disposition, #584): an actionable post to a unit a direct
-message reaches is followed by a doorbell to its session; an automaton notice goes to the cos, which rings the unit it
+message reaches is followed by a doorbell to its session; an automaton notice goes to the home, which rings the unit it
 concerns; an information-only copy is posted as a notice and rings nobody; a post to oneself rings nobody; and a unit
-no direct message reaches — a terminal desk, a unit with no live session — polls its inbox. The inbox carries information
+no direct message reaches — a terminal unit, a unit with no live session — polls its inbox. The inbox carries information
 only: a body shaped like a disposition is refused — a report names the row whose ledger entry it means and
 never quotes the entry — and your words reach a unit verbatim with the record entry they
 were given in.
@@ -472,8 +474,10 @@ against the files a plan touches and the acts it names, decide who executes it, 
 or which session: the requester, when its own fence covers the whole plan; one other unit, when one fence does; a
 split by lane, one unit per lane, when no one fence covers it all; a charter gap, when a path lies in no fence, its
 lane going to the unit that last wrote it while you are asked the charter edit; or a new unit, when no charter's
-domain covers a lane, which `dmc:unit-lifecycle` then decides. The home executes a row only while the charter that covers it has no open unit, inside that charter's fence and escalations, saying so in the row's completion evidence; once the unit opens the home is never the executor (§2; steward d-work #30). The record
-informs; every charter edit and every unit opened stays yours (§5).
+domain covers a lane, which `dmc:unit-lifecycle` then decides. The home executes a row only while the charter that
+covers it has no open unit, inside that charter's fence and escalations, saying so in the row's completion evidence;
+once the unit opens the home is never the executor (§2; steward d-work #30). The record informs; every charter edit
+and every unit opened stays yours (§5).
 
 **Step 0: find what is holding the work up.** The board's `waiting-on` field and its age already show this (§2).
 Concurrency only helps with the last of these four:
@@ -512,7 +516,7 @@ you dispose every unit opened, re-seated, re-homed or retired (§5), each by its
 |---|---|---|
 | Use an idle unit | a live unit of the function whose charter covers the work owns no row that is not terminal | the work is relayed to it; nothing opens |
 | Seat a function | the function's charter row exists and its unit has gone or never opened | a new session takes `<function>-<hp>`; your preferences PR changes the mandates row's seat name to the opened name; the board's unit table gains the new name; the old presence file stays as history |
-| Open a desk | the work is inside an existing charter, the function's unit is busy, and the work is a topic or a host of its own | a desk under that secretary's charter and ceiling (§9) |
+| Open a unit under an area | the work is inside an existing charter, the function's unit is busy, and the work is a topic or a host of its own | a unit under that area, in its charter and ceiling (§9) |
 | Open a new function | no charter's domain covers the work, or covering it would widen a charter (§4) | your mandates row first, then the unit opens as a solo (§3); pairing it is your separate act |
 | Re-home its rows | a unit is to end and still owns rows that are not terminal | the tidy play-book's re-home act (`playbooks/session-tidy.md`, `dmc:session-tidy`, #669) |
 | Retire a unit | it owns no row that is not terminal, and its work has ended, or the host's capacity is needed while it is idle | the tidy play-book's retire act, its six changes (`playbooks/session-tidy.md`, #669) |
@@ -521,8 +525,9 @@ you dispose every unit opened, re-seated, re-homed or retired (§5), each by its
 **Opening reads the host, never the span.** Before any outcome that adds a session, read the host's capacity: for
 cloud sessions, how many run at once under the account and its rate-limit state; on a workstation, its CPU and
 memory. No number is fixed. At capacity, use an idle unit or subagents, or retire an idle unit first. Then the first
-that applies: an idle unit, a seated function, a desk, a new function. Ending, re-home before retiring. The dyad span, at
-most seven, is read only when a unit is to be paired, and a long board is never a ground to retire a unit (§2).
+that applies: an idle unit, a seated function, a unit under an area, a new function. Ending, re-home before retiring.
+The dyad span, at most seven, is read only when a unit is to be paired, and a long board is never a ground to retire a
+unit (§2).
 
 **Ending a unit** is the unit and session tidy play-book's (`playbooks/session-tidy.md`, dyad-system #669): its census
 classes each of this system's units and sessions by `dmc:session-tidy`, and its acts re-home a unit's rows, retire the
@@ -536,12 +541,13 @@ opening, from the old name on a re-seat, which keeps the old holder's presence f
 What this organization does for your attention, and what it does not, as falsified in plan #560 (C1–C7) with the
 criteria it decides by (D1–D5):
 1. **Three layers, three vocabularies.** The core names kinds of unit by who is present — unit, dyad unit, solo, auto,
-   home, pair and unpair, holder, hop. This craft names roles — cos (the home's title), secretary, desk, function,
-   charter. Your instance names its actual positions in `MANDATES.md`. No layer defines another's words, and your
-   positions never enter a craft or the core. Where a term belongs is the core's `term-home` criterion (D1): the core
-   if any system has it whatever its organization, this craft if only a multi-unit organization needs it, your
-   instance if only your system has it.
-2. **Say a unit by name, then title, then kind, only as needed** — "engineer (secretary, solo)", "communicate is
+   home, pair and unpair, holder, hop. `area` is the core's too, since the home is defined by the areas
+   it tracks (steward #49). This craft names what only several units need — function, topic, charter, roll-up. Your
+   instance names its actual positions in `MANDATES.md`. No layer defines another's words, and your positions never
+   enter a craft or the core. Where a term belongs is the core's `term-home` criterion (D1): the core if any system
+   has it whatever its organization, this craft if only a multi-unit organization needs it, your instance if only your
+   system has it.
+2. **Say a unit by name, then title, then kind, only as needed** — "engineer (area, solo)", "communicate is
    paired", "program is home". Give the kind only when it changes the route: a dyad unit is asked in its own chat, a
    solo through the home. Dyad and solo say who is present, never what a unit does.
 3. **Which units are dyads is your declaration** (§8): the home always, and every unit `paired-units` names. Pair a
@@ -566,7 +572,7 @@ criteria it decides by (D1–D5):
    replies you are shown per disposition you give measures attention, read before and after the automaton and the
    orchestrating solo. Until that count exists, items 5 and 6 are stated, not verified.
 8. **Your goals order what reaches you; your mood moves it and fades** (the core's `dmc:attention-strategy`, play-book
-   `dyad/playbooks/attention.md`, #705). Your cos puts what is owed first: a live defect, a promise. Then it ranks what
+   `dyad/playbooks/attention.md`, #705). Your home puts what is owed first: a live defect, a promise. Then it ranks what
    it shows or proposes by the goal each item serves, long-term then intermediate, and today's focus reorders within a
    goal and halves each day unless you restate it. Your goals are your words, entered only when you name one, and
    kept in your central repository (or `preferences-corpus/ATTENTION.md`, which is public). Every other record names a

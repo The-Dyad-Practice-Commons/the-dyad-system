@@ -138,13 +138,13 @@ class UnitsTests(unittest.TestCase):
     def presence(self, name: str, hours: int = 1):
         (self.root / f"agent-corpus/d-work/sessions/{name}.md").write_text(f"session: {name}\nseen: {ago(hours)}\nroot: /x\nrows: \nfiles: \n")
 
-    def test_a_sub_tab_for_the_home_and_each_secretary(self):
+    def test_a_sub_tab_for_the_home_and_each_area(self):
         got = self.sub_tabs()
         self.assertEqual([(k, b) for k, b, _ in got], [(HOME, "◐ Home 1"), (AUD, "◐ Assurance 1"), (TABLED, "○ Communications 1"), (SHIP, "! Distribution 1"),
                                                        (ENG, "● Engineering 2"), (LAW, "○ Governance 1"), (OPS, "! Operations 1"), (ORCH, "● Orchestration 1")])
-        self.assertEqual(next(ids for k, _, ids in got if k == ENG), [ENG, HIVES, HIVES_WAS])                 # the unit, then its desk under both its names
+        self.assertEqual(next(ids for k, _, ids in got if k == ENG), [ENG, HIVES, HIVES_WAS])                 # the unit, then the unit under it, in both its names
         text = pu.view(self.root, NOW)
-        self.assertEqual(text.count(" open><summary><b><i id="), len(got))                                   # each sub-tab's own unit opens, no desk does
+        self.assertEqual(text.count(" open><summary><b><i id="), len(got))                                   # each sub-tab's own unit opens, none under it does
 
     def each_once(self, units) -> list[tuple[str | None, list[str]]]:
         got = pu.programs(units)
@@ -158,8 +158,8 @@ class UnitsTests(unittest.TestCase):
         home, sec, two = unit("program-0000000a", True), unit("engineer-0000000b"), unit("engineer-0000000c")
         desk, own, orphan = unit("engineer-gate-0000000d"), unit("program-book-0000000e"), unit("audit-jars-0000000f")
         for units, want in (([desk, sec, home, own], [(home.name, [own.name]), (sec.name, [desk.name])]),
-                            ([orphan, home], [(home.name, [orphan.name])]),                                            # no secretary of its function: the home's
-                            ([two, desk, sec], [(sec.name, [desk.name]), (two.name, [])]),                            # two secretaries: the first by name
+                            ([orphan, home], [(home.name, [orphan.name])]),                                            # no area of its function: the home's
+                            ([two, desk, sec], [(sec.name, [desk.name]), (two.name, [])]),                            # two areas: the first by name
                             ([desk, sec, orphan, own], [(sec.name, [desk.name]), (None, [orphan.name, own.name])]),    # no home
                             ([desk], [(None, [desk.name])]), ([], [])):
             self.assertEqual(self.each_once(units), want)
@@ -167,19 +167,19 @@ class UnitsTests(unittest.TestCase):
         self.assertEqual(self.each_once([own, alice]), [(alice.name, [own.name])])
         everyone = list(self.units().values()); self.each_once(everyone); self.each_once([u for u in everyone if not u.home])
 
-    def test_two_secretaries_a_lone_function_and_no_home(self):
+    def test_two_areas_a_lone_function_and_no_home(self):
         self.presence("engineer-00000020"); self.presence("garden-bed-00000021")
         got = {k: (b, ids) for k, b, ids in self.sub_tabs()}
         self.assertEqual(got[ENG], (f"● Engineering {ENG[-8:]} 2", [ENG, HIVES, HIVES_WAS])); self.assertEqual(got["engineer-00000020"], ("○ Engineering 00000020 1", ["engineer-00000020"]))
         self.assertEqual(got[HOME][1], [HOME, "garden-bed-00000021"])
-        only = frozenset({"garden-bed-00000021", HIVES, LAW})                                                         # a page with no home and two functions without a secretary
-        self.assertEqual([(k, b) for k, b, _ in self.sub_tabs(only=only)], [(LAW, "○ Governance 1"), ("none", "No program unit 2")])
+        only = frozenset({"garden-bed-00000021", HIVES, LAW})                                                         # a page with no home and two functions without an area
+        self.assertEqual([(k, b) for k, b, _ in self.sub_tabs(only=only)], [(LAW, "○ Governance 1"), ("none", "No area 2")])
 
     def test_one_part_shows_no_sub_tabs(self):
         for only in (frozenset({ENG, HIVES}), frozenset({HIVES}), frozenset({LAW})):
             text = pu.view(self.root, NOW, only)
             self.assertNotIn("role=\"tab\"", text); self.assertNotIn('class="part', text); self.assertEqual(text.count("<details"), text.count("</details>"))
-        self.assertIn('id="unit-' + LAW, text); self.assertIn("No desk.", text)
+        self.assertIn('id="unit-' + LAW, text); self.assertIn("No unit yet.", text)
 
     def test_direct_message_route_by_host(self):
         for n, fact in ((ENG, "possible: a cloud session"), (OPS, "not possible: a terminal session"), (AUD, page.MISSING)):
@@ -191,7 +191,7 @@ class UnitsTests(unittest.TestCase):
         self.assertEqual(pu.channel_desks(root), [HIVES])
         self.assertIn("it speaks for this system on the channels", self.node(HIVES, root))
         self.assertIn(f'through <a class="x" href="#unit-{HIVES}">', self.node(ENG, root))
-        self.assertIn("no desk of this system posts there", self.node(ENG, fixture(self, desk="")))
+        self.assertIn("no unit of this system posts there", self.node(ENG, fixture(self, desk="")))
 
     def test_boxes_nobody_reads(self):
         self.assertEqual(pu.stranded(self.root, NOW, list(self.units().values())), [(GONE, 2, ago(200))])
@@ -218,11 +218,11 @@ class UnitsTests(unittest.TestCase):
             text, _, failed = page.build(self.root, scope=scope, only=only)
             self.assertEqual(text, page.build(self.root, scope=scope, only=only)[0])
         self.assertEqual((failed, suffix, only), ([], "engineer", {ENG, HIVES}))
-        self.assertEqual({n for n in re.findall(r'id="unit-([^"]+)"', text)}, {ENG, HIVES, HIVES_WAS})                    # it and its desk, every name of each
+        self.assertEqual({n for n in re.findall(r'id="unit-([^"]+)"', text)}, {ENG, HIVES, HIVES_WAS})                    # it and the unit under it, every name of each
         self.assertEqual(sorted(re.findall(r' id="row-(\d+)"', text)), ["2", "8", "9"]); self.assertNotIn("the yard", text)
         self.assertRegex(text, rf'<details class="d unit s-working" open><summary><b><i id="unit-{ENG}">')               # its own drawer opens
         self.assertRegex(text, rf'<details class="d unit s-idle"><summary><b><i id="unit-{HIVES}">')
-        self.assertLess(text.index(f'id="unit-{ENG}"'), text.index(f'id="unit-{HIVES}"'))                                 # itself first, then its desks
+        self.assertLess(text.index(f'id="unit-{ENG}"'), text.index(f'id="unit-{HIVES}"'))                                 # itself first, then the units under it
         ids = re.findall(r' id="([^"]+)"', text); self.assertTrue(set(re.findall(r'href="#([^"]+)"', text)) <= set(ids))
 
     def test_no_table_no_charter(self):
@@ -253,7 +253,7 @@ class UnitsTests(unittest.TestCase):
         self.assertIn(inner, text); self.assertLess(inner.index("<b>On you</b>"), inner.index("<b>On others</b>")); self.assertNotIn("Its own move", inner)
         self.assertIn('<details class="d" open><summary><b>On you</b>', inner)                       # two taps to a row that waits on you
         self.assertIn('<details class="d" open><summary><b>Open work</b>', text)
-        self.assertIn(" open>", re.match(r"<details[^>]*>", text)[0]); self.assertNotIn("open", re.match(r"<details[^>]*>", self.node(HIVES))[0])   # a program unit, and a desk
+        self.assertIn(" open>", re.match(r"<details[^>]*>", text)[0]); self.assertNotIn("open", re.match(r"<details[^>]*>", self.node(HIVES))[0])   # an area, and a unit under it
         self.assertIn("No open work in the ledger.", self.node(LAW))
 
     def join(self, **projects: str):

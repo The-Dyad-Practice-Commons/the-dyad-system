@@ -12,7 +12,7 @@ one act, the record's outcome (the record is the master: its `termCode`s are ACT
 - the charters, the instance's mandates table through the path the cabinet's `seats` guard reads
   (`seats.mandates_path`): a unit is chartered when a row's `seat` names it, or its `<function>-<hp>` form does;
 - the window, the `attendance-window` preference (`sessions.attendance_window`).
-The harness side is the account's own session list the cos writes (`list_sessions`, `mine: true`), passed as
+The harness side is the account's own session list the home writes (`list_sessions`, `mine: true`), passed as
 `--harness <file>`: one `<session id> <owner/repo|-> [<title>]` per line, `#` comments (#669). A list with no
 repository column, a transcribed harness list, is read as before, each entry's repository unknown. Without a file,
 the harness's own records as `dyad session reconcile` reads them (`hostadapter.harness_sessions`).
@@ -22,7 +22,7 @@ the harness's own records as `dyad session reconcile` reads them (`hostadapter.h
 - An entry a presence file names keeps that unit's class; when its title does not open with the unit name, the unit
   also takes `retitle`.
 The record's `retire` and `register` read what this script does not: a unit's ended work, and reconcile's
-`no presence` lines. The cos reads them, as the play-book says; this script never proposes them.
+`no presence` lines. The home reads them, as the play-book says; this script never proposes them.
 
 One line per unit or session, `<act> <class> <unit or harness id> seen=<ts|-> rows=<ids|-> charter=yes|no
 holder=<hp|->`, sorted by the record's proposal order, then the `outside:` count line, the count line and the batch
@@ -89,7 +89,7 @@ def chartered(name: str, rows: list[str]) -> bool:
     return bool(fn) and bool(HP.fullmatch(hp)) and f"{fn}-<hp>" in rows
 
 def is_desk(name: str) -> bool:
-    """A desk's name holds a topic: `<function>-<topic>-<hp>` (the seat form, `seats.parse_seat`)."""
+    """The name of a unit that is no area holds a topic: `<function>-<topic>-<hp>` (the seat form, `seats.parse_seat`)."""
     form, _ = seats().rules()
     s = seats().parse_seat(name, form)
     return bool(s and s["topic"] and s["function"] != seats().LEADER)
@@ -123,7 +123,7 @@ def this_repo(root: Path) -> str | None:
 
 def classify(live: bool, charter: bool, desk: bool, held: list[str], states: dict[int, str]) -> str:
     """One presence file's class. `held` the row ids its `rows` names; an id no row holds counts as no row. Within the
-    window a chartered unit is a live seat and a desk holding an open row a live desk; any other session within the
+    window a chartered unit is a live seat and a unit with a topic holding an open row a live desk; any other session within the
     window is `unclassed`, the record's default (plan #640 F6: the six classes stay as the host's table states them);
     past the window, its rows decide: neglected, done or stale."""
     ids = [int(i) for i in held if i.isdigit() and int(i) in states]

@@ -80,3 +80,14 @@ tells a reader what a unit is for, and a system can change either or add a type 
 
 **Survivor:** §5 and its data, `seats.py` (`type_lines`, `purposes`, `label`, `check_types`), their tests. `VERSION` 0.12.0 → 0.13.0.
 Disposition: see the steward ledger, d-work #46.
+
+## Amendment — steward d-work #49 (2027-01-02: the title says home and area)
+**Claim:** a session title may change its role word and stay readable, since a title is read by its unit name.
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| X1 | Titles already set read `title differs`. | **Refuted** | The core's title form takes any role words. Its test reads the old ones and the new. |
+| X2 | `steward/home: home (…)` says one word twice. | **Survives, scoped** | The role is kept so that every title has one form. |
+| X3 | The home can track a unit named by its own function word. | **Confirmed against it** | `program-<word>-<hp>` is another operator's home. Such a unit takes a function that has no area, and the core's touch warns on the other form. |
+
+**Survivor:** §1 to §5's wording. Disposition: see the steward ledger, d-work #49.

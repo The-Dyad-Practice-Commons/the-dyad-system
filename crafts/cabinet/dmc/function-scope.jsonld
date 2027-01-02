@@ -12,14 +12,14 @@
   ],
   "identifier": "function-scope",
   "name": "Function scope",
-  "description": "Which candidate noun is recommended as the scope a function's unit shows in its title — the cos's (program) and every secretary's, as in Secretary of Engineering; a desk's scope is its topic and outside this record — which excludes and ranks and never sets one, since the noun is the operator's, written as a domain line of seats_rules.txt.",
-  "dyad:decides": "Among the candidate nouns proposed for the scope of a function's unit (the cos or a secretary), which is excluded, which is recommended and which are alternatives?",
+  "description": "Which candidate noun is recommended as the scope a function's unit shows in its title — the home's (program) and every area's, as in Secretary of Engineering; any other unit's scope is its topic and outside this record — which excludes and ranks and never sets one, since the noun is the operator's, written as a domain line of seats_rules.txt.",
+  "dyad:decides": "Among the candidate nouns proposed for the scope of a function's unit (the home or an area), which is excluded, which is recommended and which are alternatives?",
   "dyad:inputs": [
-    "the function's charter row in the mandates table: for a secretary, the whole area of its charter, as in Secretary of <scope>; for the cos, its position, the unit every question reaches the operator through (S1)",
+    "the function's charter row in the mandates table: for an area, the whole domain of its charter, as in Secretary of <scope>; for the home, its position, the unit every question reaches the operator through (S1)",
     "every other function's charter row: what the noun must not name (S2)",
     "whether the noun names an area without a qualifier (S3)",
     "the noun's connotations: any reading of fault, threat or control over people (S4)",
-    "the noun's form, the domain lines of seats_rules.txt and the live desk topics: one lower-case word, not another function's scope (so home, program's, is reserved), not a desk topic in use (S5)",
+    "the noun's form, the domain lines of seats_rules.txt and the topics in use: one lower-case word, not another function's scope (so home, program's, is reserved), not a topic in use (S5)",
     "whether it is the core's own term for the unit (home, the dyad unit the operator always returns to), then how plainly a newcomer reads it, a trade's own word counting as plain (R1)",
     "its length, so the system handle and the scope fit before a session list clips the title (R2)",
     "whether it differs from the function token (R3)"

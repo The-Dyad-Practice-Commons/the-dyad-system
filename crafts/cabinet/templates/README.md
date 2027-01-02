@@ -6,4 +6,4 @@ Rule-11 property 2, and declared by no `seeds:` line — `../MANIFEST.md` says w
 | template | copied to | holds |
 |---|---|---|
 | `mandates.md` | `preferences-corpus/MANDATES.md` (preferences zone, the Operator's PR) | the mandates table in the charter form (`../rules/organization.md` §3) with the craft's eight types (§4), each `seat` cell the name's form until the seat is opened |
-| `mandate-row.md` | a row of the same table, by hand | the narrowest charter, for a type with no row above and for a desk; `../scripts/unit_type.py` prints it filled in (steward #46) |
+| `mandate-row.md` | a row of the same table, by hand | the narrowest charter, for a type with no row above and for a unit with a topic; `../scripts/unit_type.py` prints it filled in (steward #46) |

@@ -16,7 +16,7 @@
   "dyad:decides": "Is the operator's span within seven dyad units, and is a long board a span matter?",
   "dyad:inputs": [
     "the dyad units: the home and every unit paired-units names",
-    "whether a unit is a dyad unit or a solo, a secretary or a desk",
+    "whether a unit is a dyad unit or a solo; whether it is an area makes no difference",
     "the lines on the home's roll-up"
   ],
   "hasDefinedTerm": [
@@ -38,7 +38,7 @@
       "@type": "DefinedTerm",
       "termCode": "solo",
       "name": "never counted",
-      "dyad:when": "the unit is a solo: a secretary or a desk the operator has not paired",
+      "dyad:when": "the unit is a solo: an area or any other unit the operator has not paired",
       "dyad:then": "not counted against the span; how many run is bounded by the host's capacity and each charter's ceiling (unit-lifecycle)"
     },
     {
