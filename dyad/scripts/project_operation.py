@@ -8,7 +8,7 @@ A projector offers a view by two names, discovered with no list here:
   VIEW = (<key>, <tab title>, <rank>)      a one-line literal; tabs are ordered by rank, then key
   view(root, now) -> str                   the tab's HTML, every record value escaped (`esc`); "" shows no tab
   view(root, now, only=None) -> str        a view that can be cut to one unit: `only`, the unit names it then shows (#46)
-Every view is built of one part, `drawer`: a line that says what is inside, and the inside. Anchors are shared: `unit-<name>` and `row-<id>` (`link`); a link whose target no view drew becomes plain text.
+Every view is built of one piece, `drawer`: a line that says what is inside, and the inside. `parts` cuts a view into sub-tabs (#48). Anchors are shared: `unit-<name>` and `row-<id>` (`link`); a link whose target no view drew becomes plain text.
 
 `now` is the newest commit's time, never the clock, so one corpus state gives one page byte for byte; the browser alone
 says how old the records are. A view that raises is a tab naming the failure, and the command exits 1. Read-only: it
@@ -113,6 +113,12 @@ def rows_data(root: Path) -> tuple[dict, dict]:
     return {r.id: r for r in dyadlib.read_rows(root)}, {int(n): f for n, f in b.load(root) if not b.is_cos(n)}
 
 
+def is_desk_of(unit: tuple[str, str | None], head: tuple[str, str | None]) -> bool:
+    """Whether the unit of this (function, topic) is a desk of that one: a topic under the same function, whose head has none.
+    The one rule for who is whose desk, a unit's own page and the Units view's sub-tabs alike."""
+    return unit[0] == head[0] and bool(unit[1]) and not head[1]
+
+
 def unit_names(root: Path, unit: str) -> tuple[str, str, frozenset[str] | None]:
     """(title scope, `<function>[-<topic>]` or "" for the home, the names the page of `unit` is cut to): the unit under every name its holder has used,
     and, for a secretary, its function's desks. `unit` is a unit name, or one without its `-<hp>` for every holder. The
@@ -136,7 +142,7 @@ def unit_names(root: Path, unit: str) -> tuple[str, str, frozenset[str] | None]:
         if got is None:
             return False
         same = got["function"] == u["function"] and got["topic"] == u["topic"] if bare else got["hp"] == u["hp"]
-        return same or (not u["topic"] and got["function"] == u["function"] and bool(got["topic"]))
+        return same or is_desk_of((got["function"], got["topic"]), (u["function"], u["topic"]))
     names = frozenset(filter(mine, known))
     if not (any((g := read(n))["function"] == u["function"] and g["topic"] == u["topic"] for n in names) if bare else unit in names):
         raise RuntimeError(f"no record names a unit {unit!r}")
@@ -159,6 +165,17 @@ def drawer(title: str, hint: str, body: str, open: bool = False, cls: str = "", 
     """One drawer of the tree, from HTML parts: its closed line is `title` and `hint`, which says what the inside holds."""
     return (f'<details class="d{" " + cls if cls else ""}"{f' id="{id}"' if id else ""}{" open" if open else ""}>'
             f'<summary><b>{title}</b> <em>{hint}</em></summary><div class="in">{body}</div></details>')
+
+
+def parts(name: str, got: list[tuple[str, str, str]]) -> str:
+    """One view cut into sub-tabs, (key, button HTML, body HTML) each, the first shown; a single part is its body alone. A
+    link opens the part its target is in. With no script every part shows, one after the other. Ids are `<name>-<key>`."""
+    if len(got) < 2:
+        return "".join(body for _, _, body in got)
+    at = lambda k: esc(f"{name}-{k}")
+    buttons = "".join(f'<button type="button" role="tab" id="tab-{at(k)}" aria-controls="{at(k)}">{b}</button>' for k, b, _ in got)
+    return (f'<div><div class="parts" role="tablist">{buttons}</div>'
+            + "".join(f'<div class="part" id="{at(k)}" role="tabpanel" aria-labelledby="tab-{at(k)}">{body}</div>' for k, _, body in got) + "</div>")
 
 
 def row_drawer(i: int, rows: dict, f: dict[str, str], on: bool, now: datetime.datetime, home: bool = False, name: str = "") -> str:
@@ -230,6 +247,8 @@ h1{font-size:1.35rem;margin:0}.repo{font-size:1.1rem;font-weight:600;overflow-wr
 nav{display:flex;gap:6px;margin:14px 0;border-bottom:1px solid var(--line)}
 nav button{font:inherit;color:var(--dim);background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer}
 nav button[aria-selected=true]{color:var(--ink);border-color:var(--link);font-weight:600}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.parts button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 14px;cursor:pointer}
+.parts button[aria-selected=true]{border-color:var(--link);box-shadow:inset 0 0 0 1px var(--link);font-weight:600}.parts small{font-weight:400}
 summary{cursor:pointer}:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .group{margin:18px 0}.d{border-top:1px solid var(--line)}.d>summary{padding:9px 0;overflow-wrap:anywhere}.in{margin-left:18px}
 .top{border:0;margin:20px 0}.top>.in{margin:0}.top>summary{font-size:1.05rem}
@@ -242,9 +261,12 @@ JS = """
 const T=[...document.querySelectorAll('nav button')],P=[...document.querySelectorAll('section.view')];
 function show(k){T.forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));P.forEach(p=>p.hidden=p.id!=='view-'+k)}
 T.forEach(b=>b.onclick=()=>show(b.dataset.k));if(T.length)show(T[0].dataset.k);
+function part(p){if(!p)return;const g=p.parentElement;g.querySelectorAll(':scope>.part').forEach(x=>x.hidden=x!==p);
+g.querySelectorAll(':scope>.parts button').forEach(b=>b.setAttribute('aria-selected',b.getAttribute('aria-controls')===p.id))}
+document.querySelectorAll('.parts').forEach(n=>{n.querySelectorAll('button').forEach(b=>b.onclick=()=>part(document.getElementById(b.getAttribute('aria-controls'))));part(n.parentElement.querySelector(':scope>.part'))});
 document.addEventListener('click',e=>{const a=e.target.closest('a.x');if(!a)return;e.preventDefault();
 let t=document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));if(!t)return;
-t=t.closest('details')||t;show(t.closest('section.view').id.slice(5));for(let d=t;d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true;
+t=t.closest('details')||t;show(t.closest('section.view').id.slice(5));part(t.closest('.part'));for(let d=t;d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true;
 document.querySelectorAll('.hit').forEach(x=>x.classList.remove('hit'));t.classList.add('hit');t.scrollIntoView({block:'center'});t.querySelector('summary')?.focus({preventScroll:true})});
 const s=document.querySelector('time'),h=(Date.now()-Date.parse(s.dateTime))/36e5;
 document.getElementById('old').textContent=h<1?' (under an hour old)':h<48?' ('+Math.round(h)+' hours old)':' ('+Math.round(h/24)+' days old)';
