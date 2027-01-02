@@ -7,7 +7,7 @@ view is its own projector's.
 A projector offers a view by two names, discovered with no list here:
   VIEW = (<key>, <tab title>, <rank>)      a one-line literal; tabs are ordered by rank, then key
   view(root, now) -> str                   the tab's HTML, every record value escaped (`esc`)
-Anchors are shared: `unit-<name>` and `row-<id>` (`link`); a link whose target no view drew becomes plain text.
+Every view is built of one part, `drawer`: a line that says what is inside, and the inside. Anchors are shared: `unit-<name>` and `row-<id>` (`link`); a link whose target no view drew becomes plain text.
 
 `now` is the newest commit's time, never the clock, so one corpus state gives one page byte for byte; the browser alone
 says how old the records are. A view that raises is a tab naming the failure, and the command exits 1. Read-only: it
@@ -23,6 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dyadlib
 
 TITLE = "Dyad System Operation Dashboard"
+ABOUT = ("A read-only status page for one dyad system: a tree of drawers over its units and its open rows of work, read from its "
+         "records by code. It shows which units are silent, starved, idle or working, and how each is reached.")   # an Artifact's search text
 VIEW = ("rows", "Rows", 20)
 VIEW_LINE = re.compile(r'^VIEW = \("[a-z]+", "[^"]+", \d+\)$', re.M)
 MISSING = '<span class="missing">not recorded</span>'
@@ -94,35 +96,38 @@ def refs_html(refs: str, rows: dict) -> str:
     return re.sub(r"(?<![\w&#])(#?)(\d+)\b", lambda m: link(f"row-{m[2]}", m[1] + m[2]) if int(m[2]) in rows else m[0], esc(refs))
 
 
+def drawer(title: str, hint: str, body: str, open: bool = False, cls: str = "", id: str = "") -> str:
+    """One drawer of the tree, from HTML parts: its closed line is `title` and `hint`, which says what the inside holds."""
+    return (f'<details class="d{" " + cls if cls else ""}"{f' id="{id}"' if id else ""}{" open" if open else ""}>'
+            f'<summary><b>{title}</b> <em>{hint}</em></summary><div class="in">{body}</div></details>')
+
+
+def row_drawer(i: int, rows: dict, f: dict[str, str], on: bool, now: datetime.datetime, home: bool = False) -> str:
+    """Row `i` as a drawer, its question first. Every view shows a row through this; only Rows passes `home`, which
+    makes its copy the one `row-<id>` links open."""
+    b, r = board(), rows[i]
+    phase, q = b.phase_name(f) or "", f.get("question", "").splitlines()
+    age = b.age(f["since"], now) if f.get("since") else ""
+    body = facts([("question", esc(q[-1]) if q else "none asked" if f else ""), ("state", esc(r.state)), ("phase", esc(phase)),
+                  ("owner", "; ".join(link("unit-" + o, o) for o in b.owners(f))), ("waits on", wait_html(f)),
+                  ("since", esc(f"{f['since'][:10]}, {age}") if age else ""), ("next act", esc((f.get("next") or "").split("\n")[0])),
+                  ("opened", esc(r.opened)), ("refs", refs_html(r.refs, rows) or "none")])
+    hint = f'{esc(r.title)} <small>{esc(" · ".join(x for x in (phase or r.state, age) if x))}</small>'
+    return drawer(esc(dyadlib.row_label(i, rows, on)), hint, body, id=f"row-{i}" if home else "")
+
+
 def view(root: Path, now: datetime.datetime) -> str:
     """Rows: every row not finished, in lanes by what it waits on; the finished are one count."""
-    b = board()
     rows, entries = rows_data(root)
     on = dyadlib.slugs_on(root)
-    lanes: dict[str, list[str]] = {k: [] for k, _ in LANES}
-    done = 0
+    lanes: dict[str, list[int]] = {k: [] for k, _ in LANES}
     for i, r in sorted(rows.items(), reverse=True):
-        if r.state in dyadlib.TERMINAL_STATES:
-            done += 1
-            continue
-        f = entries.get(i, {})
-        since = b.age(f["since"], now) if f.get("since") else ""
-        phase = b.phase_name(f) or ""
-        owners = "; ".join(link("unit-" + o, o) for o in b.owners(f))
-        q = f.get("question", "").splitlines()
-        body = facts([("state", esc(r.state)), ("phase", esc(phase)), ("owner", owners), ("waits on", wait_html(f)),
-                      ("waiting for", esc(since)), ("question", esc(q[-1]) if q else "none asked" if f else ""),
-                      ("next act", esc((f.get("next") or "").split("\n")[0])), ("opened", esc(r.opened)),
-                      ("refs", refs_html(r.refs, rows) or "none")])
-        lanes[lane(r.state, f)].append(
-            f'<details class="row" id="row-{i}"><summary><b>{esc(dyadlib.row_label(i, rows, on))}</b> <span>{esc(r.title)}</span>'
-            f'<em>{esc(" · ".join(x for x in (phase or r.state, since) if x))}</em></summary>{body}</details>')
-    out = [f'<p class="lead">{sum(map(len, lanes.values()))} rows not finished; {done} finished.</p>']
-    for k, title in LANES:
-        if lanes[k]:
-            fold = "" if k == "backlog" else " open"
-            out.append(f'<details class="lane"{fold}><summary><h2>{esc(title)} <small>{len(lanes[k])}</small></h2></summary>{"".join(lanes[k])}</details>')
-    return "".join(out)
+        if r.state not in dyadlib.TERMINAL_STATES:
+            lanes[lane(r.state, entries.get(i, {}))].append(i)
+    left = sum(map(len, lanes.values()))
+    return f'<p class="lead">{left} rows not finished; {len(rows) - left} finished.</p>' + "".join(
+        drawer(esc(title), str(len(lanes[k])), "".join(row_drawer(i, rows, entries.get(i, {}), on, now, True) for i in lanes[k]),
+               k != "backlog", "top") for k, title in LANES if lanes[k])
 
 
 def view_modules(pkg: Path = dyadlib.PKG) -> list:
@@ -133,10 +138,10 @@ def view_modules(pkg: Path = dyadlib.PKG) -> list:
 
 
 CSS = """
-:root{color-scheme:light dark;--bg:#f6f7f8;--card:#fff;--ink:#1a1f24;--dim:#5b6670;--line:#d5dade;--link:#0b5cad;
---silent:#b3261e;--starved:#9a5b00;--idle:#5b6670;--working:#1b7040}
-@media(prefers-color-scheme:dark){:root{--bg:#14181b;--card:#1d2327;--ink:#e6eaed;--dim:#9aa6af;--line:#353e45;--link:#7ab8f5;
---silent:#ff8a80;--starved:#f2b35c;--idle:#9aa6af;--working:#6fd19a}}
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f8,#14181b);--card:light-dark(#fff,#1d2327);--ink:light-dark(#1a1f24,#e6eaed);
+--dim:light-dark(#5b6670,#9aa6af);--line:light-dark(#d5dade,#353e45);--link:light-dark(#0b5cad,#7ab8f5);--silent:light-dark(#b3261e,#ff8a80);
+--starved:light-dark(#9a5b00,#f2b35c);--idle:light-dark(#5b6670,#9aa6af);--working:light-dark(#1b7040,#6fd19a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}body{margin:0 auto;max-width:1100px;padding:16px;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
 h1{font-size:1.35rem;margin:0}h2{font-size:1.02rem;margin:0;display:inline}h2 small{color:var(--dim);font-weight:400}p{margin:6px 0}
 .lead,.asof,small,em{color:var(--dim)}em{font-style:normal;font-size:.85rem}a{color:var(--link)}
@@ -144,12 +149,11 @@ nav{display:flex;gap:6px;margin:14px 0;border-bottom:1px solid var(--line)}
 nav button{font:inherit;color:var(--dim);background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer}
 nav button[aria-selected=true]{color:var(--ink);border-color:var(--link);font-weight:600}
 summary{cursor:pointer}:focus-visible{outline:2px solid var(--link);outline-offset:2px}
-.lane,.group{margin:18px 0}.lane>summary{padding:6px 0}
-.row,.node{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:6px 0;padding:0 12px}
-.row>summary,.node>summary{padding:10px 0;overflow-wrap:anywhere}.row em{display:block}
-dl{display:grid;grid-template-columns:minmax(5.5rem,10rem) 1fr;gap:5px 12px;margin:0;padding:10px 0 12px;border-top:1px solid var(--line)}
+.group{margin:18px 0}.d{border-top:1px solid var(--line)}.d>summary{padding:9px 0;overflow-wrap:anywhere}.in{margin-left:18px}
+.top{border:0;margin:20px 0}.top>.in{margin:0}.top>summary{font-size:1.05rem}
+dl{display:grid;grid-template-columns:minmax(5.5rem,10rem) 1fr;gap:5px 12px;margin:0;padding:2px 0 12px}
 dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere}.missing{color:var(--dim);font-style:italic}.hit{outline:2px solid var(--link)}
-@media(max-width:520px){dl{grid-template-columns:5.5rem 1fr;gap:5px 8px}}
+@media(max-width:520px){.in{margin-left:12px}dl{grid-template-columns:5.5rem 1fr;gap:5px 8px}}
 .failed{border:1px solid var(--silent);border-radius:8px;padding:12px}
 """
 JS = """
@@ -176,7 +180,7 @@ def render(name: str, now: datetime.datetime, views: list[tuple[str, str, str]])
     tabs = "".join(f'<button type="button" role="tab" data-k="{k}" aria-controls="view-{k}">{esc(t)}</button>' for k, t, _ in views)
     body = settle("".join(f'<section class="view" id="view-{k}" role="tabpanel">{h}</section>' for k, _, h in views))
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>{TITLE}</title><style>{CSS}</style></head><body><h1>{TITLE}</h1><p class="asof">{esc(name)} · records as of '
+            f'<title>{TITLE}</title><meta name="claude:search" content="{ABOUT}"><style>{CSS}</style></head><body><h1>{TITLE}</h1><p class="asof">{esc(name)} · records as of '
             f'<time datetime="{now.isoformat()}">{now:%Y-%m-%d %H:%M} UTC</time><span id="old"></span>. Read from the records by code; '
             f'answers are given in chat, not here.</p><nav role="tablist">{tabs}</nav>{body}<script>{JS}</script></body></html>\n')
 

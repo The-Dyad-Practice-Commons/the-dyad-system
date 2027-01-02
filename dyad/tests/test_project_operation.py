@@ -73,6 +73,16 @@ class OperationTests(unittest.TestCase):
         row4 = text[text.index('id="row-4"'):].split("</details>")[0]
         self.assertIn(po.MISSING, row4)
 
+    def test_one_drawer_shape_and_one_link_target(self):
+        rows, entries = po.rows_data(self.root)
+        now = po.as_of(self.root)
+        here, copy = (po.row_drawer(1, rows, entries[1], False, now, home) for home in (True, False))
+        self.assertEqual(here.replace(' id="row-1"', ""), copy); self.assertLess(copy.index("question"), copy.index("state"))
+        text, _, _ = self.page()
+        self.assertEqual(text.count("<details"), text.count("</details>")); self.assertEqual(text.count("<details"), text.count('<details class="d'))
+        self.assertIn('<details class="d top" open><summary><b>Waiting on you</b> <em>1</em>', text)
+        self.assertIn('<details class="d top"><summary><b>Backlog, not started</b>', text)
+
     def test_record_text_is_escaped_and_no_url_survives(self):
         text, _, _ = self.page()
         self.assertIn("&lt;b&gt;shed", text); self.assertNotIn("https://example.org", text)
