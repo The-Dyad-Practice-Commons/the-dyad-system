@@ -2,7 +2,7 @@ import contextlib, importlib.util, inspect, io, json, os, shutil, subprocess, sy
 from pathlib import Path
 PKG = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PKG / "scripts")); import dyadlib, livetest
-CORE = ["agent/board", "agent/decision_log", "agent/dmc", "agent/frame", "agent/inbox", "agent/merges", "agent/plans", "agent/provenance", "agent/prs", "agent/records", "agent/references", "agent/rows", "agent/rules", "agent/sessions", "agent/traces", "agent/vocabulary",
+CORE = ["agent/board", "agent/decision_log", "agent/dmc", "agent/frame", "agent/inbox", "agent/merges", "agent/plans", "agent/provenance", "agent/prs", "agent/records", "agent/references", "agent/rows", "agent/rules", "agent/seats", "agent/sessions", "agent/traces", "agent/vocabulary",
         "craft/crafts", "infra/bundle", "infra/containment", "infra/manifest", "preferences/preferences"]   # craft/crafts: the craft guard (#156); infra/bundle: Rule-11 p7 (#196)
 KNOWN_CRAFTS = {"sysadmin": ["changelog", "events", "ops_scripts", "runbooks"], "sysarch": ["registry"], "syseng": ["invariants", "naming", "tests"], "lan-git": ["image"]}   # #155, #160, #162, #181
 def craft_guards(name: str, pkg: Path = PKG) -> list[str]:
@@ -1569,6 +1569,13 @@ def _split(cls, n, together):
         delattr(cls, k)
     return made
 globals().update(_split(PackageTests, PACKAGE_SPLIT, PACKAGE_TOGETHER))
+
+class GuardListTests(unittest.TestCase):
+    """The documented list of core guards against the tree, in the code suite. The tests that use `CORE` are `LiveCase`s, which
+    run in `suite:live` alone, so a guard added without its entry passed every push and failed every install (steward #54)."""
+    def test_the_list_is_the_core_guards_of_the_tree(self):
+        own = [f"{dyadlib.guard_key(py)[1]}/{py.stem}" for py in dyadlib.guard_files() if py.is_relative_to(PKG)]
+        self.assertEqual(own, CORE)
 
 class FailingLinesTests(unittest.TestCase):
     def test_a_failed_steps_line_leads_with_its_failing_lines(self):
