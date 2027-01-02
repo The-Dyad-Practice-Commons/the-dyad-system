@@ -1,0 +1,29 @@
+# A preference: a setting of yours that a Rule reads.
+id = "preference"
+type = "record-type"
+title = "Preference"
+status = "active"
+area = "what it follows"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "preferences-corpus/PREFERENCES.md"
+form = "table"
+change = "a pull request you answer"
+entity = "preference"
+[stored.from]
+shipped = "the template the core ships"
+decision-records = "the record that names it as a number you may set"
+
+[fields]
+key = { kind = "text", label = "Name" }
+value = { kind = "text", label = "Value here" }
+allowed = { kind = "text", label = "Allowed" }
+read-by = { kind = "note", label = "Read by" }
+shipped = { kind = "text", label = "Value as shipped" }
+rules = { kind = "list", label = "Rules that read it", to = "rule" }
+decision-records = { kind = "list", label = "Decision records that read it", to = "decision-record" }
+from = { kind = "text", label = "Comes from" }
+version = { kind = "text", label = "Its version" }

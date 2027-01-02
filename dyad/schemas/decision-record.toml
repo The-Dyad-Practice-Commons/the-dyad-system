@@ -1,0 +1,34 @@
+# A decision record: one decision the system makes again and again, its inputs and its outcomes.
+id = "decision-record"
+type = "record-type"
+title = "Decision record"
+status = "active"
+area = "what it follows"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "dyad/dmc/<name>.jsonld"
+form = "JSON"
+change = "a pull request"
+entity = "dmc"
+
+[fields]
+identifier = { kind = "text", label = "Name" }
+name = { kind = "text", label = "Title" }
+description = { kind = "note", label = "What it is" }
+decides = { kind = "note", label = "What it decides" }
+inputs = { kind = "list", label = "Its inputs" }
+outcomes = { kind = "table", label = "Its outcomes" }
+precedence = { kind = "note", label = "Which comes first" }
+default = { kind = "text", label = "When nothing fits" }
+judged = { kind = "text", label = "Who judges" }
+implementation = { kind = "text", label = "The code that decides it" }
+home = { kind = "text", label = "Where it belongs" }
+rules = { kind = "list", label = "Rules it belongs to", to = "rule" }
+play-books = { kind = "list", label = "Play-books it belongs to", to = "play-book" }
+run-books = { kind = "list", label = "Run-books it belongs to", to = "run-book" }
+preferences = { kind = "list", label = "Numbers you may set", to = "preference" }
+from = { kind = "text", label = "Comes from" }
+version = { kind = "text", label = "Its version" }

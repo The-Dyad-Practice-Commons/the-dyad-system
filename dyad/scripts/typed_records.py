@@ -12,7 +12,7 @@ A **schema** is a record too, and adds no code. `record-type` says what a type's
   start = "<status>", where a new record begins        extends = "<type>", one level: all of that type, and what is added here
   [statuses] <from> = ["<to>", …]                      [needs] <status> = ["<field>", …], what must be filled in that status
   [fields.<name>] kind, and optional label, required, edit (open to the operator's forms), choices, to
-  [stored] only for records kept in a form of their own, which are read only: path, form, entity, stores, change, from
+  [stored] only for records kept in a form of their own, which are read only: path, form, entity, stores, change, from, craft
 The kinds: text, number, date, yes/no, list (of texts, or with `to` of links), choice (with `choices`), link (with `to`, a type,
 or to any record), note (text of several lines), document (the name of a Markdown file beside the record, `<id>.md` or
 `<id>-<word>.md`) and table (named values). A type adds to the core and cannot touch it.
@@ -62,7 +62,7 @@ DOCUMENT = re.compile(r"([a-z][a-z0-9-]{0,39}-[1-9][0-9]{0,8})(?:-[a-z][a-z0-9-]
 VERSION = re.compile(r"[0-9a-f]{40}")
 KINDS = ("text", "number", "date", "yes/no", "list", "choice", "link", "note", "document", "table")
 FIELD_KEYS = ("kind", "label", "required", "edit", "choices", "to")
-STORED_KEYS = ("path", "form", "entity", "stores", "change", "from")
+STORED_KEYS = ("path", "form", "entity", "stores", "change", "from", "craft")
 SHIPPED = "schemas"                   # under the core's root and each craft's: the schemas they ship
 DRAFT = "draft"
 ARCHIVED = "archived"
@@ -304,7 +304,10 @@ def shipped_types(pkg: Path = dyadlib.PKG) -> tuple[dict[str, Type], dict[str, s
                     raise Refused("its name and its `id` differ")
             except Refused as e:
                 found.pop(p.stem, None); bad[str(p.relative_to(pkg.parent))] = str(e)
+        have = {d.name for d in dyadlib.craft_dirs(pkg)}                  # a craft's schema the core carries for it is seen where the craft is
+        found = {n: r for n, r in found.items() if not isinstance(r.get("stored"), dict) or r["stored"].get("craft", home) in have | {home}}
         types, wrong = types_of(found, types, home)
+        types |= {n: replace(types[n], home=types[n].stored["craft"]) for n in found if n in types and types[n].stored.get("craft")}
         bad |= {str((where / f"{n}.toml").relative_to(pkg.parent)): why for n, why in wrong.items()}
     return types, bad
 

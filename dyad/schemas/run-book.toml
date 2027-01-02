@@ -1,0 +1,28 @@
+# A run-book: commands ready to run, each with its class, who may run it and how it is undone.
+id = "run-book"
+type = "record-type"
+title = "Run-book"
+status = "active"
+area = "what it follows"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "dyad/runbooks/<name>.md"
+form = "text"
+change = "a pull request"
+[stored.from]
+play-book = "the play-book of the same name"
+commands = "its command blocks"
+
+[fields]
+name = { kind = "text", label = "Name" }
+title = { kind = "text", label = "Title" }
+commands = { kind = "list", label = "Commands", to = "command" }
+sections = { kind = "list", label = "Sections" }
+play-book = { kind = "link", label = "Play-book", to = "play-book" }
+decision-records = { kind = "list", label = "Decision records it names", to = "decision-record" }
+text = { kind = "note", label = "The run-book" }
+from = { kind = "text", label = "Comes from" }
+version = { kind = "text", label = "Its version" }

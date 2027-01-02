@@ -113,6 +113,17 @@ class PageTests(Base):
         t = self.main(f"/unit/{HOME}"); self.assertIn(f'href="/unit/{AREA}"', t); self.assertIn("Whole, with where each part comes from", self.main("/tab/units")); self.assertIn("relay to", self.main(f"/message?unit={AREA}"))
         self.assertEqual(re.findall(r'<li><a href="/unit/([^"]+)"', self.main("/area")), [AREA]); self.assertEqual(len(re.findall(r'<li><a href="/unit/', self.main("/unit"))), 3)
         self.work("d-work/sessions/honey-old-0000000d.md", "session: x\nseen: 2020-01-01T10:00:00+00:00\nroot: /x\nrows: \nfiles: \n"); self.assertEqual(self.site.answer("/unit/honey-old-0000000d").where, "/presence/honey-old-0000000d")
+    def test_what_the_system_follows_is_shown_with_its_home_and_both_ways(self):
+        """A clone that holds a core and a rule of its own: each told apart, and each link followed back."""
+        self.bees(); hive = lambda rel, text: ((self.root / rel).parent.mkdir(parents=True, exist_ok=True), (self.root / rel).write_text(text))
+        hive("dyad/VERSION", "1.0.0\n"); hive("dyad/rules/RULE-3-hives.md", "# Rule-3: hives\n\n**Intent:** Keep the <b>hive</b> shut.\n"); hive("workstation-corpus/rules/smoke.md", "# Smoke\n\nBy Rule-3.\n")
+        hive("dyad/playbooks/harvest.md", "# The harvest\n\nServes Rule-3, asks `dmc:wood-choice`.\n"); hive("dyad/runbooks/harvest.md", "# Run-book: harvest\n"); hive("dyad/dmc/wood-choice.jsonld", '{"identifier": "wood-choice", "name": "Which wood"}'); self.row(8, "Mend the hive", refs="Rule-3")
+        t = self.main("/rule"); self.assertIn("dyad-operator 1.0.0", t); self.assertIn("this system", t)
+        t = self.main("/rule/Rule-3"); self.assertIn("&lt;b&gt;hive", t); self.assertNotIn("<b>hive", t); back = t.split("Pointed to by")[1]
+        for want in ("/rule/smoke", "/play-book/harvest", "/row/8"):
+            self.assertIn(f'href="{want}"', back)
+        self.assertIn('href="/run-book/harvest"', self.main("/play-book/harvest")); self.assertIn('href="/play-book/harvest"', self.main("/run-book/harvest"))
+        self.assertIn('href="/decision-record/wood-choice"', self.main("/ruling/2")); self.assertIn('href="/ruling/2"', self.main("/decision-record/wood-choice").split("Pointed to by")[1]); self.assertIn('href="/craft/dyad-operator"', self.main("/craft"))
     def test_a_schema_is_a_record_with_its_links(self):
         self.bees(); self.put("record-view/v.toml", fx.VIEW); t = self.main("/schema")
         for name in (*nav.SHIPPED, "garden-plot", "library-book", "v"):

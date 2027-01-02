@@ -1,0 +1,36 @@
+# An event: one run of a run-book's command, as the runner recorded it.
+id = "event"
+type = "record-type"
+title = "Event"
+status = "active"
+area = "what it follows"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "<runbooks>/events/<run-book>.jsonl"
+form = "JSON lines"
+change = "the agent or you, by `dyad runbook run`"
+entity = "event"
+stores = ["event"]
+craft = "sysadmin"                    # the craft whose records they are; it is seen where that craft is installed
+
+[fields]
+id = { kind = "text", label = "Name" }
+ts = { kind = "text", label = "When" }
+role = { kind = "text", label = "Who ran it" }
+instance = { kind = "text", label = "Run-book as recorded" }
+name = { kind = "text", label = "Command as recorded" }
+cmd = { kind = "text", label = "What ran" }
+class = { kind = "text", label = "Class" }
+scope = { kind = "text", label = "Scope" }
+exit = { kind = "number", label = "Exit code" }
+duration-ms = { kind = "number", label = "Milliseconds" }
+postcondition = { kind = "text", label = "What must hold after" }
+output-sha256 = { kind = "text", label = "Output's sha256" }
+output-tail = { kind = "note", label = "End of the output" }
+commit = { kind = "text", label = "Commit" }
+runbook-sha256 = { kind = "text", label = "Run-book's sha256" }
+run-book = { kind = "link", label = "Run-book", to = "run-book" }
+command = { kind = "link", label = "Command", to = "command" }

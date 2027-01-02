@@ -48,8 +48,13 @@ PORT = 8017
 CLI_FLAGS = dyadlib.cli_forms("navigator")
 SHIPPED = lib.shipped_types()[0]
 JOINED = "put together"                                          # the form of a kind read from several files
+UNITS = ("home", "area", "unit")                                  # one thing in three schemas: the address is always /unit/<name>
+GATHERED = {n for n, t in SHIPPED.items() if t.read_only and n not in (*UNITS, "project") and (t.form == JOINED or not t.store.startswith(("d-work/", "audits/", "preferences-corpus/MANDATES")))}
+#   the kinds read through the library alone: what the system follows and how it is built. Their links are their fields' own.
+LOGS = {"change-log-row", "event", "release"}                     # the gathered kinds that grow at the end: the newest is shown first
+GOALS = {"rule": ("rule", "Rule-"), "craft": ("craft", ""), "dmc": ("decision-record", "")}   # the register's target -> the kind and its key's opening
 OF = {"incident": "incident", "typed_record": "record",          # the register's source of a link -> the kind of record it is
-      **{t.stored["entity"]: n for n, t in SHIPPED.items() if t.stored.get("entity") and t.form != JOINED and not t.extends}}
+      **{t.stored["entity"]: n for n, t in SHIPPED.items() if t.stored.get("entity") and n not in GATHERED and t.form != JOINED and not t.extends}}
 ADDRESS = re.compile(r"[a-z][a-z-]*")
 FILTERS = ("q", "state", "area", "type", "project")
 STATES = (("you", "Waiting on you"), ("unfinished", "Not finished"), ("finished", "Finished"))
@@ -66,7 +71,6 @@ WORDS = {   # the register's kinds, in the reader's words: (what it points to, w
     "incident.dwork->row": ("For row", "Incidents"), "record.ledger->row": ("Rows cited", "Cited in records"),
     "message.row->row": ("About row", "Messages"), "plan.base->commit": ("Written against commit", "Plans written against it"),
     "decision.record->dmc": ("Applies", "Applied by")}
-UNITS = ("home", "area", "unit")                                  # one thing in three schemas: the address is always /unit/<name>
 NOUNS = {"plan": "Plan", "provenance": "Your words", "board-entry": "Board entry", "ruling": "Rulings", "trace": "Trace"}      # the files named by their row, in the order a row shows them
 INVARIANTS = [   # crafts/syseng/rules/invariants.md
     ("nouns-are-the-files-named-by-their-row", lambda: set(NOUNS) == {n for n, t in SHIPPED.items() if re.fullmatch(r"d-work/[a-z-]+/<(?:id|row)>\.md", t.store) and n not in ("row", "project")}),
@@ -181,7 +185,7 @@ class Clone:
             at = self.root if t.store.startswith("preferences-corpus/") else dyadlib.instance(self.root)
             by_row = kind == "row" or kind in NOUNS
             got = sorted((p for p in at.glob(re.sub(r"<[^>]*>", "*", t.store)) if (not by_row or p.stem.isdigit()) and not p.is_symlink() and p.is_file()),
-                         key=lambda p: (len(p.stem) if by_row else 0, p.as_posix())) if t.read_only and t.form != JOINED else []
+                         key=lambda p: (len(p.stem) if by_row else 0, p.as_posix())) if t.read_only and t.form != JOINED and kind not in GATHERED else []
             self._files[kind] = {f"{p.parent.name}/{p.stem}" if kind == "message" else p.stem: p for p in got}
         return self._files[kind]
 
@@ -226,10 +230,31 @@ class Clone:
         return next(k for k in UNITS if name in self.positions[k])
 
     def table(self, kind: str) -> dict[str, dict]:
-        """{key: fields} of a kind kept as one table."""
+        """{key: fields} of a kind kept as one table, or gathered by the library."""
         if kind not in self._tables:
-            self._tables[kind] = native.read(self.root, kind)
+            try:
+                self._tables[kind] = native.read(self.root, kind)
+            except Exception as x:                               # one kind in a form this core does not read never hides the rest
+                if kind not in GATHERED:
+                    raise
+                self.wrong.append((kind, f"{type(x).__name__}: {x}")); self._tables[kind] = {}
         return self._tables[kind]
+
+    @staticmethod
+    def tabled(kind: str) -> bool:
+        return kind in GATHERED or SHIPPED[kind].form == "table"
+
+    @cached_property
+    def pointers(self) -> dict[tuple[str, str], dict[tuple[str, str], list[tuple[str, str]]]]:
+        """{a record: {(the kind, the field) that points to it: the records that do}}, by the links the gathered kinds' schemas name."""
+        out = {}
+        for kind in sorted(GATHERED):
+            for f in SHIPPED[kind].fields:
+                if f.kind in ("link", "list") and f.options:
+                    for key, got in self.table(kind).items():
+                        for x in (v if isinstance(v := got.get(f.name, []), list) else [v]):
+                            out.setdefault((f.options[0], str(x).removeprefix("#") if f.options[0] == "row" else str(x)), {}).setdefault((kind, f.label), []).append((kind, key))
+        return out
 
     @cached_property
     def _tables(self) -> dict:
@@ -245,7 +270,7 @@ class Clone:
             return [str(i) for i in sorted(dyadlib.project_rows(self.rows) & set(self.rows))]
         if kind not in SHIPPED or not SHIPPED[kind].read_only:
             return [r.id for r in self.typed[1].values() if r.type == kind]
-        return [str(i) for i in self.rows] if kind == "row" else list(self.table(kind) if SHIPPED[kind].form == "table" else self.files(kind))
+        return [str(i) for i in self.rows] if kind == "row" else list(self.table(kind) if self.tabled(kind) else self.files(kind))
 
     # ---- what points to what (Rule-20: the register's own extractors)
     @cached_property
@@ -318,6 +343,10 @@ class Clone:
         if kind == "message":
             unit, _, name = key.partition("/")
             return name, f"to {unit}"
+        if kind in GATHERED:
+            f = self.table(kind)[key]
+            about = next((clip(lib.text_of(f[k]), 110) for k in ("title", "name", "definition", "value", "theme", "action", "cmd", "class", "source") if f.get(k) and f[k] != key), "")
+            return (f"{f.get('date', '')} {about}".strip() if key.isdigit() else key), " · ".join(str(x) for x in ("" if key.isdigit() else about, f.get("state", ""), f"{f.get('from', '')} {f.get('version', '')}".strip()) if x)
         if kind in SHIPPED and SHIPPED[kind].form == "table":
             cells = [clip(lib.text_of(v), 80) for v in self.table(kind)[key].values()]
             return " · ".join(cells[:2] if kind != "charter" else cells[:1]) or key, " · ".join(cells[2:4] if kind != "charter" else cells[1:3])
@@ -338,7 +367,7 @@ class Clone:
             return key in self.aliases
         if kind not in SHIPPED or not SHIPPED[kind].read_only:
             return False
-        return key in (self.table(kind) if SHIPPED[kind].form == "table" else self.files(kind))
+        return key in (self.table(kind) if self.tabled(kind) else self.files(kind))
 
     def wired(self, text: str) -> str:
         """A surface's HTML with its links made addresses: a row, a record or a unit opens its own page, a target drawn here stays a
@@ -450,7 +479,7 @@ class Clone:
                 return "".join(f'<h3>{e(x["n"])} · {e(x["kind"])} · {e(x["date"])} <small>{e(x["note"])}</small></h3><blockquote>{e(x["text"])}</blockquote>' for x in got) or prose(text_of(p))
             if kind == "ruling":
                 return "".join(f'<h3>{e(str(x.get("record", "")))} <small>{e(str(x.get("case", "")))}</small></h3>{self.fields(t, native.fitted(t, x))}' for x in dyadlib.load_guard("agent", "decision_log").parse(text_of(p)))
-            if t.form == "table":
+            if self.tabled(kind):
                 return self.fields(t, self.table(kind)[key])
             if t.form == "key-value":
                 got = page.board().parse(text_of(p))[0]
@@ -492,16 +521,19 @@ class Clone:
     def relations(self, entity: str, key: str) -> str:
         """What a record points to and what points to it, by kind; a target that is not there is marked."""
         me, forward, back = (entity, key), {}, {}
+        goal = lambda x: (GOALS[x.target][0], GOALS[x.target][1] + x.token) if x.target in GOALS else (x.target, x.token)
         for x in self.edges:
             if x.source == me:
                 forward.setdefault(x.kind, {})[x.token] = x
-            elif x.target == entity and x.token == key:
+            elif goal(x) == me:
                 back.setdefault(x.kind, {})[x.source] = x
         if entity == "row":                                      # its own files and messages have their places above
             back = {k: v for k, v in back.items() if next(iter(v))[0] not in NOUNS}
 
         def target(x: Edge) -> str:
             gone = ' <span class="gone">missing</span>' if self.there(x) is False else ""
+            if x.target in GOALS and self.has(*goal(x)):
+                return self.item(*goal(x))
             if x.target in ("row", "record"):
                 if x.target == "record" and x.token in self.types:
                     return f"<li>{self.link('', x.token)}</li>"
@@ -518,6 +550,10 @@ class Clone:
                 behind.append(f'<h3>Messages <small>{len(v)}</small></h3><p><a href="{e(self.url("message"))}?row={e(key)}">Show the messages about this row</a></p>')
             else:
                 behind.append(group(WORDS.get(k, plain(k))[1], [self.item(*s) for s in sorted(v, key=lambda s: (len(s[1]), s[1]), reverse=True)]))
+        for (kind, field), items in self.pointers.get(me, {}).items():
+            behind.append(group(f"{SHIPPED[kind].title}: {field.lower()}", [self.item(*s) for s in dict.fromkeys(items)]))
+        if entity in GATHERED:                                   # its own links stand in its fields
+            ahead = ['<p class="lead">The links among its fields, above.</p>']
         return (f'<section class="rel"><h2>Points to</h2>{"".join(ahead) or "<p class=lead>Nothing recorded.</p>"}</section>'
                 f'<section class="rel"><h2>Pointed to by</h2>{"".join(behind) or "<p class=lead>Nothing recorded.</p>"}</section>')
 
@@ -700,7 +736,7 @@ class Site:
             keys = sorted(keys, key=lambda k: k.partition("/")[2])
         if kind in ("row", "project", *NOUNS):
             keys = sorted(keys, key=int)
-        if kind not in ("charter", *UNITS):
+        if kind not in ("charter", *UNITS, *(GATHERED - LOGS)):
             keys = keys[::-1]                                    # the newest first: numbers, stamps and logs all grow
         shown = keys if "all" in got else keys[:MANY]
 
@@ -746,7 +782,7 @@ class Site:
         else:
             body = f'<div class="text">{c.whole_text(kind, key)}</div>'
         p = lib.path_of(self.root, c.typed[1][key]) if kind == "record" else c.files(kind).get(key) or next(iter(c.files(kind).values()), None)
-        foot = f'<p class="asof">{f"{e(c.corpus.rel(p))}. " if p else ""}Changed by {e(t.stored.get("change", "you, in any editor of the repository, or the agent by `dyad record`"))}. <a href="{e(c.url("schema", t.name))}">Its schema</a></p>'
+        foot = f'<p class="asof">{f"{e(c.corpus.rel(p))}. " if p else f"Kept in {e(t.store)}. " if kind in GATHERED else ""}Changed by {e(t.stored.get("change", "you, in any editor of the repository, or the agent by `dyad record`"))}. <a href="{e(c.url("schema", t.name))}">Its schema</a></p>'
         return self.shell(c, clip(name, 60), "stores" if kind not in ("row", *NOUNS) else "", head(crumbs, e(name), e(hint)) + body + c.relations(kind, key) + foot)
 
     # ---- forms, and what becomes of them

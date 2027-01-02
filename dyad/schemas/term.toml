@@ -1,0 +1,24 @@
+# A term: one word of the system's vocabulary, defined once.
+id = "term"
+type = "record-type"
+title = "Term"
+status = "active"
+area = "what it follows"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "dyad/vocabulary/VOCABULARY.md"
+form = "table"
+change = "a pull request"
+entity = "term"
+
+[fields]
+term = { kind = "text", label = "Term" }
+definition = { kind = "note", label = "Definition" }
+owner = { kind = "text", label = "Owner" }
+rules = { kind = "list", label = "Rules that own it", to = "rule" }
+used-by = { kind = "list", label = "Rules that use it", to = "rule" }
+from = { kind = "text", label = "Comes from" }
+version = { kind = "text", label = "Its version" }

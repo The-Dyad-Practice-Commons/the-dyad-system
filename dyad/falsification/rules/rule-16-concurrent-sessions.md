@@ -564,6 +564,8 @@ Claim: one library and one guard hold every new kind of record, and a kind is a 
 | 8 | One saved schema makes a hundred records wrong at once. | **Confirmed and fixed**: a change to a schema in use first checks each record under it and each view of it, and is refused with the list. |
 | 9 | The shipped schemas of rows, plans and units restate the guards and drift. | **Narrowed**: their readers call the guards' parsers, a test compares the field names, and another names every guard and store with no schema. |
 | 10 | An id given on a branch that was dropped is given again. | **Survives, scoped**: the next id is past every id any branch this clone has fetched ever added. Two clones that have not pushed can give the same id; git then reports the conflict, and the guard names a record that takes an id already on the base. |
+| 11 | A release's state must be written somewhere to be known. | **Refuted**: it is read from the home's plan, the numbers in the tree, the rows' release entries and the tags; a clone that lacks the tags sees at most `cut`, never a wrong `published`. |
+| 12 | A kind a craft owns cannot be described by the core. | **Narrowed**: the sysadmin craft's three schemas stand in the core's folder, each naming its craft, and are not seen where that craft is absent, until the naming list admits a craft's `schemas/`. |
 
 **Rule-6.** Four terms enter, `record store`, `record type`, `record view` and `typed record`, each used by Rule-16 alone. `record` keeps its senses in
 the provenance and falsification terms. **Pairwise (Rule-5).** **16–3**: what may go straight to `main` stays Rule-3's, cited. **16–7**:
