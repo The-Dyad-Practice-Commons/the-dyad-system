@@ -7,6 +7,7 @@ browser's back button and bookmarks work, with no script on the page too.
   /stores, /<kind>          what the repository holds, a kind for each schema of the record library, and the records of one kind
   /unit/<name>              the home, an area or a unit, put together from its several files, each field with where it comes from
   /schema, /schema/<name>   every schema, the shipped ones and the system's own: its fields, links, records and views
+  /rule/<key>               a Rule beside the code that names it, and /function/<key> a function beside where it came from (code_records.py)
   /record/<id>              a typed record, and /<kind>/<key> any other record, whole, with what it points to and what points to it (the reference register, Rule-20)
   /default/...              the same pages by the shipped surfaces alone
   /edit/<id>?view=<view>    a typed record as a form; /new and /new/<type> a new one; /send what is saved here and not yet sent
@@ -35,6 +36,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlencode, urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import code_records as code
 import customize
 import dyadlib
 import native_records as native
@@ -244,16 +246,17 @@ class Clone:
     def tabled(kind: str) -> bool:
         return kind in GATHERED or SHIPPED[kind].form == "table"
 
-    @cached_property
-    def pointers(self) -> dict[tuple[str, str], dict[tuple[str, str], list[tuple[str, str]]]]:
-        """{a record: {(the kind, the field) that points to it: the records that do}}, by the links the gathered kinds' schemas name."""
+    def pointers(self, me: tuple[str, str]) -> dict[tuple[str, str], list[tuple[str, str]]]:
+        """{(the kind, the field) that points to a record: the records that do}, by the links the gathered kinds' schemas name. A kind
+        that cannot point to one of its kind is not read."""
         out = {}
         for kind in sorted(GATHERED):
             for f in SHIPPED[kind].fields:
-                if f.kind in ("link", "list") and f.options:
+                if f.kind in ("link", "list") and f.options and f.options[0] == me[0]:
                     for key, got in self.table(kind).items():
-                        for x in (v if isinstance(v := got.get(f.name, []), list) else [v]):
-                            out.setdefault((f.options[0], str(x).removeprefix("#") if f.options[0] == "row" else str(x)), {}).setdefault((kind, f.label), []).append((kind, key))
+                        v = got.get(f.name, [])
+                        if ("#" * (me[0] == "row") + me[1]) in (v if isinstance(v, list) else [v]):
+                            out.setdefault((kind, f.label), []).append((kind, key))
         return out
 
     @cached_property
@@ -345,6 +348,8 @@ class Clone:
             return name, f"to {unit}"
         if kind in GATHERED:
             f = self.table(kind)[key]
+            if kind == "function":
+                return key, " · ".join(x for x in (clip(f.get("what", "").split("\n")[0]), "helps others of its check" if f.get("helper") else "") if x)
             about = next((clip(lib.text_of(f[k]), 110) for k in ("title", "name", "definition", "value", "theme", "action", "cmd", "class", "source") if f.get(k) and f[k] != key), "")
             return (f"{f.get('date', '')} {about}".strip() if key.isdigit() else key), " · ".join(str(x) for x in ("" if key.isdigit() else about, f.get("state", ""), f"{f.get('from', '')} {f.get('version', '')}".strip()) if x)
         if kind in SHIPPED and SHIPPED[kind].form == "table":
@@ -518,8 +523,9 @@ class Clone:
             return f'<a href="{e(self.url("schema", x))}">{e(self.types[x].title)}</a>'
         return self.to(kind, x) if self.has(kind, x) else e(x) if kind == "charter" else f'{e(x)} <span class="gone">missing</span>'
 
-    def relations(self, entity: str, key: str) -> str:
-        """What a record points to and what points to it, by kind; a target that is not there is marked."""
+    def relations(self, entity: str, key: str, shown: tuple[str, ...] = ()) -> str:
+        """What a record points to and what points to it, by kind; a target that is not there is marked. `shown`: the kinds the page
+        has already shown."""
         me, forward, back = (entity, key), {}, {}
         goal = lambda x: (GOALS[x.target][0], GOALS[x.target][1] + x.token) if x.target in GOALS else (x.target, x.token)
         for x in self.edges:
@@ -550,12 +556,19 @@ class Clone:
                 behind.append(f'<h3>Messages <small>{len(v)}</small></h3><p><a href="{e(self.url("message"))}?row={e(key)}">Show the messages about this row</a></p>')
             else:
                 behind.append(group(WORDS.get(k, plain(k))[1], [self.item(*s) for s in sorted(v, key=lambda s: (len(s[1]), s[1]), reverse=True)]))
-        for (kind, field), items in self.pointers.get(me, {}).items():
+        for (kind, field), items in self.pointers(me).items():
+            if kind in shown:
+                continue
             behind.append(group(f"{SHIPPED[kind].title}: {field.lower()}", [self.item(*s) for s in dict.fromkeys(items)]))
         if entity in GATHERED:                                   # its own links stand in its fields
             ahead = ['<p class="lead">The links among its fields, above.</p>']
         return (f'<section class="rel"><h2>Points to</h2>{"".join(ahead) or "<p class=lead>Nothing recorded.</p>"}</section>'
                 f'<section class="rel"><h2>Pointed to by</h2>{"".join(behind) or "<p class=lead>Nothing recorded.</p>"}</section>')
+
+
+def listing_of(f: dict) -> str:
+    """A function's code as text, whole, by the lines of its file."""
+    return f'<pre class="code" tabindex="0">{e(f["code"])}</pre>'
 
 
 def head(crumbs: list[str], title: str, hint: str = "") -> str:
@@ -746,7 +759,7 @@ class Site:
             f = page.board().parse(text_of(c.files(kind)[k]))[0]
             return f'<li>{c.to(kind, k, f"{f.get("sent", k)[:16].replace("T", " ")} {f.get("from", "")}")} <small>{e(f.get("kind", ""))} to {e(f.get("to", ""))} · #{e(f.get("row", ""))} · {e(clip(f.get("body", "")))}</small></li>'
         more = f'<p><a href="?{e(urlencode({**got, "all": "1"}))}">Show all {len(keys)}</a></p>' if len(shown) < len(keys) else ""
-        return self.shell(c, t.title, "stores", head([f'<a href="{c.base}/stores">All records</a>'], e(t.title), f'{said}{len(keys)} here. Changed by {e(t.stored["change"])}. <a href="{e(c.url("schema", kind))}">Its schema</a>') + f'<ul class="list">{"".join(map(item, shown))}</ul>{more}')
+        return self.shell(c, t.title, "stores", head([f'<a href="{c.base}/stores">All records</a>'], e(t.title), f'{said}{len(keys)} here. Changed by {e(t.stored["change"])}. <a href="{e(c.url("schema", kind))}">Its schema</a>') + (self.missing(c) if kind in ("rule", "guard") and keys else "") + f'<ul class="list">{"".join(map(item, shown))}</ul>{more}')
 
     def record(self, c: Clone, kind: str, key: str, done: str = "") -> Reply:
         if not c.has(kind, key):
@@ -779,11 +792,111 @@ class Site:
             crumbs.append(f'<a href="{e(c.url("schema", t.name))}">{e(t.title)}</a>')
             by = [c.edit_link(key), *(c.edit_link(key, v.name, f"Edit by {e(v.title)}") for v in c.views.values() if r.type in v.types)]
             body = self.done(c, done) + (f'<p class="kin">{" · ".join(filter(None, by))}</p>' if any(by) else "") + c.wired(project_records.record_facts(t, r, c.typed[3].get(key))) + "".join(f'<h3>{e(n)}</h3><div class="text">{prose(x)}</div>' for n, x in r.documents.items())
+        elif kind == "rule":
+            body = self.beside_code(c, key)
+        elif kind == "function":
+            body = self.came_from(c, key)
         else:
             body = f'<div class="text">{c.whole_text(kind, key)}</div>'
         p = lib.path_of(self.root, c.typed[1][key]) if kind == "record" else c.files(kind).get(key) or next(iter(c.files(kind).values()), None)
         foot = f'<p class="asof">{f"{e(c.corpus.rel(p))}. " if p else f"Kept in {e(t.store)}. " if kind in GATHERED else ""}Changed by {e(t.stored.get("change", "you, in any editor of the repository, or the agent by `dyad record`"))}. <a href="{e(c.url("schema", t.name))}">Its schema</a></p>'
-        return self.shell(c, clip(name, 60), "stores" if kind not in ("row", *NOUNS) else "", head(crumbs, e(name), e(hint)) + body + c.relations(kind, key) + foot)
+        return self.shell(c, clip(name, 60), "stores" if kind not in ("row", *NOUNS) else "", head(crumbs, e(name), e(hint)) + body + c.relations(kind, key, ("guard", "function") if kind == "rule" else ()) + foot)
+
+    # ---- a Rule and the code that names it, a function and where it came from
+    def missing(self, c: Clone, key: str = "") -> str:
+        """What no link joins, first: the Rules no code is named for, the checks no Rule is named for. `key`: the Rule the page is of."""
+        got = code.unnamed(c.table("rule"), c.table("guard"), c.table("function"))
+        if not c.table("guard"):
+            return '<section class="miss"><p>This clone holds no check to read.</p></section>'
+        many = lambda n, one, more: f"{n} {one if n == 1 else more}"
+        names = lambda kind, keys: ", ".join(c.to(kind, k) for k in keys)
+        lines = [(got["judgement"], lambda x: f"<b>{many(len(x), 'Rule names', 'Rules name')} no code, and no check names {'it' if len(x) == 1 else 'them'}: kept by judgement.</b> {names('rule', x)}"),
+                 (got["silent"], lambda x: f"{many(len(x), 'more Rule names', 'more Rules name')} no code; only a check names {'it' if len(x) == 1 else 'them'}. {names('rule', x)}"),
+                 (got["ownerless"], lambda x: f"<b>{many(len(x), 'check', 'checks')} with an owner line that names no Rule.</b> {names('guard', x)}")]
+        none, of = got["functions"]
+        mine = ("<p><b>This Rule names no code, and no check names it. It is kept by judgement.</b></p>" if key in got["judgement"] else "<p><b>This Rule names no code itself.</b> What is shown beside it is code that names the Rule.</p>" if key in got["silent"] else "")
+        return (f'<section class="miss"><h3>What is missing</h3>{mine}<ul>{"".join(f"<li>{say(x)}</li>" for x, say in lines if x)}<li>{none} of {of} functions of the checks name no Rule.</li></ul>'
+                '<p class="lead">A link here says that code names a Rule. It does not show that the Rule is kept.</p></section>')
+
+    def beside_code(self, c: Clone, key: str) -> str:
+        """A Rule's text, and the checks and functions that name it."""
+        rule, checks, funcs = c.table("rule")[key], c.table("guard"), c.table("function")
+        naming = {}
+        for k, f in funcs.items():
+            if key in f.get("rules", ()):
+                naming.setdefault(f["guard"], []).append(k)
+
+        def function(k: str) -> str:
+            f = funcs[k]
+            return page.drawer(e(k.rpartition("/")[2]), e(clip(f.get("what", "").split("\n")[0], 90)), f'<p class="kin"><a href="{e(c.url("function", k))}">Where it came from, and its tests</a></p>{listing_of(f)}')
+
+        def check(k: str, how: str, whole: bool) -> str:
+            f, mine = checks[k], naming.get(k, [])
+            rest = [x for x in f.get("functions", ()) if x not in mine] if whole else []
+            body = "".join(map(function, mine)) or '<p class="lead">No function of it names this Rule itself.</p>'
+            if rest:
+                body += page.drawer(f"{len(rest)} more functions", "they do not name this Rule", f'<ul class="list">{"".join(c.item("function", x) for x in rest)}</ul>')
+            tests = f'its tests: <code>{e(f["tests"])}</code>' if f.get("tests") else "it has no test file"
+            return page.drawer(c.to("guard", k), e(f"{f.get('name', '')} · {how} · {len(mine)} of its functions name{'s' * (len(mine) == 1)} it"), f'<p class="lead"><code>{e(f.get("path", ""))}</code>, {tests}</p>{body}', whole)
+        own = [k for k, f in checks.items() if key in f.get("rules", ())]
+        also = [k for k, f in checks.items() if k not in own and (key in f.get("also", ()) or k in naming)]
+        other = [x for x in dict.fromkeys(code.CODE_FILE.findall(rule.get("text", ""))) if code.label(x) not in checks]
+        right = "".join(check(k, "its owner line names this Rule", True) for k in own)
+        if also:
+            right += f"<h3>Checks of another owner that name it <small>{len(also)}</small></h3>" + "".join(check(k, "its opening text names this Rule" if key in checks[k].get("also", ()) else "named inside it", False) for k in also)
+        if other:
+            right += f'<h3>Other code its text names <small>{len(other)}</small></h3><ul class="list">{"".join(f"<li><code>{e(x)}</code>{"" if (self.root / x).is_file() else " <span class=gone>missing</span>"}</li>" for x in other)}</ul>'
+        t = SHIPPED["rule"]
+        return (self.missing(c, key) + f'<div class="side"><section><h2>The Rule</h2><div class="text">{prose(rule.get("text", ""))}</div></section>'
+                f'<section><h2>Code that names this Rule</h2>{right or "<p>None. This Rule is kept by judgement.</p>"}</section></div>'
+                + page.drawer("Its parts and links", "what was read from its text", f'<div class="text">{c.fields(t, {k: v for k, v in rule.items() if k != "text"})}</div>'))
+
+    def came_from(self, c: Clone, key: str) -> str:
+        """A function's code, and where it came from: requirement, specification, decisions, commits, tests. Where the trail ends it says so."""
+        f = c.table("function")[key]
+        check = c.table("guard")[f["guard"]]
+        got = code.trail(self.root, f, check, c.table("falsification-record"))
+        ends = '<b class="ends">the trail ends here</b>'
+        asked, planned, decided = [], [], []
+        for who, n, opens, entries in got["rows"]:
+            i = str(n)
+            if opens and c.has("row", i):
+                row = c.to("row", i, c.label(n))
+                asked.append(page.drawer(row, e(c.rows[n].title), f'<div class="text">{c.whole_text("provenance", i)}</div>' if c.has("provenance", i) else f"<p>No words are recorded for it: {ends}.</p>"))
+                planned.append(page.drawer(c.to("plan", i, f"Plan #{i}"), "", f'<div class="text">{c.whole_text("plan", i)}</div>') if c.has("plan", i) else f"<p>{row} has no plan file: {ends}.</p>")
+                if c.has("ruling", i):
+                    decided.append(page.drawer(c.to("ruling", i, f"Rulings of #{i}"), "", f'<div class="text">{c.whole_text("ruling", i)}</div>'))
+            else:
+                where = "which this ledger does not hold" if opens else code.WHOSE[who][1]
+                asked.append(f"<p><b>{code.WHOSE[who][0]}#{i}</b>, {e(where)}. " + ("Its entry in the shipped record is under Decisions.</p>" if entries else f"No shipped record speaks of it: {ends}.</p>"))
+            for rec, title, text in entries:
+                decided.append(page.drawer(e(title) if title else f"#{i} is spoken of", c.to("falsification-record", rec), f'<div class="text">{prose(text)}</div>'))
+        shut = [f"#{n}" for who, n, opens, _ in got["rows"] if not opens]
+        if shut:
+            planned.append(f"<p>{e(', '.join(shut))}: the plan is in that ledger: {ends}.</p>")
+        if not got["rows"]:
+            asked.append(f"<p>Neither this function nor the opening text of its check names a row: {ends}.</p>")
+        elif got["head"]:
+            asked.insert(0, '<p class="lead">This function names no row itself. These are named by the opening text of its check.</p>')
+        decided += [f'<p>Decision record {c.link("decision-record", x)}</p>' for x in f.get("decision-records", ())]
+        if got["installed"]:
+            wrote = f'<p>{e(f["from"])} was installed here. This clone\'s commits say who installed it and not who wrote it.</p>'
+        elif got["commits"]:
+            wrote = f'<ul class="list">{"".join(f"<li>{e(x["subject"])} <small>{e(x["day"])} · {e(x["sha"][:8])}{" · the first commit this clone holds of it: what came before is not here" if x["begins"] else ""}</small></li>" for x in got["commits"])}</ul>'
+        else:
+            wrote = "<p>This clone holds no commit of these lines.</p>"
+        if got["github"]:
+            wrote += f'<p><a href="{e(got["github"])}">The same lines on GitHub at version {e(f["version"])}</a></p>'
+        elif f["from"] != native.OWN:
+            wrote += f'<p class="lead">No link to GitHub: this clone holds no tag of {e(f["from"])} {e(f["version"])} with this same text.</p>'
+        tests = f'<p><code>{e(check.get("tests", ""))}</code></p><ul class="list">{"".join(f"<li>{e(x)} <small>line {n}</small></li>" for x, n in got["tests"])}</ul>' if got["tests"] else f'<p>No test in <code>{e(check["tests"])}</code> uses its name.</p>' if check.get("tests") else "<p>Its check has no test file here.</p>"
+        part = lambda words, items: f'<h3>{words}</h3>{"".join(items) or "<p>None named.</p>"}'
+        names = ", ".join(c.link("rule", x) for x in f.get("rules", ()))
+        about = [("Rules it names", names or "none"), ("Its check", c.to("guard", f["guard"]) + f" <small>{e(check.get('name', ''))}</small>"), ("Its lines", f"<code>{e(check['path'])}</code> {f['line']} to {f['line'] + f['lines'] - 1}")]
+        if f.get("used-by"):
+            about.append(("Used by", ", ".join(c.to("function", x, x.rpartition("/")[2]) for x in f["used-by"])))
+        return (page.facts(about) + f'<div class="side"><section><h2>The code</h2>{listing_of(f)}</section><section><h2>Where it came from</h2>'
+                + part("Requirement: the operator's words", asked) + part("Specification: the plan", planned) + part("Decisions", decided) + f"<h3>Commits</h3>{wrote}<h3>Tests that use its name</h3>{tests}</section></div>")
 
     # ---- forms, and what becomes of them
     def write(self, c: Clone, steps: list[str], sent: dict[str, str]) -> Reply:
@@ -1076,6 +1189,9 @@ textarea{font:inherit;font-size:16px;width:100%;color:var(--ink);background:var(
 pre,blockquote{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px;margin:6px 0}pre{font:13px/1.45 ui-monospace,monospace}blockquote{border-left:4px solid var(--link)}
 code{font:.92em ui-monospace,monospace;background:var(--card);border-radius:3px;padding:0 3px}.wide{overflow-x:auto;margin:8px 0}.wide table{border-collapse:collapse;min-width:min(100%,560px)}.wide td,.wide th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top;overflow-wrap:normal;min-width:5rem}
 .li{padding-left:1.5em;text-indent:-1.5em}.li>span{display:inline-block;min-width:1.5em;text-indent:0;color:var(--dim)}.l1{margin-left:16px}.l2{margin-left:32px}.l3,.l4{margin-left:48px}footer{margin-top:30px;border-top:1px solid var(--line);font-size:.85rem}footer .repo{font-size:.95rem}
+.miss{border:1px solid var(--starved);border-radius:8px;padding:8px 12px;margin:0 0 16px}.miss h3{margin:0 0 4px}.miss ul{margin:4px 0;padding-left:1.2em}.miss li{margin:5px 0;overflow-wrap:anywhere}.ends{color:var(--silent)}
+.side{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}.side>section>h2{display:block;border-bottom:2px solid var(--line);padding-bottom:4px;margin-bottom:8px}.side .in{margin-left:10px}.code{white-space:pre;overflow:auto;max-height:80vh;overflow-wrap:normal}
+@media(min-width:900px){body:has(.side){max-width:1500px}.side{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}}
 """
 JS = """
 function part(p){if(!p)return;const g=p.parentElement;g.querySelectorAll(':scope>.part').forEach(x=>x.hidden=x!==p);
@@ -1267,6 +1383,7 @@ def main(a: list[str], here: Path) -> int:
               f"  The phone must be on the same network. That page is not encrypted: use it on your own network, never a public one.\n"
               f"  If the phone cannot reach it, this computer's firewall may be closing port {at}.", flush=True)
         threading.Thread(target=d.serve_forever, daemon=True).start()
+    threading.Thread(target=code.read_ahead, args=(root,), daemon=True).start()
     print("  Ctrl+C stops it.", flush=True)
     try:
         open_doors[0].serve_forever()

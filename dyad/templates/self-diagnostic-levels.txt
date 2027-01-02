@@ -31,6 +31,7 @@ integration dyad/tests/guards/agent/test_board.py          # scratch repos, a ba
 integration dyad/tests/guards/agent/test_inbox.py          # scratch repos, a bare origin, push through land (#536)
 integration dyad/tests/guards/agent/test_typed_records.py   # temp files and a scratch git repo: the typed records (steward #53)
 integration dyad/tests/test_customize.py   # a scratch git repo: copies of what ships
+integration dyad/tests/test_code_records.py   # an invented clone and a scratch git repo: checks, functions and where they came from (steward #56)
 integration dyad/tests/test_navigator.py   # a scratch git repo, a served port and a fresh clone: the Navigator
 integration dyad/tests/test_project_records.py   # the record library's scratch git repo: the Records view (steward #53)
 integration dyad/tests/test_native_records.py   # an invented system's files and a scratch git repo: the shipped schemas and their readers (steward #53)

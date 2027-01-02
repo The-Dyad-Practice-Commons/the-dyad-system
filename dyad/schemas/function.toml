@@ -1,0 +1,32 @@
+# A function of a check: its code, and the Rules its code names. That it names a Rule does not show that the Rule is kept.
+id = "function"
+type = "record-type"
+title = "Function"
+status = "active"
+area = "how it is built"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #56"
+[stored]                              # kept in a form of its own, and read only
+path = "dyad/guards/<corpus>/<name>.py"
+form = "put together"
+change = "a pull request"
+[stored.from]
+rules = "its code and the comment above it"
+used-by = "the other functions of its check"
+decision-records = "its code and the comment above it"
+
+[fields]
+name = { kind = "text", label = "Name" }
+guard = { kind = "link", label = "Check", to = "guard" }
+what = { kind = "note", label = "What it says of itself" }
+rules = { kind = "list", label = "Rules it names", to = "rule" }
+decision-records = { kind = "list", label = "Decision records it names", to = "decision-record" }
+helper = { kind = "yes/no", label = "Names no Rule and helps others of its check" }
+used-by = { kind = "list", label = "Functions of its check that use its name", to = "function" }
+line = { kind = "number", label = "First line" }
+lines = { kind = "number", label = "Lines" }
+code = { kind = "note", label = "Code" }
+from = { kind = "text", label = "Comes from" }
+version = { kind = "text", label = "Its version" }

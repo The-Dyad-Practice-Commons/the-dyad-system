@@ -1,0 +1,36 @@
+# A check: one module that reads one kind of thing and refuses what is wrong. Its code is read as text and never run to be shown.
+id = "guard"
+type = "record-type"
+title = "Check"
+status = "active"
+area = "how it is built"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #56"
+[stored]                              # kept in a form of its own, and read only
+path = "dyad/guards/<corpus>/<name>.py"
+form = "put together"
+change = "a pull request"
+[stored.from]
+name = "its `NAME`"
+entity = "its `ENTITY`"
+owner = "its `OWNER`"
+rules = "its `OWNER`"
+also = "its opening text"
+what = "its opening text"
+functions = "its code"
+tests = "the mapping of a check to its tests"
+
+[fields]
+name = { kind = "text", label = "What it checks" }
+entity = { kind = "text", label = "Kind" }
+owner = { kind = "text", label = "Owner, in its own words" }
+rules = { kind = "list", label = "Rules its owner line names", to = "rule" }
+also = { kind = "list", label = "Other Rules its opening text names", to = "rule" }
+what = { kind = "note", label = "What it says of itself" }
+functions = { kind = "list", label = "Its functions", to = "function" }
+path = { kind = "text", label = "File" }
+tests = { kind = "text", label = "Its tests" }
+from = { kind = "text", label = "Comes from" }
+version = { kind = "text", label = "Its version" }

@@ -153,6 +153,12 @@ def script(name: str):
     return dyadlib.load_module(dyadlib.PKG / "scripts" / f"{name}.py", f"dyad_native_{name}")
 
 
+def code():
+    """The module that reads the checks as text. It builds on this one, so it is loaded at use."""
+    import code_records
+    return code_records
+
+
 def core_of(root: Path) -> Path | None:
     """The core's tree in the clone at `root`, None where it holds none."""
     return root / "dyad" if (root / "dyad" / "VERSION").is_file() else None
@@ -178,7 +184,7 @@ class Shelf(dict):
         try:
             fields = got() if callable(got) else got
         except (ValueError, KeyError, TypeError, AttributeError, IndexError, OSError) as x:
-            fields = dict.fromkeys(("text", "description"), f"It is not in the form this core reads: {type(x).__name__}.") | {"name": name}
+            fields = dict.fromkeys(("text", "description", "what"), f"It is not in the form this core reads: {type(x).__name__}.") | {"name": name}
         self[key] = {**fields, "from": home, "version": version}
 
     def put_file(self, p: Path, got, name: str = "") -> None:
@@ -222,6 +228,22 @@ BOOK = re.compile(r"(?:playbooks|runbooks)/([a-z0-9-]+)\.md")
 GUARD_FILE = re.compile(r"\b((?:dyad|crafts/[a-z0-9-]+)/guards/[\w/]+\.py)\b")
 
 
+def rule_paths(root: Path) -> list[tuple[Path, int | None]]:
+    """(a Rule's file, its number) of the core's Rules, then each craft's and this system's own, which have none."""
+    core = [(p, n) for n, p in sorted(dyadlib.rule_files(core_of(root)).items())] if core_of(root) else []
+    h = host(root)
+    own = [d / "rules" for n, _, d in parts(root) if n != dyadlib.CORE_CRAFT] + [h / "rules"] * bool(h)
+    return core + [(p, None) for d in own for p in listed(d)]
+
+
+def rule_names(root: Path) -> dict[tuple[str, str], str]:
+    """{(whose Rule, its name): its key}, no Rule read."""
+    out = Shelf(root)
+    for p, n in rule_paths(root):
+        out.put_file(p, {}, f"Rule-{n}" if n else "")
+    return out.at
+
+
 def rules(root: Path) -> Shelf:
     g, refs, out = guard("rules"), guard("references"), Shelf(root)
     def fields(p: Path, number: int | None = None) -> dict:
@@ -230,12 +252,9 @@ def rules(root: Path) -> Shelf:
         return {"number": number, "name": title.partition(": ")[2] or title, "intent": g._line_after(text, "**Intent:**"), "target": g._line_after(text, "**Target:**"), "boundaries": part(text, "Boundaries"),
                 "conditions": part(text, "Conditions"), "set": next((l[4:].strip() for l in text.splitlines() if l.startswith("Set:")), ""), "rules": [k for k in rule_keys(text) if k != f"Rule-{number}"],
                 "records": sorted(once(Path(x).stem for x in refs._PROVENANCE.findall(text)), key=lambda x: not x.startswith(f"rule-{number}-")), "play-books": once(re.findall(r"playbooks/([a-z0-9-]+)\.md", text)), "decision-records": guard("dmc").citations(text) + re.findall(r"dmc/([a-z0-9-]+)\.jsonld", text),
-                "changed-by": once(f"{who + ' ' if who else ''}#{n}" for who, n in CHANGED.findall(part(text, "Provenance"))), "guards": once(GUARD_FILE.findall(text)), "text": text}
-    for n, p in sorted(dyadlib.rule_files(core_of(root)).items()) if core_of(root) else []:
-        out.put_file(p, lambda p=p, n=n: fields(p, n), f"Rule-{n}")
-    for d in [*(d / "rules" for n, _, d in parts(root) if n != dyadlib.CORE_CRAFT), *([h / "rules"] if (h := host(root)) else [])]:
-        for p in listed(d):
-            out.put_file(p, lambda p=p: fields(p))
+                "changed-by": once(f"{who + ' ' if who else ''}#{n}" for who, n in CHANGED.findall(part(text, "Provenance"))), "guards": once(code().label(x) for x in GUARD_FILE.findall(text)), "text": text}
+    for p, n in rule_paths(root):
+        out.put_file(p, lambda p=p, n=n: fields(p, n), f"Rule-{n}" if n else "")
     return out
 
 
@@ -433,7 +452,7 @@ def releases(root: Path) -> dict[str, dict]:
                 if (x := rel.parse_entry(e, gate)) and rel.TAG_RE.fullmatch(x[0]):
                     f = one(x[0]); f["rows"].append(f"#{r['id']}"); f["answered"].append(e)
                     f |= {"commit": f.get("commit") or x[1], "archive": f.get("archive") or x[2], "state": f["state"] if f["state"] == "published" else "cut"}
-    installed = set(installations(root))                              # a part this system only runs is not this system's to release
+    installed = installed_here(root)                              # a part this system only runs is not this system's to release
     for name, v in [*((n, v) for n, v in live.items() if n not in installed), *([("", version)] if version else [])]:
         if re.fullmatch(r"\d+\.\d+\.\d+", v) and (f := one(tag_of(name, v)))["state"] == "planned":
             f["state"] = "ready"
@@ -474,12 +493,20 @@ def bundles(root: Path) -> dict[str, dict]:
 
 def crafts(root: Path) -> dict[str, dict]:
     g, out = dyadlib.load_guard("craft", "crafts"), {}
-    have, got = installations(root), set(releases(root))
+    have, got = installed_here(root), set(releases(root))
     for name, version, d in parts(root):
         p = g.parse(d)
         out[name] = {"name": name, "version": version, "requires": p["requires"].split(), "seeds": p["seeds"].split(), "holds": [x for x in g.DIRS if p[x]],
                      "release": t if (t := tag_of(name, version)) in got else "", "installed": name if name in have else ""}
     return out
+
+
+def installed_here(root: Path) -> set[str]:
+    """The parts this system installed and did not write, by its craft registry."""
+    try:
+        return set(script("craft").registry_rows(root))
+    except (OSError, ValueError, KeyError):
+        return set()
 
 
 def installations(root: Path) -> dict[str, dict]:
@@ -500,6 +527,7 @@ READERS = {"unit": lambda root: positions(root)[0], "area": lambda root: positio
            "incident": incidents, "audit": audits,
            "rule": rules, "play-book": playbooks, "run-book": runbooks, "command": commands, "decision-record": decisions, "falsification-record": falsified, "term": terms, "preference": preferences,
            "change-log-row": changelog, "event": events, "ops-script": ops_scripts,
+           "guard": lambda root: code().guards(root), "function": lambda root: code().functions(root),
            "release": releases, "release-plan": release_plans, "bundle": bundles, "craft": crafts, "installation": installations}
 INVARIANTS = [("reader-names-are-schema-names", lambda: all(map(lib.schema_name, READERS)))]   # crafts/syseng/rules/invariants.md
 

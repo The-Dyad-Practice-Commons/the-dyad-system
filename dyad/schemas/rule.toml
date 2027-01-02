@@ -32,7 +32,7 @@ records = { kind = "list", label = "Its falsification record, then others it nam
 play-books = { kind = "list", label = "Play-books it names", to = "play-book" }
 decision-records = { kind = "list", label = "Decision records it names", to = "decision-record" }
 changed-by = { kind = "list", label = "Work that changed it" }
-guards = { kind = "list", label = "Guards it names" }
+guards = { kind = "list", label = "Checks it names", to = "guard" }
 text = { kind = "note", label = "The rule" }
 from = { kind = "text", label = "Comes from" }
 version = { kind = "text", label = "Its version" }
