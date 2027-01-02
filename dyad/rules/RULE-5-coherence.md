@@ -37,6 +37,6 @@ gives inference its handle (Boundaries name the neighbours). Sweeps are recorded
 `agent-corpus/audits/`.
 
 ## Provenance
-Operator rule, 2026-09-12. Falsified; see `../falsification/rules/rule-5-coherence.md`.
+Its history is in its falsification record: `../falsification/rules/rule-5-coherence.md`.
 
 Set: System Requirements.

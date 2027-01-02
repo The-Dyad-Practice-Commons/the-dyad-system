@@ -31,7 +31,7 @@ through the home — and dyad and solo say who is present, never what a unit doe
 
 | term | definition | owner | used by |
 |------|------------|-------|---------|
-| Operator | the human party of the dyad; the sole disposer; lowercase in prose (#553), the term cell kept as the sysarch schema projector reads it | frame | 2 3 4 5 6 |
+| Operator | the human party of the dyad; the sole disposer; lowercase in prose (#553), the term cell kept as the sysarch schema projector reads it | frame | 2 3 4 5 |
 | Agent | the model party of the dyad; the sole proposer; lowercase in prose (#553), the term cell kept as the sysarch schema projector reads it | frame | 1 2 3 4 5 6 |
 | Agent Rule | a Rule in `dyad/rules/`; the set Rules 4, 5 and 6 govern | 4 | 4 5 6 |
 | Tended Rule | an operator-tended rule in `workstation-corpus/rules/` or a Tended craft's `rules/` governing the craft or host, never the dyad's process; a separately contained set | 4 | 4 5 8 |
@@ -170,7 +170,7 @@ through the home — and dyad and solo say who is present, never what a unit doe
 | unpair | the operator's act of ceasing to attend a unit, by removing it from `paired-units`: the unit becomes a solo, a question already asked keeping the route the board recorded for it (#553) | 16 | 16 |
 | holder | the harness session that holds a unit now, as the presence file's optional `holder` line records it from `CLAUDE_CODE_SESSION_ID` beside `host`, written by `touch()` and never typed; what the process says, never proven; holder history is git's (#294, #295) | 16 | 16 |
 | relayed prompt | an operator prompt carried to a session by another agent and entered verbatim as the receiving row's `prompt` entry with the note `relayed via <session>` (`--relayed-via`; given with `--said` it notes a relayed disposition's entry the same way, #422): the operator's words, carrying no disposition; within one dyad system it opens a row as a prompt does, across systems it is an intake's enhancement shape (#34, #253 R29) | 3 | 3 |
-| party | who acts in the dyad: the operator (the human party, the sole disposer) or the agent (the sole proposer); the countersign model's third kind, an executor — in the dyad an automaton (#556), which decides nothing and so disposes nothing | 2 | 2 3 8 14 18 19 |
+| party | who acts in the dyad: the operator (the human party, the sole disposer) or the agent (the sole proposer); the countersign model's third kind, an executor — in the dyad an automaton (#556), which decides nothing and so disposes nothing | 2 | 2 3 14 18 19 |
 | mode | how a row was opened: `implicit` (an accreted row, born `open` under another row's plan-`Y`) or `explicit` (every other row), never which Done closes it (#585); the row's optional field (Rule-16), absent meaning explicit; the countersign model's countersign mode, whose third value, automatic, the dyad does not realize | 3 | 3 16 |
 | explicit mode | every row that is not an accreted row born `open` under another row's plan-`Y`: a carried `backlog` row included | 3 | 2 3 |
 | implicit mode | opened in advance by a mandate: an accreted row born under the mandate's plan-`Y`, asking no plan question of its own | 3 | 3 |

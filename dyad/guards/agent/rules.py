@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Agent Rule guard (entity `rule`, agent corpus; Rule-4 owns the check, placed per Rule-11 property 1). Kernel: Python 3.12+.
 Per Agent Rule: **Intent:** exactly 1 (5a; imperative mood 5b is inference), **Target:** exactly 1
-(5c), bullets under ## Boundaries >= 1 (5d), bullets under ## Conditions >= 1 (5e).
+(5c), bullets under ## Boundaries >= 1 (5d), bullets under ## Conditions >= 1 (5e); and `## Provenance`, once, holding one
+line that names the Rule's record and its `Set:` line, so no history is loaded with a Rule (steward #55). That the record
+exists is `references.py`'s (`rule.provenance->record`).
   rules.py [repo-root]
 """
-import sys
+import re, sys
 if sys.version_info < (3, 12):
     sys.exit("rules.py: Python 3.12+ required")
 from pathlib import Path
@@ -16,6 +18,7 @@ NAME, OWNER = "Agent Rule block", "Rule-4"
 # The countable block (Rule-4 Criteria): field -> (min, max); None = unbounded. check() reads it.
 BLOCK: dict[str, tuple[int, int | None]] = {"intent": (1, 1), "target": (1, 1), "boundaries": (1, None), "conditions": (1, None)}
 FIELDS = tuple(BLOCK)
+HISTORY = re.compile(r"Its history is in its falsification record: `\.\./falsification/rules/[a-z0-9-]+\.md`\.")   # the section's one line
 INVARIANTS = [("block-counts-positive", lambda: all(lo >= 1 and (hi is None or hi >= lo) for lo, hi in BLOCK.values()) and FIELDS == tuple(BLOCK)),   # crafts/syseng/rules/invariants.md
               ("block-is-the-four-parts", lambda: FIELDS == ("intent", "target", "boundaries", "conditions"))]   # Rule-4 Criteria 1-4, in order (#203)
 
@@ -41,7 +44,16 @@ def check(name: str, text: str) -> list[str]:
         what = f"{k.capitalize()} count" if hi == 1 else f"{k.capitalize()} bullets"
         if c[k] < lo or (hi is not None and c[k] > hi):
             fails.append(f"FAIL [rule-4] {name}: {what} {c[k]} (want {lo if hi == lo else f'>={lo}'})")
-    return fails
+    return fails + check_provenance(name, text)
+
+def check_provenance(name: str, text: str) -> list[str]:
+    """`## Provenance` occurs once and holds the `HISTORY` line, then the `Set:` line, and nothing else."""
+    parts = re.split(r"^## Provenance\n", text, flags=re.M)
+    lines = [l for l in re.split(r"^## ", parts[1], flags=re.M)[0].splitlines() if l.strip()] if len(parts) == 2 else []
+    if len(lines) == 2 and HISTORY.fullmatch(lines[0]) and lines[1].startswith("Set: "):
+        return []
+    return [f"FAIL [rule-4] {name}: `## Provenance` must be one line, \"Its history is in its falsification record: `../falsification/rules/<record>.md`.\", and "
+            "the `Set:` line; write the history of a change in the record"]
 
 def check_rules(pkg: Path = dyadlib.PKG) -> tuple[list[str], list[str]]:
     """(ok lines, failures) over every Rule file of `pkg`."""

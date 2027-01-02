@@ -45,7 +45,8 @@ check.
   Notice tab holds what the records say about the units together: the solos to look at, late mail and the boxes nobody
   reads. The home and every area publish their own from the file, as a private page: the home's is the whole system, an
   area's its own domain, the units under it and their rows, made by `dyad project operation --unit <name>` (#46). It
-  reads the ledger alone, it does not refresh itself, and it holds no `Y`: you answer in chat.
+  reads the ledger alone, it does not refresh itself, and it holds no `Y`: you answer in chat. It is your copy for a
+  phone. At your computer the Navigator (§13) shows the same views live, and every record behind them.
 - **Work by project** (steward d-work #45). A row may name its project: another row, by number (`dyad dwork new …
   --project <id>`, changed with `dyad dwork state <id> <state> --project <id>|none` until the row is finished). The page
   then groups Rows, and each unit's open work, by project first, those with something on you at the top, and *Ungrouped*
@@ -513,3 +514,33 @@ criteria it decides by (D1–D5):
    kept in your central repository (or `preferences-corpus/ATTENTION.md`, which is public). Every other record names a
    goal by its id, `G<n>`. Each weekly grooming shows your goals' review dates and how many recommendations you took
    up, by goal: a proxy for the strategy, not a measure of your attention.
+
+## 13. The Navigator (steward d-work #54)
+The Navigator is every record of your system as one live page on your own computer. It comes with the core.
+- **Start it.** In a terminal, enter the folder of your clone and run `./dyad/bin/dyad navigator`. Open the whole address it
+  prints: its key is new at each start, and is what lets your browser edit. Ctrl+C stops it. To look, it needs Python 3.12
+  and nothing else to install. Only you start it: no unit does, and nothing does at boot.
+- **Is it up to date?** The top of each page says when your clone last looked for newer work, and how far behind it was. **Get
+  newer work** looks again and brings it in, when your clone has nothing of its own waiting to be sent.
+- **Find your way.** It opens on the work that is not finished, what waits on you first. The search takes a number, a word of a
+  title, a plan or your own words. Open a row for its plan, your words and its links, both ways. The tabs are the Operation
+  Dashboard's views. **All records** is everything the repository holds, and **Every schema** there says what each kind of record is.
+- **Another system, or your phone.** `--repo <its clone>` reads another clone from outside, an older one too. It edits none of its
+  records and runs none of its code. `--phone` opens the page to your home network; use it on your own network alone.
+- **What it may edit: the records of your own types**, and your types and views. Rows, plans, the board and the system's other
+  records are only read there, and a `Y` is given in chat. Open a record and choose **Edit**. Each save is checked, and is one commit
+  in your clone; what cannot stand is refused with the reason at its field, and what you typed stays. A save needs two
+  packages, and your name and email in git's settings (`git config --global user.name` and `user.email`). Without them it is refused,
+  with what is missing named. Nothing is deleted: a record is archived.
+- **Send it.** A save stays on your computer until you open **saved, not sent** and press **Send**. It uses your own git sign-in, runs
+  the clone's checks first, and never forces. If others sent work first, it says so and what to run. A change to a type or a
+  view in use becomes a branch of its own, and reaches `main` by a pull request you answer.
+- **Make it yours.** `./dyad/bin/dyad navigator customize <name>` copies a shipped tab, or the example type or view, into your system's own
+  folder. Run it with any other word to see the names. Yours is used in place of the shipped one, and an upgrade never
+  touches it: the Navigator says, when it starts, that the shipped one has changed since. The link *The shipped pages alone*, at the
+  foot of each page, shows the page without your changes.
+  - **A surface** is one tab, and one Python file, such as `units`. `dyad/templates/surface.md` is the published page on it: what it
+    is given, what it may call, and what will not change without notice. It is code, so it reaches `main` by a pull request.
+  - **A type** says what your own records hold, and **a view** which of them and which fields a page shows. Each is one TOML file,
+    copied as a draft: `garden-plot` and `weekly-check` are the examples. `./dyad/bin/dyad record type-from <file>` makes a first draft
+    of a type from a TOML file you have. A draft is used by nothing until you make it active.

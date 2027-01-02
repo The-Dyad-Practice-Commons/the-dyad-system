@@ -189,3 +189,11 @@ its play-book's, and `dmc:term-home`'s second layer says so. The rows `cabinet` 
 craft's; Rule-16 reads each correctly. No term is added, removed or redefined.
 
 Disposition: see the steward ledger, d-work #50.
+
+## The Provenance text of Rule-6, moved here unchanged (steward d-work #55)
+Paths in it are written from `dyad/rules/`.
+
+Operator rule, 2026-09-12. Falsified; see `../falsification/rules/rule-6-vocabulary.md`. Mechanisms names `.github/workflows/dyad-package.yml` and its step in place of `dyad-vocabulary.yml` 2026-10-26 (d-work #477, C4
+of #473): the four guard wrappers became steps of one CI job, same guards, same triggers, still detecting; see the same
+record, amendment #477. Mechanisms names corroboration's `check` step in place of the CI job's own step 2026-11-03 (d-work #564): the job's steps became one command,
+`dyad check --corroborate`, same guard, still detecting; see `../falsification/rules/rule-14-system-infrastructure.md`, amendment #564.

@@ -30,6 +30,8 @@ Each Rule, immediately after its title:
 4. `## Conditions (triggers)` — one or more bullets naming when the Rule applies (5e).
 Clarity (criteria 1–4 of the operator's prompt) and the imperative mood (5b) are judged by
 inference at falsification time; counts (5a, 5c, 5d, 5e) are checked mechanically.
+Each Rule's `## Provenance` section is one line naming its falsification record, then its `Set:` line: who changed what,
+when and why is written in the record, never in the Rule (checked; steward #55).
 
 ## Mechanisms
 Rule-4 owns `dyad/guards/agent/rules.py` (agent zone; placed per Rule-11 property 1) and its workflow wrapper
@@ -37,9 +39,6 @@ Rule-4 owns `dyad/guards/agent/rules.py` (agent zone; placed per Rule-11 propert
 is a file like the others).
 
 ## Provenance
-Operator rule, 2026-09-12. Falsified; see `../falsification/rules/rule-4-integrity.md`. Mechanisms names `.github/workflows/dyad-package.yml` and its step in place of `dyad-rule-integrity.yml` 2026-10-26 (d-work #477, C4
-of #473): the four guard wrappers became steps of one CI job, same guards, same triggers, still detecting; see the same
-record, amendment #477. Mechanisms names corroboration's `check` step in place of the CI job's own step 2026-11-03 (d-work #564): the job's steps became one command,
-`dyad check --corroborate`, same guard, still detecting; see `../falsification/rules/rule-14-system-infrastructure.md`, amendment #564.
+Its history is in its falsification record: `../falsification/rules/rule-4-integrity.md`.
 
 Set: System Requirements.

@@ -220,7 +220,8 @@ class PortPlaybookTests(unittest.TestCase):
         self.assertEqual(heads, ["Parameter", "Trigger", "Steps", "Question", "Evidence"])
         self.assertEqual(set(re.findall(r"dmc:([a-z0-9-]+)", text)), {"port-direction", "port-diff", "port-row"})
         steps = next(t for h, t in dyadlib.tables(text) if h[0] == "direction")
-        self.assertEqual([r[0] for r in steps], ["forward"] * 5 + ["diff", "back", "back"])
+        self.assertEqual([r[0] for r in steps], ["forward"] * 6 + ["diff", "back", "back"])
+        self.assertIn("Navigator", steps[5][2]); self.assertIn("`dyad/playbooks/first-boot.md` step 6", steps[5][2])   # steward #54
         self.assertTrue({r[3] for r in steps} <= {"read-only", "reversible", "clerical"}, steps)
         for s in PORT_STEPS:
             self.assertIn(f"`{s}`", text, s)
@@ -450,6 +451,8 @@ class FirstBootPlaybookTests(unittest.TestCase):
     def test_playbook_cites_its_runbook_and_records(self):
         text = FIRST_BOOT_PLAYBOOK.read_text()
         self.assertIn("dyad/runbooks/first-boot.md", text)
+        last = text.partition("\n6. ")[2].partition("\n## ")[0]                                    # steward #54: it ends by showing the Navigator
+        self.assertIn("`./dyad/bin/dyad navigator`", last); self.assertNotIn("\n7. ", text); self.assertIn(("navigator", None), dyadlib.CLI)
         for rec in sorted(set(re.findall(r"dmc:([a-z][a-z0-9-]*)", text))):
             self.assertTrue((PKG / "dmc" / f"{rec}.jsonld").is_file(), rec)
     def test_runbook_parses_into_the_steps(self):

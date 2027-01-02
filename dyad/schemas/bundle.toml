@@ -1,0 +1,23 @@
+# The bundle: every part of the distribution at one set of numbers.
+id = "bundle"
+type = "record-type"
+title = "Bundle"
+status = "active"
+area = "how it is built"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "BUNDLE.md"
+form = "table"
+change = "a pull request"
+entity = "bundle"
+
+[fields]
+name = { kind = "text", label = "Name" }
+version = { kind = "text", label = "Number" }
+components = { kind = "table", label = "Its parts" }
+crafts = { kind = "list", label = "Parts as they are here", to = "craft" }
+releases = { kind = "list", label = "Releases of its parts", to = "release" }
+text = { kind = "note", label = "Its file" }

@@ -25,6 +25,7 @@ An Operator prompt in the system where the step runs; its direction is `dmc:port
 | forward | 3 | `guards`: `dyad check --guards` exits 0 on the kernel alone (Rule-14 property 3) | read-only | receiving |
 | forward | 4 | the install's change-log row, as `host-install.md` states; each PR cites that system's own d-work | clerical | receiving |
 | forward | 5 | `retire`: `dyad craft retire <CRAFT>`, when the install or `dyad craft list` says a craft is folded into the core, or the operator gives one up; in the crafts' PR, after the core's | reversible | receiving |
+| forward | 6 | once, in the reply that says the upgrade is on `main`: the Navigator's command and what its page shows, in the words of `dyad/playbooks/first-boot.md` step 6; the unit starts nothing | read-only | receiving |
 | diff | 1 | `diff`: `dyad craft diff <CRAFT> --against <SRC>`; its result is `dmc:port-diff` | read-only | receiving |
 | back | 1 | `patch`: `dyad craft diff <CRAFT> --against <SRC> --patch > <CRAFT>.patch` | read-only | receiving |
 | back | 2 | `port`: `git apply <PATCH>` on a branch from `main`, the row opened by `dmc:port-row` (`--relayed-via <system>-<row>`) | reversible | authoring |

@@ -137,52 +137,6 @@ carry the operator's git identity and the platform cannot distinguish proposer f
 workflow wrapper in the infra zone — a dependency on Rule-1, not an overlap (A1).
 
 ## Provenance
-Craft invariant `bond:no-self-ratify` (dyad-bond). Falsified 2026-09-12; see
-`../falsification/rules/rule-2-no-self-ratify.md`. Binding gains one sentence on the batch
-counter-prompt (Rule-3) 2026-09-15 (d-work #17); see `../falsification/rules/rules-2-3-batch-disposition.md`.
-Binding gains the mandate clause 2026-10-14 (d-work #290): a batch `Y` had been found to compress
-73 questions and remove no authorizations at all, so the operator asked for a disposition that
-supersedes the individual ones — which Binding's first sentence forbade in so many words, since a
-row accreted after the question was asked is named by no question; the clause states what a plan-`Y`
-may bind to instead, and the list of what it may never bind to; see
-`../falsification/rules/rule-2-no-self-ratify.md`, amendment #290. Not ratification gains the
-events-only commit 2026-10-25 (d-work #438): a standing health check's events, each a read-only
-command's observation, needed a row, a PR and the full suite to reach `main`, and the operator asked
-why monitoring should have a row at all; an observation passes the test the ledger-only bullet
-already states — it records, never decides — and only events of read-only commands do; see
-`../falsification/rules/rule-2-no-self-ratify.md`, amendment #438. Binding cites the evidence block by its
-sha256 and its brief form 2026-10-26 (d-work #476, child C3 of #473): a pasted block was read in full at every
-merge (267 lines on that day; the brief form 140, its standing warnings kept), while its sha256 already covered every
-line and the operator could re-run it; see
-`../falsification/rules/rule-2-no-self-ratify.md`, amendment #476. Enforcement names its three mechanical checks 2026-10-31 (d-work #543):
-it said "one mechanical fence" after #541 had added a merge guard that names this Rule its owner and #532 a merge
-verb that refuses an unbound merge, so a guard claimed an owner whose text denied having one; see the same record,
-amendment #543. Binding's never-accretable list lets a release go under the release gate 2026-11-01 (d-work #545): the
-chat release question after a done-`Y` that had verified the very bytes of the cut added no information, while the
-hosting approval, the one input no agent can forge, stays; see the same record, amendment #545. Enforcement names the automaton as execution 2026-11-02 (d-work #556): it executes the merges a
-recorded done-`Y` names, through the merge verb, and decides nothing; see the same record, amendment #556. Binding's
-after-merge check is corroboration where the merge ran 2026-11-03 (d-work #564): the automaton's merges started no hosted CI; see
-`../falsification/rules/rule-14-system-infrastructure.md`, amendment #564. Operator and agent are lowercase in prose and done-`Y` replaces Done-`Y`, 2026-11-02
-(d-work #553): the dyad-native terms; see `../falsification/rules/rule-6-vocabulary.md`, amendment #553 (part D). Binding's mandate clause gains the play-book that prescribes a class of row
-2026-11-04 (d-work #574): the plan-`Y` that ran the incident-hardening play-book had already answered for the fence rows
-that play-book prescribes, and they were asked again; the never-accretable list is unchanged; see the same record,
-amendment #574. Binding's first bullet names the rows a done-`Y` retires 2026-11-04 (d-work #585, absorbing #574
-revision 3): a delivered row's report retires rows the operator had been asked about again in the retirement form; see
-`../falsification/rules/rule-3-d-work.md`, amendment #585. Binding gains the precedent's scope 2026-11-09 (d-work #649):
-admission refused every case of a record when any of its consequences held a ratifying word, so a release class that
-only sets the number a release question shows, and a new plan that only asks one, were refused with the outcomes that
-skip a question; the line is drawn by what a wrong match costs, declared per outcome; see the same record, amendment
-#649. Binding names the third authority preference, `hardening-mandate`, 2026-11-12 (d-work #692); see
-`../falsification/rules/rule-3-d-work.md`, amendment #692. Not ratification gains the attention-ledger write 2026-11-14
-(d-work #703): the operator asked whether logging to the ledger needs a disposition, reading the registration as one
-carried forward; a write records and never decides, and a registration is setup; see the same record, amendment #703. Binding names the fourth authority preference, `attention-mandate`,
-2026-11-14 (d-work #707); see `../falsification/rules/rule-3-d-work.md`, amendment #707. Binding names the fifth authority preference,
-`calendar-mandate`, 2026-11-17 (d-work #749): the operator asked the home to manage the operator's calendar, and every
-calendar write was its own question; the mandate carries writes that reach no one else; see the same Rule's record,
-`../falsification/rules/rule-2-no-self-ratify.md`, amendment #749. Binding names the sixth authority
-preference, `plan-mandate`, 2027-01-01 (steward d-work #43): an accepted intent was asked about a second time in its plan
-question; see `../falsification/rules/rule-3-d-work.md`, amendment steward #43.
-Not ratification, Enforcement and its automaton name the records-only commit 2027-01-02 (steward d-work #53): the operator edits
-records in the repository, and accepting such an edit had no class of commit; see the same record, amendment steward #53.
+Its history is in its falsification record: `../falsification/rules/rule-2-no-self-ratify.md`.
 
 Set: System Requirements.

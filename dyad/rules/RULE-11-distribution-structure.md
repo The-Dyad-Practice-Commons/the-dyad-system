@@ -191,59 +191,6 @@ declaration with neither citation nor `PURPOSE` — runs with or without `BUNDLE
 declaration as text, never executing it.
 
 ## Provenance
-Operator rule, 2026-09-13 (Architecture Rule 1). Falsified; see
-`../falsification/rules/rule-11-distribution-structure.md`. Reframed 2026-09-14 (#154, per #153
-revision 2): the package is the core craft; properties bind every craft. One distribution code path,
-the craft guard, `crafts/REGISTRY.md`: 2026-09-14 (#156, attacks A8–A18). Design clauses (p1's
-craft/instance lists, p3's mechanism, p4's archive shape, the entrypoint shape) moved to
-`crafts/sysarch/rules/distribution.md` 2026-09-14 (#160); the kernel stays here. Implementation
-clauses (p5's determinism and idempotence, p6's discipline) moved to `crafts/syseng/rules/idempotence.md`
-and `crafts/syseng/rules/determinism.md` 2026-09-14 (#162); one-line stubs keep the data and the
-check here; the runner's invariant pass is named in Enforcement. Property 2 gains one sentence,
-`MANIFEST.md` `seeds:` (advisory instance-seed mapping; never written by install) 2026-09-14 (#180).
-Property 7 added, property 4 reprefixed (#196, d-work #21): the core craft's tag gains the
-`dyad-operator-` prefix it lacked, freeing the unprefixed `vX.Y.Z` for a new bundle release naming
-the whole distribution — `v0.3.1`, `v0.3.2`, `v0.4.0` predate this and stay core-only tags, cut
-under the superseded convention, never retagged (tags do not move). See
-`../falsification/rules/rule-11-distribution-structure.md`, amendment #196. Property 4 gains its
-converse and the drift guard 2026-09-18 (d-work #91); see the same record, amendment #91. Property
-2 gains the craft-contribution sentence 2026-09-20 (d-work #100, per #101's survivor); see the same
-record, amendment #100. Ratification events gains the release-batch form 2026-09-21 (d-work #106):
-several tags whose content one d-work's own done-`Y` already verified, each already named
-individually beforehand — split from destructive's unconditional one-per-question rule, which
-rested on a different, unaffected basis; see the same record, amendment #106. Property 2 gains the
-bundled craft 2026-09-22 (d-work #114): four core Agent Rules cite `crafts/sysadmin/` by path while
-the core release shipped without it, and a core-only install of `main` was red; see the same
-record, amendment #114. Property 7 gains the unreleased-craft sentence 2026-09-24 (d-work #156):
-adding any new craft had no order satisfying both Rule-1 (one zone per PR) and the bundle guard; see
-the same record, amendment #156 (2026-09-24). Property 2 gains the core's registry row 2026-10-01
-(d-work #199, node N5 for backlog row #176): an operating system's push gate ran the core's whole
-suite over a tree it had installed unmodified, and only a recorded sha can show that it is; see the
-same record, amendment #199. Property 7 gains the released-craft sentence 2026-10-07 (d-work #230,
-row #170): changing a released craft needs a craft-zone `VERSION` bump and an infra-zone row, and no
-order landed both; see the same record, amendment #230. Property 7 gains the departed-craft sentence 2026-10-25 (d-work #423):
-renaming a released craft (#417, `cos` → `cabinet`) needs a craft-zone move and an infra-zone row removal, and the
-bundle guard failed each one alone; see the same record, amendment #423. Property 2 gains the
-two grounds for a bundled craft 2026-10-27 (d-work #504): core Rules cited four crafts by path and only
-one declared itself bundled, so a core-only install shipped Rules citing three crafts it did not carry,
-and the one reason written down named a symptom of the system's purpose rather than the purpose; see
-the same record, amendment #504. Property 7 gains the untagged-row sentence 2026-10-29 (d-work #481, mandate
-#527): a row naming a version no tag held pinned `VERSION`, since any bump past it failed and Rule-1 forbade the row's
-fix in the same PR, the version/zone face of mode M one state further (incident row 216); see the same record,
-amendment #481. Ratification events gains the release gate 2026-11-01 (d-work #545): a release
-d-work's done-`Y` had already verified the bytes of the cut, so the chat question after it was a second ask of the same
-decision, while the hosting approval stays as the authentication no agent can forge; see the same record, amendment
-#545. Operator and agent are lowercase in prose and done-`Y` replaces Done-`Y`, 2026-11-02
-(d-work #553): the dyad-native terms; see `../falsification/rules/rule-6-vocabulary.md`, amendment #553 (part D). Property 2 states the
-one table every `dyad` form is read through 2026-11-05 (d-work #606, stating #592's gate); see
-`../falsification/rules/rule-3-d-work.md`, amendment #606. Property 2's purpose ground is judged on the craft's own tree, and the identity record's
-path is corrected, 2026-11-10 (d-work #663): with no evidence named, a bundling decision had been left to wait on an
-instance event, season 1's episode 0 (#514); see
-`../falsification/rules/rule-11-distribution-structure.md`, amendment #663. Property 1 gains the craft's licence at its
-root 2026-12-08 (steward d-work #19): an archive or install of one craft carried no licence text, the 0BSD grant staying
-at a repository root the receiving system never sees; see the same record, amendment steward #19. Property 2 gains
-the harness-settings advisory 2026-12-09 (steward d-work #39): an operator's grant of the doorbell's tool, given on a
-session's card, was lost at each cloud container reset; see the same record, amendment steward #39. Property 2 gains the folded craft
-and its retirement 2027-01-02 (steward d-work #50): the cabinet craft entered the core; see the same record, amendment steward #50.
+Its history is in its falsification record: `../falsification/rules/rule-11-distribution-structure.md`.
 
 Set: System Requirements (kernel; content: crafts/sysarch/rules/distribution.md, crafts/syseng/rules/idempotence.md, crafts/syseng/rules/determinism.md).

@@ -245,3 +245,39 @@ This Rule's sentence changes with Rule-14's (Enforcement's alarm comes at the ne
 in `rule-14-system-infrastructure.md`, amendment #617.
 
 Disposition: see ledger #617.
+
+## The Provenance text of Rule-7, moved here unchanged (steward d-work #55)
+Paths in it are written from `dyad/rules/`.
+
+Operator gap, ledger #54 (2026-09-12, deferred) and #55; prompted again and planned as #164
+(2026-09-14). Falsified; see `../falsification/rules/rule-7-provenance.md`. Property 4 gains the
+relayed-prompt sentence 2026-09-16 (d-work #34, Rule-3 Intake). Enforcement split into a
+transaction check that fails the gap where it is born and a state check that fails against the
+instance's legacy list, replacing `SINCE_ID` (an id of an earlier ledger that had come to warn on
+unrelated rows and to exempt rows holding dispositions); property 5 gains the legacy sentence
+2026-09-29 (d-work #191); see the same record, amendment #191. Property 4 gains the mandate
+sentence 2026-10-14 (d-work #290, Rule-3 Scope): a row born under another row's plan-`Y` has to
+hold that `Y`'s words to satisfy property 5, and the 27 rows already carrying an inherited
+authorization carried it in two ad-hoc note forms — #96 and #97 as `Y plan (named in plan 94.md,
+deferred)`, #240, #257 and #262–#284 as `Y backlog (… from #N's plan-Y)` — neither of which
+disclosed the day the operator's words were given, which the writer stamps as today; see the same
+record, amendment #290. Property 4 gains the relayed-disposition sentence and the accreted row's
+closing entry 2026-10-25 (d-work #422): the attendance reading excludes a note naming a mandate or a relay,
+and no CLI form wrote either note on a close or on a relayed disposition, so every mandate close read as a
+disposition given in the closing seat; see the same record, amendment #422. Enforcement's credential shapes read
+`gh[pousr]_` and gain `sk-ant-` 2026-10-29 (d-work #525): the guard had matched `gh[pousr]_` from the start and
+added the Anthropic key in #558, and the Rule named neither; see the same record, amendment #525. Property 4 gains the
+disposition recorded by reference 2026-11-01 (d-work #545): under the release gate the operator's approval of a
+publishing run is a tap with no words; see the same record, amendment #545. Property 4
+says unit for seat and lowercases operator and agent 2026-11-02 (d-work #553); see `../falsification/rules/rule-6-vocabulary.md`, amendment #553 (part D). Enforcement's alarm moves to the evidence run
+and the scheduled sweep 2026-11-03 (d-work #564); see `../falsification/rules/rule-14-system-infrastructure.md`, amendment #564. Property 4 and Enforcement gain the carried `backlog` row 2026-11-04 (d-work #574): a
+row a play-book the plan runs prescribes is born under that plan-`Y`, its words copied as an accreted row's are; see the
+same record, amendment #574. Property 4 gains the retired row's copied entry 2026-11-04 (d-work #585); see
+`../falsification/rules/rule-3-d-work.md`, amendment #585. Property 1's date is UTC, and property 2 names what the
+d-work trace writes of a transcript, 2026-11-05 (d-work #606, stating #592); see `../falsification/rules/rule-3-d-work.md`,
+amendment #606. Enforcement's alarm comes at the next ledger push's
+stores check, in the automaton sweep, in place of a twice-daily scheduled sweep 2026-11-06 (d-work #617); see
+`../falsification/rules/rule-14-system-infrastructure.md`, amendment #617. Property 4 and Enforcement gain the mandate preference's entry 2026-11-12 (d-work #692): a row opened from
+`backlog` under `hardening-mandate` has no prompt of its own; see `../falsification/rules/rule-3-d-work.md`, amendment #692. Property 4 names the second mandate preference, `attention-mandate`,
+2026-11-14 (d-work #707); see `../falsification/rules/rule-3-d-work.md`, amendment #707. Enforcement's credential shapes gain the calendar id 2026-11-16 (d-work #740): the attention calendar's binding is private, and an id pasted into a prompt would otherwise be recorded verbatim; see `../falsification/rules/rule-3-d-work.md`, amendment #740. Property 4 names `plan-mandate`'s entry
+2027-01-01 (steward d-work #43); see `../falsification/rules/rule-3-d-work.md`, amendment steward #43.

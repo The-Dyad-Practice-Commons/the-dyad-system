@@ -1,0 +1,25 @@
+# An ops script: a command you run for the agent, as one checked file.
+id = "ops-script"
+type = "record-type"
+title = "Ops script"
+status = "active"
+area = "what it follows"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "<ops>/<d-work>-<hN>-<slug>.sh"
+form = "text"
+change = "a pull request"
+entity = "ops"
+craft = "sysadmin"                    # the craft whose records they are; it is seen where that craft is installed
+
+[fields]
+name = { kind = "text", label = "Name" }
+d-work = { kind = "list", label = "Rows", to = "row" }
+class = { kind = "text", label = "Class" }
+undo = { kind = "note", label = "How it is undone" }
+change-log = { kind = "text", label = "Its change-log row" }
+postcondition = { kind = "note", label = "What must hold after" }
+destructive = { kind = "text", label = "Destructive step" }

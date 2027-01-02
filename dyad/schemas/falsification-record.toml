@@ -1,0 +1,24 @@
+# A falsification record: the attacks a claim was put to, and what stood.
+id = "falsification-record"
+type = "record-type"
+title = "Falsification record"
+status = "active"
+area = "what it follows"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "dyad/falsification/rules/<name>.md"
+form = "text"
+change = "a pull request"
+entity = "record"
+
+[fields]
+name = { kind = "text", label = "Name" }
+title = { kind = "text", label = "Title" }
+attacks = { kind = "number", label = "Attacks" }
+rules = { kind = "list", label = "Rules it is about", to = "rule" }
+text = { kind = "note", label = "The record" }
+from = { kind = "text", label = "Comes from" }
+version = { kind = "text", label = "Its version" }
