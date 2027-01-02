@@ -68,7 +68,7 @@ next word whole, whatever it spells; a word not shaped like a flag (`-`, `- item
 | `dyad session touch` | `-r <row>`, `-f <file>` (`-r` splits on whitespace; fetches origin first) | frozen |
 | `dyad session list` | — | frozen |
 | `dyad session reconcile` | — | frozen |
-| `dyad project <surface>` / `--list` | `--craft <name>` (the kanban projector's, #22); `--repo <owner/name\|URL\|path>`, `--out <file>` (the operation page's, refused for any other: another system's page, read from a copy that is deleted, steward #47) | frozen |
+| `dyad project <surface>` / `--list` | `--craft <name>` (the kanban projector's, #22); `--repo <owner/name\|URL\|path>`, `--out <file>` (the operation page's, refused for any other: another system's page, read from a copy that is deleted, steward #47), `--unit <name>` (the operation page's too: that unit, its desks and their rows, alone or with `--repo`, steward #46) | frozen |
 | `dyad runbook check` / `list <instance>` / `run <instance> <name>` / `new <instance>` | `--as operator\|agent\|automaton` (automaton: a read-only command only, #593); `<instance>` may be `<craft>:<name>`, a craft's `crafts/<craft>/runbooks/<name>.md` (#640) | frozen |
 | `dyad release` | `--scan` | frozen |
 | `dyad release ready <row> <tag>` | `--at <cut>`, `--archive <sha256>` | frozen |

@@ -254,10 +254,11 @@ means `dyad/bin/dyad` from the git root (or python3.12 dyad/scripts/package.py).
                                 advisory, never a guard (Rule-16 Presence); the remedy is the writer's
   dyad project <surface> | --list   run a projector: the core's dyad/scripts/project_*.py, or one discovered under crafts/*/projectors/ (crafts/sysarch/rules/projection.md)
                                 / print the registry as `<surface> <craft> <module>`; no craft: one line, exit 2
-  dyad project operation [--repo <owner/name|URL|path>] [--out <file>]
+  dyad project operation [--repo <owner/name|URL|path>] [--unit <name>] [--out <file>]
                                 the Operation Dashboard of this system or, with --repo, of another: copied to a
                                 temporary place, read by this core, nothing of it run, the copy deleted; refused
-                                when it holds no row. --out is refused inside a git repository (steward #47)
+                                when it holds no row. --out is refused inside a git repository (steward #47). --unit
+                                cuts the page to one unit, its desks and their rows, in either system (steward #46)
   dyad runbook check | list <instance> | run <instance> <name> [--as operator|agent|automaton] | new <instance>
                                 Rule-19 run-books (scripts/runbook.py, the core runner; the check is the
                                 sysadmin craft's guard, crafts/sysadmin/guards/runbooks.py): check every
@@ -2847,7 +2848,7 @@ def cmd_project(a):
         if candidates:
             print(f"{a[0]!r} is provided by more than one craft: {', '.join(candidates)} — name one", file=sys.stderr); return 2
         print(f"no projector for {a[0]!r}: " + (f"registered: {' '.join(sorted(reg))}" if reg else NO_PROJECTOR), file=sys.stderr); return 2
-    if key != f"{dyadlib.CORE_CRAFT}/operation" and (own := [f for f in ("--repo", "--out") if f in a]):
+    if key != f"{dyadlib.CORE_CRAFT}/operation" and (own := [f for f in ("--repo", "--out", "--unit") if f in a]):
         print(f"refused: dyad project {a[0]} does not take {own[0]}; it is the operation page's", file=sys.stderr); return 1
     return dyadlib.load_module(REPO / reg[key][1], f"project_{key.replace('/', '_')}").main()
 

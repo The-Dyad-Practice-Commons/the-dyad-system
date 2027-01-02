@@ -2,7 +2,9 @@
 its lanes; a craft's view is discovered by its `VIEW` line, ordered by rank and linked to; a link to nothing becomes
 text; a view that raises is a named tab and exit 1; `now` is the newest commit's time, so two renders are equal bytes;
 record text is escaped; a live run over this instance. Another system's page (steward d-work #47): the addresses read
-and refused, a copy from a local repository that runs nothing of it and is deleted, the header, and what is refused."""
+and refused, a copy from a local repository that runs nothing of it and is deleted, the header, and what is refused. A page
+cut to one unit (steward d-work #46), of this system or of another, holds its rows and its desks' alone; the home's is the
+whole page."""
 import contextlib, datetime, io, os, signal, re, subprocess, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
@@ -152,6 +154,51 @@ class OperationTests(unittest.TestCase):
         self.assertTrue(all(callable(m.view) for m in mods))
         self.assertIsNone(po.VIEW_LINE.search('x = 1\n    VIEW = ("a", "A", 1)\n'))
 
+    def presence(self, **rows: str):
+        d = self.root / "agent-corpus/d-work/sessions"; d.mkdir(exist_ok=True)
+        for n, claims in rows.items():
+            n = n.replace("_", "-"); (d / f"{n}.md").write_text(f"session: {n}\nseen: {WHEN}\nroot: /x\nrows: {claims}\nfiles: \n")
+
+    def cut(self, unit, *extra):
+        scope, suffix, only = po.unit_names(self.root, unit)
+        with mock.patch.object(po, "view_modules", lambda pkg=None: [po, *extra]):
+            return po.build(self.root, scope=scope, only=only), suffix
+
+    def test_a_page_cut_to_one_unit_holds_its_rows_and_its_desks(self):
+        self.presence(engineer_gate_0000000d="4", engineer_0000000e="", operate_0000000b="", program_0000000c="")
+        (text, lines, failed), suffix = self.cut("engineer-0000000a", View("notice", 90, "everything"))
+        self.assertEqual((failed, suffix), ([], "engineer"))
+        self.assertEqual(sorted(re.findall(r' id="row-(\d+)"', text)), ["1", "2", "4"])        # two it owns, one its desk claims
+        self.assertIn("3 rows in flight in this unit's program.", text); self.assertNotIn("Order nails", text)
+        self.assertNotIn("everything", text); self.assertIn("skip [project] operation view notice: it cannot be cut to one unit", lines)
+        self.assertRegex(text, r'<p class="asof">[^<]*/\w+ · records as of')                   # the page names the system and the scope
+        desk, suffix = self.cut("engineer-gate-0000000d")
+        self.assertEqual((re.findall(r' id="row-(\d+)"', desk[0]), suffix), (["4"], "engineer-gate"))
+
+    def test_which_names_a_unit_page_is_cut_to(self):
+        self.presence(engineer_gate_0000000d="", engineer_0000000e="", operate_0000000a="", program_0000000c="")
+        names = lambda u: po.unit_names(self.root, u)[2]
+        self.assertEqual(names("engineer-0000000a"), {"engineer-0000000a", "operate-0000000a", "engineer-gate-0000000d"})    # its holder's other name; never another holder
+        self.assertEqual(names("engineer"), {"engineer-0000000a", "engineer-0000000e", "engineer-gate-0000000d"})
+        for home in ("program", "program-0000000c"):
+            self.assertEqual(po.unit_names(self.root, home), ("home", "", None))
+        for bad in ("", "Engineer!", "counsel", "counsel-0000000a", "engineer-ffffffff"):
+            with self.subTest(unit=bad), self.assertRaises(RuntimeError):
+                po.unit_names(self.root, bad)
+
+    def test_the_unit_flag_writes_its_own_file_and_the_homes_is_the_whole_page(self):
+        out = self.root / "agent-corpus/projections"
+        def run(*a):
+            with mock.patch.object(po, "view_modules", lambda pkg=None: [po]), mock.patch.object(dyadlib, "repo_root", lambda: self.root), \
+                    mock.patch.object(sys, "argv", ["package.py", "project", "operation", *a]), mock.patch("builtins.print"):
+                return po.main()
+        self.assertEqual(run(), 0); whole = (out / "operation.html").read_bytes()
+        self.assertEqual(run("--unit", "program-0000000c"), 0); self.assertEqual((out / "operation.html").read_bytes(), whole)
+        self.assertEqual(run("--unit", "operate-0000000b"), 0); self.assertEqual({p.name for p in out.iterdir()}, {"operation.html", "operation-operate.html"})
+        cut = (out / "operation-operate.html").read_bytes()
+        self.assertEqual(run("--unit", "operate-0000000b"), 0); self.assertEqual((out / "operation-operate.html").read_bytes(), cut)
+        self.assertEqual(run("--unit", "nobody"), 1); self.assertEqual(run("--unit"), 1); self.assertEqual(len(list(out.iterdir())), 2)
+
     def test_live_run(self):
         root = dyadlib.repo_root()
         text, _, failed = po.build(root)
@@ -274,6 +321,19 @@ class RepoTests(unittest.TestCase):
         plain = self.d / "plain"; plain.mkdir()
         rc, _, err = self.main("--repo", str(plain))
         self.assertEqual(rc, 1); self.assertIn("cannot read plain", err); self.assertEqual(self.pages(), [])
+
+    def test_one_unit_of_another_system(self):
+        git(self.there, "remote", "add", "origin", "https://github.com/bees/yard")
+        rc, out, err = self.main("--repo", str(self.there), "--unit", "operate-0000000b")
+        self.assertEqual((rc, err), (0, "")); self.assertEqual([p.name for p in self.pages()], ["operation-bees__yard@operate.html"])
+        text = self.pages()[0].read_text()
+        self.assertEqual(re.findall(r' id="row-(\d+)"', text), ["3"]); self.assertIn(">bees/yard</a>", text); self.assertRegex(text, r'<p class="asof">[^<]*/operat\w+ · records as of')
+        self.assertEqual(self.main("--repo", str(self.there), "--unit", "program")[0], 0); whole = self.pages()[0]
+        self.assertEqual(whole.name, "operation-bees__yard.html"); self.assertIn("5 rows not finished", whole.read_text())
+        (self.here / "agent-corpus/d-work/board/2.md").write_text("holder: program-0000000c\nowner: audit-0000000f\n")       # a unit of this system alone
+        rc, out, err = self.main("--repo", str(self.there), "--unit", "audit-0000000f")
+        self.assertEqual((rc, out, err), (1, "", "FAIL [project] operation: no record names a unit 'audit-0000000f'\n")); self.assertEqual(len(self.pages()), 2)
+        self.assertEqual(self.main("--unit", "audit-0000000f")[0], 0); self.assertIn("operation-audit.html", [p.name for p in self.pages()])
 
     def test_the_copy_goes_on_an_error_and_on_a_signal(self):
         def end(root, pkg=None, of=None):
