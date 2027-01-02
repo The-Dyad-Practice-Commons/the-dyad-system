@@ -294,6 +294,10 @@ means `dyad/bin/dyad` from the git root (or python3.12 dyad/scripts/package.py).
                                 the typed records of <instance>/records/, TOML (scripts/typed_records.py, steward #53): a type is
                                 a file there and adds no code; `new`, `set` and `reconcile`, which accepts the operator's
                                 own edits since the last one, each land one records-only commit
+  dyad navigator [--port <N>] [--repo <path>] [--phone] | --once --out <file>
+                                every record of this clone as one live page on this computer, read only (scripts/navigator.py):
+                                each load reads the files as they are now; `--repo` another clone; `--phone` answers the home
+                                network too, with a key; `--once --out` writes the first page to a file
   dyad playbook profile <name>  one play-book's profile (scripts/playbook_profile.py, #642): each step's words and the
                                 dmc ids and commands it cites, each cited record's words and kind, the run total, and
                                 the median inference and mechanical seconds of the traces of rows whose plan names it
@@ -2969,6 +2973,8 @@ if __name__ == "__main__":
         sys.exit(cmd_inbox(a[1:]))
     if a and a[0] == "record":   # steward #53: the typed records (scripts/typed_records.py)
         sys.exit(dyadlib.load_module(PKG / "scripts" / "typed_records.py", "dyad_typed_records").main(a[1:], REPO))
+    if a and a[0] == "navigator":   # the records of a clone as one live page, read only (scripts/navigator.py)
+        sys.exit(dyadlib.load_module(PKG / "scripts" / "navigator.py", "dyad_navigator").main(a[1:], REPO))
     if a and a[0] == "ledger":
         sys.exit(cmd_ledger())
     if a and a[0] == "dwork":

@@ -29,6 +29,13 @@ class RecordsViewTests(fx.Base):
         self.assertIn("one<br>two", t); self.assertIn("# Long<br><br>A text.", t); self.assertIn("<dt>Watered this week</dt><dd>no</dd>", t)
         if not fx.lib.lacking():
             self.assertIn("edited: crop", t); self.assertIn("2 not yet reconciled", t)
+    def test_a_view_is_a_sub_tab_that_shows_its_fields_alone(self):
+        self.plot(1, status='"planted"', crop='"beans"', sown="2027-01-01"); self.plot(2); self.assertNotIn('role="tab"', self.text())
+        self.put("record-view/v.toml", fx.VIEW); t = self.text()
+        self.assertIn(">All records</button>", t); cut = t[t.index('id="records-view-v"'):]
+        self.assertIn("<small>beans · Garden plot</small>", cut); self.assertIn("<dt>What grows here</dt>", cut); self.assertNotIn("<dt>Soil</dt>", cut); self.assertNotIn("t-garden-plot-2", cut); self.assertEqual(t.count('id="record-garden-plot-1"'), 1)
+        self.put("record-view/v.toml", fx.VIEW.replace('"active"', '"draft"')); self.assertNotIn('role="tab"', self.text())
+        self.put("record-view/v.toml", "title = 3"); self.assertIn("record-view/v.toml", self.text()); self.assertIn("record-garden-plot-2", self.text())
     def test_every_value_is_text(self):
         evil = "'<img src=x onerror=alert(1)>\"&'"
         self.plot(1, title=evil, area=evil, crop=evil, colour=evil, refs="['<b>', 'javascript:alert(1)']", beside=evil, status=evil, remarks=evil, tools=f"[{evil}]", size=evil, history=evil, **{"yield": "{ '<img>' = '<img>' }"})

@@ -185,8 +185,9 @@ def work(u: Unit, rows: dict, entries: dict, on: bool, now: datetime.datetime) -
     return page.projects(items, rows, entries, on, now, {k: k for k in b.MOVES}, moves), " · ".join(counts) or (f"{len(u.projects)} project(s), no open row" if u.projects else "")
 
 
-def node(u: Unit, rows: dict, entries: dict, on: bool, now: datetime.datetime, desks: list[str] | None, open: bool = False) -> str:
-    """One unit as a drawer: its closed line says its status, its plain label and purpose, why and what it holds; inside, four drawers."""
+def node(u: Unit, rows: dict, entries: dict, on: bool, now: datetime.datetime, desks: list[str] | None, open: bool = False, kin: str = "") -> str:
+    """One unit as a drawer: its closed line says its status, its plain label and purpose, why and what it holds; inside, four drawers
+    and `kin`, the links to the unit that tracks it or the units it tracks."""
     you, direct = reach(u)
     inner, counts = work(u, rows, entries, on, now)
     short = {"silent": f"no ledger entry for {since(u.seen, now)}" if u.seen else "no presence file",
@@ -204,14 +205,14 @@ def node(u: Unit, rows: dict, entries: dict, on: bool, now: datetime.datetime, d
             + page.drawer("How to reach it", you + (f" · {u.late} late message(s)" if u.late else ""), page.facts([
                 ("you reach it", you), ("direct message", direct),
                 ("inbox", mail + (f". Last read {since(u.read, now)} ago" if u.read else ". Never read")), ("channels", channels_line(u, desks))]))
-            + (page.drawer("Open work", counts, inner, True) if u.rows or u.projects else '<p class="lead">No open work in the ledger.</p>'))
+            + (page.drawer("Open work", counts, inner, True) if u.rows or u.projects else '<p class="lead">No open work in the ledger.</p>') + kin)
     marks = "".join(f'<i id="unit-{e(n)}"></i>' for n in u.names)
     hint = " · ".join(x for x in (you, e(short), counts, f"{u.late} late message(s)" if u.late else "") if x)
     plain = f'{e(u.purpose)}{" " if u.purpose else ""}<small>{e(u.name[:-9])}</small> · '        # the address after the plain words
     return page.drawer(f'{marks}<span class="st">{MARK[u.status]} {u.status}</span> {e(u.label)}', plain + hint, body, open, "unit s-" + u.status)
 
 
-STYLE = """<style>.st{color:var(--s)}.s-silent{--s:var(--silent)}.s-starved{--s:var(--starved)}.s-idle{--s:var(--idle)}.s-working{--s:var(--working)}</style>"""
+STYLE = """<style>.st{color:var(--s)}.s-silent{--s:var(--silent)}.s-starved{--s:var(--starved)}.s-idle{--s:var(--idle)}.s-working{--s:var(--working)}.leaf{margin:0;padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.leaf em,.leaf small{color:var(--dim);font-style:normal}</style>"""
 
 
 def programs(units: list[Unit]) -> list[tuple[Unit | None, list[Unit]]]:
@@ -231,27 +232,52 @@ def programs(units: list[Unit]) -> list[tuple[Unit | None, list[Unit]]]:
     return [(u, got[u.name]) for u in heads] + ([(None, lost)] if lost else [])
 
 
+def sign(u: Unit) -> str:
+    """A unit's status as its mark alone, its word for a reader who does not see it."""
+    return f'<span class="st s-{u.status}" role="img" aria-label="{u.status}" title="{u.status}">{MARK[u.status]}</span>'
+
+
+def branch(u: Unit, kids: list[Unit], name: str) -> str:
+    """One line of the home's tree: the unit's mark and a link that opens its own drawer, and, opened, the same for the units it tracks."""
+    title = f"{sign(u)} {page.link('unit-' + u.name, name)}"
+    hint = page.esc(" · ".join(x for x in (u.purpose, u.status, f"{u.late} late message(s)" if u.late else "") if x))
+    if not kids:
+        return f'<p class="leaf"><b>{title}</b> <em>{hint}</em></p>'
+    return page.drawer(title, f"{hint} · {len(kids)} unit(s)", "".join(branch(k, [], k.label) for k in kids))
+
+
 def view(root: Path, now: datetime.datetime, only: frozenset[str] | None = None) -> str:
-    """Units: one sub-tab for the home and each area, that unit open and the units it tracks under it (`programs`). What the
-    records say about the units together is the Notice view's. Cut to the units `only` (#46), most often one part."""
+    """Units: three sub-tabs. Home holds the home, closed, and a tree of every area and unit under it, each line a link to its drawer;
+    Areas holds each area's drawer; Units every other unit's, by the unit that tracks it. So a unit has one drawer, wherever it
+    is linked from. Cut to the units `only` (#46), one area's page has no sub-tabs: that area open, its units under it."""
     units = [u for u in collect(root, now)[0] if only is None or only & set(u.names)]
     rows, entries = page.rows_data(root)
     on, desks = dyadlib.slugs_on(root), channel_desks(root)
-    draw = lambda u, open=False: node(u, rows, entries, on, now, desks, open)
-    got = []
-    cut = programs(units)
+    draw = lambda u, open=False, kin="": node(u, rows, entries, on, now, desks, open, kin)
+    cut = [(head, sorted(kids, key=lambda u: (STATUSES.index(u.status), u.label, u.name))) for head, kids in programs(units)]
     labels = [head.label for head, _ in cut if head]
-    for head, kids in cut:
-        kids = sorted(kids, key=lambda u: (STATUSES.index(u.status), u.label, u.name))
-        under = page.drawer("Units", str(len(kids)), "".join(map(draw, kids)), True, "top") if kids else '<p class="lead">No unit yet.</p>'
-        if head is None:
-            got.append(("none", f"No area <small>{len(kids)}</small>", under))
-            continue
-        name = head.label + (f" {head.name[-8:]}" if labels.count(head.label) > 1 else "")          # two of one label are told apart by their holder
-        mark = f'<span class="st s-{head.status}" role="img" aria-label="{head.status}" title="{head.status}">{MARK[head.status]}</span>'
-        got.append((head.name, f"{mark} {page.esc(name)} <small>{len(kids) + 1}</small>", draw(head, True) + under))
-    return STYLE + page.parts("units", got) + page.drawer("What the statuses mean", "", page.facts([(x, page.esc(SAYS[x])) for x in STATUSES])
-                                                          + '<p class="lead">These read the ledger alone. A unit deep in a long branch can read silent, and work done only in chat reads idle.</p>')
+    name = lambda u: u.label + (f" {u.name[-8:]}" if labels.count(u.label) > 1 else "")          # two of one label are told apart by their holder
+    homes, areas = [x for x in cut if x[0] and x[0].home], [x for x in cut if x[0] and not x[0].home]
+    notes = page.drawer("What the statuses mean", "", page.facts([(x, page.esc(SAYS[x])) for x in STATUSES])
+                        + '<p class="lead">These read the ledger alone. A unit deep in a long branch can read silent, and work done only in chat reads idle.</p>')
+    if only is not None and not homes:
+        return STYLE + "".join((draw(head, True) if head else "") + (page.drawer("Units", str(len(kids)), "".join(map(draw, kids)), True, "top") if kids
+                                                                     else '<p class="lead">No unit yet.</p>') for head, kids in cut) + notes
+    got = []
+    if homes:
+        tree = page.drawer("Areas", str(len(areas)), "".join(branch(a, kids, name(a)) for a, kids in areas) or '<p class="lead">No area yet.</p>', True, "top")
+        under = [k for _, kids in homes for k in kids]
+        tree += page.drawer("Units under the home", str(len(under)), "".join(branch(k, [], k.label) for k in under) or '<p class="lead">No unit yet.</p>', True, "top")
+        got.append(("home", f"{sign(homes[0][0])} Home", "".join(draw(h) for h, _ in homes) + tree))
+    if areas:
+        got.append(("areas", f"Areas <small>{len(areas)}</small>", "".join(
+            draw(a, kin=page.drawer("Its units", str(len(kids)), "".join(branch(k, [], k.label) for k in kids), True) if kids else '<p class="lead">No unit yet.</p>')
+            for a, kids in areas)))
+    if n := sum(len(kids) for _, kids in cut):
+        got.append(("units", f"Units <small>{n}</small>", "".join(
+            page.drawer("Under " + (page.link("unit-" + head.name, name(head)) if head else "no area"), str(len(kids)),
+                        "".join(map(draw, kids)), True, "top") for head, kids in cut if kids)))
+    return STYLE + page.parts("units", got) + notes
 
 
 def main() -> int:

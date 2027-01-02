@@ -138,13 +138,13 @@ class UnitsTests(unittest.TestCase):
     def presence(self, name: str, hours: int = 1):
         (self.root / f"agent-corpus/d-work/sessions/{name}.md").write_text(f"session: {name}\nseen: {ago(hours)}\nroot: /x\nrows: \nfiles: \n")
 
-    def test_a_sub_tab_for_the_home_and_each_area(self):
-        got = self.sub_tabs()
-        self.assertEqual([(k, b) for k, b, _ in got], [(HOME, "◐ Home 1"), (AUD, "◐ Assurance 1"), (TABLED, "○ Communications 1"), (SHIP, "! Distribution 1"),
-                                                       (ENG, "● Engineering 2"), (LAW, "○ Governance 1"), (OPS, "! Operations 1"), (ORCH, "● Orchestration 1")])
-        self.assertEqual(next(ids for k, _, ids in got if k == ENG), [ENG, HIVES, HIVES_WAS])                 # the unit, then the unit under it, in both its names
-        text = pu.view(self.root, NOW)
-        self.assertEqual(text.count(" open><summary><b><i id="), len(got))                                   # each sub-tab's own unit opens, none under it does
+    def test_home_areas_and_units(self):
+        got = {k: (b, ids) for k, b, ids in self.sub_tabs()}
+        self.assertEqual({k: b for k, (b, _) in got.items()}, {"home": "◐ Home", "areas": "Areas 7", "units": "Units 1"})
+        self.assertEqual(got["home"][1], [HOME]); self.assertEqual(got["areas"][1], [AUD, TABLED, SHIP, ENG, LAW, OPS, ORCH]); self.assertEqual(got["units"][1], [HIVES, HIVES_WAS])   # one drawer each, a unit in both its names
+        text = pu.view(self.root, NOW); tree = text[text.index("<b>Areas</b>"):text.index('id="units-areas"')]
+        self.assertEqual(re.findall(r'href="#unit-([^"]+)"', tree), [AUD, TABLED, SHIP, ENG, HIVES, LAW, OPS, ORCH])                                                  # the home's tree links every area and the unit under one
+        self.assertEqual(text.count(" open><summary><b><i id="), 0)
 
     def each_once(self, units) -> list[tuple[str | None, list[str]]]:
         got = pu.programs(units)
@@ -169,11 +169,12 @@ class UnitsTests(unittest.TestCase):
 
     def test_two_areas_a_lone_function_and_no_home(self):
         self.presence("engineer-00000020"); self.presence("garden-bed-00000021")
-        got = {k: (b, ids) for k, b, ids in self.sub_tabs()}
-        self.assertEqual(got[ENG], (f"● Engineering {ENG[-8:]} 2", [ENG, HIVES, HIVES_WAS])); self.assertEqual(got["engineer-00000020"], ("○ Engineering 00000020 1", ["engineer-00000020"]))
-        self.assertEqual(got[HOME][1], [HOME, "garden-bed-00000021"])
+        text = pu.view(self.root, NOW); tree = text[text.index("<b>Areas</b>"):text.index('id="units-areas"')]
+        self.assertIn(f">Engineering {ENG[-8:]}</a>", tree); self.assertIn(">Engineering 00000020</a>", tree)                       # two of one label are told apart
+        self.assertIn('href="#unit-garden-bed-00000021"', tree[tree.index("Units under the home"):])
         only = frozenset({"garden-bed-00000021", HIVES, LAW})                                                         # a page with no home and two functions without an area
-        self.assertEqual([(k, b) for k, b, _ in self.sub_tabs(only=only)], [(LAW, "○ Governance 1"), ("none", "No area 2")])
+        self.assertEqual(self.sub_tabs(only=only), []); text = pu.view(self.root, NOW, only)
+        self.assertEqual(re.findall(r'<i id="unit-([^"]+)">', text), [LAW, HIVES, HIVES_WAS, "garden-bed-00000021"])
 
     def test_program_and_a_word_is_a_unit_of_the_homes_until_its_board_stands(self):   # steward d-work #50
         d = self.root / "agent-corpus" / "d-work"; n = "program-jars-0a0a0a0a"
@@ -261,7 +262,7 @@ class UnitsTests(unittest.TestCase):
         self.assertIn(inner, text); self.assertLess(inner.index("<b>On you</b>"), inner.index("<b>On others</b>")); self.assertNotIn("Its own move", inner)
         self.assertIn('<details class="d" open><summary><b>On you</b>', inner)                       # two taps to a row that waits on you
         self.assertIn('<details class="d" open><summary><b>Open work</b>', text)
-        self.assertIn(" open>", re.match(r"<details[^>]*>", text)[0]); self.assertNotIn("open", re.match(r"<details[^>]*>", self.node(HIVES))[0])   # an area, and a unit under it
+        self.assertNotIn("open", re.match(r"<details[^>]*>", text)[0]); self.assertNotIn("open", re.match(r"<details[^>]*>", self.node(HIVES))[0])
         self.assertIn("No open work in the ledger.", self.node(LAW))
 
     def join(self, **projects: str):
