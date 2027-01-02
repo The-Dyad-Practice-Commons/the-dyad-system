@@ -21,9 +21,8 @@ NOT_A_RECORD = {
     "record mark": "one commit's name, the library's own", "provenance legacy": "a list the provenance guard reads", "trace preview legacy": "a list the trace guard reads",
     "public remotes": "a list a fence reads", "private repos": "a list of hashes a fence reads", "evidence block": "printed, never a record of the system",
     "attention entry": "in the operator's own repository, outside this one", "operator attention store": "in the operator's own repository, outside this one"}
-DUE = {"what it follows": ("rule", "dmc", "term", "preference", "record", "command", "run-book command header"),
-       "how it is built": ("craft", "bundle", "component", "zone", "projector"),
-       "with their craft": ("changelog", "event", "ops", "post", "specification")}
+DUE = {"how it is built": ("component", "zone", "projector"),
+       "with their craft": ("post", "specification")}
 
 
 def shipped():
@@ -40,10 +39,14 @@ class CoverageTests(unittest.TestCase):
         due = [x for xs in DUE.values() for x in xs]; listed = [*NOT_A_RECORD, *due]
         self.assertEqual(sorted((guards | stores) - covered - {*listed}), [], "write a schema in dyad/schemas/ or its craft's, or say here why it is no record")
         self.assertEqual(sorted(x for x in set(listed) if listed.count(x) > 1 or x in covered - {"provenance legacy", "trace preview legacy"}), [], "named twice, or written and still listed")
-        crafts = {"changelog", "event", "ops", "post", "specification", "command", "projector", "invariant", "name", "test"}      # a craft's guard: absent where the craft is
+        crafts = {"post", "specification", "projector", "invariant", "name", "test"}      # a craft's guard: absent where the craft is
         self.assertEqual(sorted({*listed} - guards - stores - crafts), [], "listed, and no guard or store of that name is left")
     def test_each_schema_kept_in_its_own_form_has_a_reader(self):
-        self.assertEqual({n for n, t in shipped().items() if t.read_only and t.home == dyadlib.CORE_CRAFT}, set(nr.READERS))
+        self.assertEqual({p.stem for p in (PKG / "schemas").glob("*.toml") if "stored" in lib.parse_record(p.read_text())}, set(nr.READERS))
+    def test_a_crafts_schema_is_seen_where_the_craft_is(self):
+        mine = {"change-log-row", "event", "ops-script"}; self.assertEqual({n for n, t in shipped().items() if t.home != dyadlib.CORE_CRAFT and t.stored.get("craft")}, mine if (PKG.parent / "crafts" / "sysadmin").is_dir() else set())
+        with unittest.mock.patch.object(dyadlib, "craft_dirs", lambda *a: []):
+            types, bad = lib.shipped_types.__wrapped__(PKG); self.assertEqual(bad, {}); self.assertFalse(mine & set(types)); self.assertIn("run-book", types)
 
 
 class SchemaTests(unittest.TestCase):
@@ -62,6 +65,17 @@ class SchemaTests(unittest.TestCase):
         want = {"row": (*dyadlib.FIELDS, *dyadlib.OPTIONAL_FIELDS), "board-entry": (*g("board").FIELDS, "row"), "message": (*g("inbox").FIELDS, "read", "reader"), "presence": (*g("sessions").FIELDS, *OPTIONAL["presence"]),
                 "charter": g("seats").MANDATE_COLUMNS, "ruling": g("decision_log").FIELDS, "provenance": (*g("provenance").FIELDS, "row"), "plan": (*(f.replace(" ", "-") for f in g("plans").FIELDS), "files"),
                 "trace": (*(f.lower() for f in g("traces").FIELDS), "row"), "incident": incidents.FIELDS, "unit": (*(f.name for f in dataclasses.fields(pu.Unit)), "tracked-by")}
+        infra, home = lambda n: dyadlib.load_guard("infra", n), ("from", "version"); word = lambda *xs: [x.strip().lower().replace(" ", "-").replace("_", "-") for x in xs]
+        runbook, craft = nr.script("runbook"), nr.script("craft")
+        want |= {"decision-record": ({nr.DMC_FIELDS[k] for k in g("dmc").FIELDS if k in nr.DMC_FIELDS} | {"implementation", "play-books", "run-books"}, *()), "craft": (*(f for f in word(*dyadlib.load_guard("craft", "crafts").FIELDS) if f not in dyadlib.load_guard("craft", "crafts").DIRS), "holds", "release", "installed"),
+                 "installation": (*("craft" if f == "craft" else f for f in craft.REGISTRY_FIELDS), "system", "since", "commit", "release"), "event": (*word(*runbook.EVENT_FIELDS), "run-book", "command"),
+                 "command": ("name", "run-book", "section", "run", *(f for f in word(*runbook.FIELDS) if f not in ("name", "cmd", "section")), *home)}
+        want["decision-record"] = want["decision-record"][0] | set(home)
+        if log := dyadlib.find_guard(dyadlib.HOST_CORPUS, "changelog"):
+            want |= {"change-log-row": (*log.FIELDS, "ops-scripts", "events"), "ops-script": ("name", *(h[2:].rstrip(":") for h in dyadlib.find_guard(dyadlib.HOST_CORPUS, "ops_scripts").HEADERS))}
+        else:
+            want.pop("event")
+        self.assertEqual({k for k in g("dmc").FIELDS if k not in nr.DMC_FIELDS}, {"@context", "@id", "@type", "isPartOf", "dyad:precedents"})
         for name, fields in want.items():
             self.assertEqual({f.name for f in shipped()[name].fields}, set(fields), name)
         row = shipped()["row"]; self.assertEqual({s: set(to) for s, to in row.moves.items()}, {s: set(to) for s, to in dyadlib.TRANSITIONS.items()})
@@ -74,7 +88,7 @@ class SchemaTests(unittest.TestCase):
 class ReaderTests(unittest.TestCase):
     def fits(self, root):
         out = {}
-        for name in nr.READERS:
+        for name in sorted(set(nr.READERS) & set(shipped())):
             got, t = nr.read(root, name), shipped()[name]; out[name] = got; known = {f.name: f for f in t.fields}
             for key, fields in got.items():
                 self.assertLessEqual(set(fields), set(known)); self.assertEqual([m for k, v in fields.items() if (m := lib.shape_problem(known[k], v))], [], f"{name} {key}")
@@ -99,7 +113,54 @@ class ReaderTests(unittest.TestCase):
             with unittest.mock.patch.dict(os.environ, {"DYAD_INSTANCE": "agent-corpus"}):
                 self.assertEqual({n for n, got in self.fits(Path(d)).items() if got}, set())
     def test_live(self):
-        self.fits(dyadlib.repo_root())
+        got = self.fits(dyadlib.repo_root()); self.assertIn("Rule-1", got["rule"]); rule, book = got["rule"]["Rule-3"], got["run-book"]["craft"]
+        self.assertEqual((rule["from"], rule["version"]), (dyadlib.CORE_CRAFT, (PKG / "VERSION").read_text().strip())); self.assertEqual(rule["records"][0], "rule-3-d-work"); self.assertIn("rule-3-d-work", got["falsification-record"])
+        self.assertTrue(all(got["command"][c]["run-book"] == "craft" for c in book["commands"]))
+        for name, field, to in (("play-book", "run-book", "run-book"), ("run-book", "play-book", "play-book"), ("decision-record", "preferences", "preference"), ("preference", "rules", "rule"), ("term", "rules", "rule"), ("term", "used-by", "rule")):
+            named = {x for f in got[name].values() for x in ([f[field]] if isinstance(f.get(field), str) else f.get(field, []))}
+            self.assertTrue(named, (name, field)); self.assertEqual(sorted(named - set(got[to])), [], (name, field))
+
+
+class FollowedTests(unittest.TestCase):
+    """What a system follows and how it is built, over an invented clone with a core of its own, smaller than the one that reads it."""
+    def git(self, *a):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", *a], cwd=self.root, check=True, capture_output=True, env=dyadlib.git_env())
+    def write(self, rel, text):
+        p = self.root / rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(text)
+    def setUp(self):
+        d = tempfile.TemporaryDirectory(); self.addCleanup(d.cleanup); self.root = Path(d.name)
+        for env in ({"DYAD_INSTANCE": "agent-corpus"},):
+            p = unittest.mock.patch.dict(os.environ, env); p.start(); self.addCleanup(p.stop)
+        for k in ("DYAD_RUNBOOKS", "DYAD_OPS"):
+            os.environ.pop(k, None)
+        self.git("init", "-q")
+        self.write("dyad/VERSION", "1.0.0\n"); self.write("crafts/garden/VERSION", "0.2.0\n")
+        self.write("dyad/rules/RULE-1-plots.md", "# Rule-1: plots\n\n**Intent:** Keep each plot apart.\n**Target:** a plot\n\n## Conditions (triggers)\n- A seed is sown.\n\n## Provenance\nSown by d-work #4; see `../falsification/rules/rule-1-plots.md`.\n")
+        self.write("dyad/falsification/rules/rule-1-plots.md", "# Plots\n\n| # | Attack | Result | Survivor |\n|---|---|---|---|\n| 1 | Mint spreads | confirmed | a pot |\n")
+        self.write("dyad/playbooks/sow.md", "# Sowing\n\nSow by Rule-1 and `dmc:when-to-sow`.\n"); self.write("dyad/runbooks/sow.md", "# Run-book: sow\n")
+        self.write("dyad/dmc/when-to-sow.jsonld", '{"identifier": "when-to-sow", "name": "When to sow", "dyad:home": "playbooks/sow.md", "dyad:owner": "Rule-1"}'); self.write("dyad/dmc/torn.jsonld", '{"identifier": ')
+        self.write("crafts/garden/rules/plots.md", "# Plots\n\nSee Rule-1.\n"); self.write("workstation-corpus/rules/plots.md", "# Plots of this house\n")
+        self.git("add", "."); self.git("commit", "-qm", "one (d-work #1)")
+    def test_what_it_follows(self):
+        got = lambda n: nr.read(self.root, n)
+        rules = got("rule"); self.assertEqual({k: f["from"] for k, f in rules.items()}, {"Rule-1": dyadlib.CORE_CRAFT, "plots": "garden", f"{nr.OWN}/plots": nr.OWN}); self.assertEqual((rules["Rule-1"]["version"], rules["plots"]["version"]), ("1.0.0", "0.2.0"))
+        self.assertEqual((rules["Rule-1"]["intent"], rules["Rule-1"]["changed-by"], rules["Rule-1"]["records"], rules["plots"]["rules"]), ("Keep each plot apart.", ["#4"], ["rule-1-plots"], ["Rule-1"]))
+        self.assertEqual((got("play-book")["sow"]["run-book"], got("play-book")["sow"]["decision-records"], got("run-book")["sow"]["play-book"]), ("sow", ["when-to-sow"], "sow"))
+        asked = got("decision-record"); self.assertEqual((asked["when-to-sow"]["play-books"], asked["when-to-sow"]["rules"]), (["sow"], ["Rule-1"])); self.assertIn("not in the form", str(asked["torn"]))
+        self.assertEqual((got("falsification-record")["rule-1-plots"]["attacks"], got("falsification-record")["rule-1-plots"]["rules"]), (1, ["Rule-1"]))
+    def test_a_releases_state_is_read(self):
+        if not dyadlib.find_guard("infra", "bundle"):
+            self.skipTest("no bundle guard")
+        state = lambda: {t: f["state"] for t, f in nr.read(self.root, "release").items()}; core = "dyad-operator-v"
+        self.assertEqual(state(), {f"{core}1.0.0": "ready", "garden-v0.2.0": "ready"})
+        sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.root, capture_output=True, text=True, env=dyadlib.git_env()).stdout.strip()
+        row = f"id: 1\ntitle: The first bed\nopened: 2026-01-02\nstate: open\ndisposed: 2026-01-02 Y plan; 2026-01-03 release-ready {core}1.0.0 at {sha} (archive {'a' * 64})\nrefs: \n"
+        self.write("agent-corpus/d-work/rows/1.md", row); self.write("agent-corpus/d-work/board/_cos.md", f"holder: program\nrelease-plan: {core}1.1.0 (#1, a fence), then {core}2.0.0\nsince: 2026-01-03\n")
+        got = nr.read(self.root, "release"); self.assertEqual({t: f["state"] for t, f in got.items()}, {f"{core}1.0.0": "cut", f"{core}1.1.0": "planned", f"{core}2.0.0": "planned", "garden-v0.2.0": "ready"}); self.assertEqual((got[f"{core}1.0.0"]["commit"], got[f"{core}1.0.0"]["archive"]), (sha, "a" * 64))
+        plan = nr.read(self.root, "release-plan")["release-plan"]; self.assertEqual((plan["releases"], plan["rows"]), ([f"{core}1.1.0", f"{core}2.0.0"], ["#1"]))
+        self.git("tag", "-a", f"{core}1.0.0", "-m", "The first beds. 2.0.0 will move the paths.")
+        got = nr.read(self.root, "release"); self.assertEqual((got[f"{core}1.0.0"]["state"], got[f"{core}2.0.0"]["state"], got[f"{core}1.1.0"]["state"], got[f"{core}1.0.0"]["rows"]), ("published", "warned", "planned", ["#1"]))
+        self.assertEqual(nr.read(self.root, "craft")["dyad-operator"]["release"], f"{core}1.0.0")
 
 
 if __name__ == "__main__":

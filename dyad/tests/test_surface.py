@@ -248,7 +248,7 @@ class SurfaceTests(unittest.TestCase):
         rows = {r[0]: r for r in self.s["S9"]}
         self.assertEqual(sorted(rows), sorted(["core library path", "guard contract", "craft registry row", "craft manifest",
                                                "bundled-craft declaration", "instance manifest contribution",
-                                               "Tended craft layout", "installer"]))
+                                               "Tended craft layout", "surface", "installer"]))
         # 1. the core library path: the constant, the tree, and the insert in every craft guard
         lib = rows["core library path"]
         self.assertEqual(ticks(lib[1])[0].rstrip("/"), dyadlib.CORE_LIBRARY)
@@ -287,6 +287,15 @@ class SurfaceTests(unittest.TestCase):
         for path in ("<git common dir>/dyad-launch", "<git common dir>/dyad-launched"):
             self.assertIn(path, form); self.assertIn(path.split("/")[-1], loop)
         self.assertIn("install_sha256", form); self.assertIn('"install_sha256"', (PKG / "scripts" / "release.py").read_text())
+        # 5c. the surface contract: the calls its published page names are `customize.CALLS`, each with its own parameters
+        import inspect
+        customize = dyadlib.load_module(PKG / "scripts" / "customize.py", "customize_surface")
+        named = {m.group(1, 2): m.group(3) for m in re.finditer(r"(?m)^\| `(\w+)\.(\w+)\((.*?)\)` \|", (PKG / "templates" / "surface.md").read_text())}
+        self.assertEqual(set(named), {(m, f) for m, fs in customize.CALLS.items() for f in fs})
+        for (m, f), said in named.items():
+            params = inspect.signature(getattr(dyadlib.load_module(PKG / "scripts" / f"{m}.py", f"surface_{m}"), f)).parameters.values()
+            self.assertEqual(said, ", ".join(p.name + ("" if p.default is p.empty else f"={p.default!r}") for p in params), f"{m}.{f}")
+        self.assertIn("customize.CALLS", rows["surface"][2])
         # 6. the instance `*.local.txt` lists, in S2
         s2 = {r[0]: r for r in self.s["S2"]}
         for store, name in (("provenance legacy", provenance.LEGACY), ("public remotes", privatecite.PUBLIC),

@@ -38,6 +38,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dyadlib
+import readonly
 
 TITLE = "Dyad System Operation Dashboard"
 ABOUT = ("A read-only status page for one dyad system: a tree of drawers over its units and its open rows of work, read from its "
@@ -268,7 +269,9 @@ def own_surface(p: Path) -> Surface:
             raise RuntimeError('it has no line `VIEW = ("<key>", "<tab title>", <rank>)`')
         if key != p.stem:
             raise RuntimeError(f"its key is {key!r} and its file is {p.name}; the two are one name")
-        return Surface(key, title, rank, dyadlib.load_module(p, name).view, True, source=text)
+        with readonly.drawing():
+            view = dyadlib.load_module(p, name).view
+        return Surface(key, title, rank, view, True, source=text)
     except (Exception, SystemExit) as e:
         return Surface(p.stem, title, rank, None, True, f"{type(e).__name__}: {e}", text)
 
@@ -293,7 +296,8 @@ def draw(s: Surface, root: Path, now: datetime.datetime, **more) -> tuple[str, s
     wrong = s.wrong
     if not wrong:
         try:
-            body = s.view(root, now, **more)
+            with readonly.drawing():                 # a surface draws, and the record library alone saves
+                body = s.view(root, now, **more)
             if not isinstance(body, str):
                 raise TypeError("view() returned no text")
             return body, ""

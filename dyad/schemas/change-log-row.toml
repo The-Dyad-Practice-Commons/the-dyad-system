@@ -1,0 +1,27 @@
+# A change-log row: one action on the machine that changed something.
+id = "change-log-row"
+type = "record-type"
+title = "Change-log row"
+status = "active"
+area = "what it follows"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "<host>/CHANGELOG.md"
+form = "table"
+change = "a pull request"
+entity = "changelog"
+craft = "sysadmin"                    # the craft whose records they are; it is seen where that craft is installed
+
+[fields]
+date = { kind = "text", label = "Date" }
+d-work = { kind = "list", label = "Rows", to = "row" }
+class = { kind = "text", label = "Class" }
+action = { kind = "note", label = "Action" }
+undo = { kind = "note", label = "How it is undone" }
+outcome = { kind = "note", label = "Outcome" }
+actor = { kind = "text", label = "Who did it" }
+ops-scripts = { kind = "list", label = "Ops scripts it ran", to = "ops-script" }
+events = { kind = "list", label = "Events that show it", to = "event" }

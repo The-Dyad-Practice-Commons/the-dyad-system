@@ -12,7 +12,7 @@ A **schema** is a record too, and adds no code. `record-type` says what a type's
   start = "<status>", where a new record begins        extends = "<type>", one level: all of that type, and what is added here
   [statuses] <from> = ["<to>", …]                      [needs] <status> = ["<field>", …], what must be filled in that status
   [fields.<name>] kind, and optional label, required, edit (open to the operator's forms), choices, to
-  [stored] only for records kept in a form of their own, which are read only: path, form, entity, stores, change, from
+  [stored] only for records kept in a form of their own, which are read only: path, form, entity, stores, change, from, craft
 The kinds: text, number, date, yes/no, list (of texts, or with `to` of links), choice (with `choices`), link (with `to`, a type,
 or to any record), note (text of several lines), document (the name of a Markdown file beside the record, `<id>.md` or
 `<id>-<word>.md`) and table (named values). A type adds to the core and cannot touch it.
@@ -62,7 +62,7 @@ DOCUMENT = re.compile(r"([a-z][a-z0-9-]{0,39}-[1-9][0-9]{0,8})(?:-[a-z][a-z0-9-]
 VERSION = re.compile(r"[0-9a-f]{40}")
 KINDS = ("text", "number", "date", "yes/no", "list", "choice", "link", "note", "document", "table")
 FIELD_KEYS = ("kind", "label", "required", "edit", "choices", "to")
-STORED_KEYS = ("path", "form", "entity", "stores", "change", "from")
+STORED_KEYS = ("path", "form", "entity", "stores", "change", "from", "craft")
 SHIPPED = "schemas"                   # under the core's root and each craft's: the schemas they ship
 DRAFT = "draft"
 ARCHIVED = "archived"
@@ -304,7 +304,10 @@ def shipped_types(pkg: Path = dyadlib.PKG) -> tuple[dict[str, Type], dict[str, s
                     raise Refused("its name and its `id` differ")
             except Refused as e:
                 found.pop(p.stem, None); bad[str(p.relative_to(pkg.parent))] = str(e)
+        have = {d.name for d in dyadlib.craft_dirs(pkg)}                  # a craft's schema the core carries for it is seen where the craft is
+        found = {n: r for n, r in found.items() if not isinstance(r.get("stored"), dict) or r["stored"].get("craft", home) in have | {home}}
         types, wrong = types_of(found, types, home)
+        types |= {n: replace(types[n], home=types[n].stored["craft"]) for n in found if n in types and types[n].stored.get("craft")}
         bad |= {str((where / f"{n}.toml").relative_to(pkg.parent)): why for n, why in wrong.items()}
     return types, bad
 
@@ -942,6 +945,48 @@ def save(root: Path, rid: str, changes: dict, version_seen: str) -> Saved:
             return Saved("saved", version(data), values)
     except (Refused, lands.Refused) as e:
         return Saved("refused", newest, values, tuple(str(e).split("; ")))
+
+
+def make(root: Path, kind: str, given: dict) -> Saved:
+    """Make one record from a form as one commit in the clone at `root`, by the operator, not pushed: `save`'s twin, with its
+    checks, its lock and its promise to raise nothing. `version` of a `saved` one is the new record's id. A schema is never made here."""
+    values, lands = dict(given) if isinstance(given, dict) else {}, lander()
+    try:
+        need_packages()
+        if not isinstance(given, dict) or not isinstance(kind, str) or kind in SCHEMAS or "by" in values or not all(isinstance(k, str) for k in values):
+            raise Refused("a new record names its type and its fields, and a schema is copied from an example")
+        with lands.locked(Path(git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip())):
+            if git(root, "symbolic-ref", "-q", "--short", "HEAD").stdout.strip() != "main":
+                raise Refused("this clone is not on main")
+            p, said = new(root, kind, {**values, "by": WRITERS[1]}, dyadlib.utc_date())
+            r = git(root, "add", "--", str(p))
+            r = r if r.returncode else git(root, "commit", "-q", "-m", f"records: {said}\n\n{TRAILER}: new", "--", str(p))
+            if r.returncode:
+                git(root, "reset", "-q", "--", str(p))
+                p.unlink(missing_ok=True)
+                raise Refused("git did not take the commit: " + (r.stderr.strip().splitlines() or ["no reason given"])[-1][:200])
+            return Saved("saved", p.stem, values)
+    except (Refused, lands.Refused) as e:
+        return Saved("refused", "", values, tuple(str(e).split("; ")))
+
+
+def take(root: Path, text: str, today: str) -> Path:
+    """Write a shipped example of a type or a view into this checkout as a draft of the system's own, its comments kept; Refused
+    when its name was ever given here or it does not hold. Nothing is committed: a draft is used by nothing."""
+    need_packages()
+    rec, day, (types, records, _) = parse_record(text), datetime.date.fromisoformat(today), load(root)
+    kind = rec.get("type")
+    if kind not in SCHEMAS:
+        raise Refused("the example is no schema")
+    name = next_id(root, types[kind], records, rec.get("id", ""))
+    fields = rec | {"status": DRAFT, "created": day, "updated": day, "by": WRITERS[1]}
+    if bad := rule_problems(types[kind], Record(name, kind, fields, {}, ""), ids_of(types, records), row_ids(root)) + (
+            breaks(types, records, Record(name, kind, fields, {}, ""), row_ids(root)) if kind == SCHEMAS[0] else []):
+        raise Refused("; ".join(bad))
+    p = store(root) / kind / f"{name}.toml"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(rewritten(text, fields).encode())
+    return p
 
 
 def proposed(root: Path, p: Path, data: bytes, said: str) -> str:
