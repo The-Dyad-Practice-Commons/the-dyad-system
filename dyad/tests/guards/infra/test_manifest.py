@@ -115,8 +115,8 @@ class ImportScanTests(unittest.TestCase):
             (pkg / d / "__pycache__" / "a.cpython-313.pyc").write_bytes(b"\x00")
         self.assertEqual([str(d) for d in inf.python_dirs(pkg) if d.name in distribute.SKIP_DIRS], [])
         self.assertEqual(inf.python_imports(pkg), {"import:__pycache__": ["scripts/a.py"]})
-    def test_live_package_has_no_third_party_import(self):
-        self.assertEqual(inf.python_imports(dyadlib.PKG), {})
+    def test_live_package_imports_two_declared_packages_alone(self):
+        self.assertEqual({k: set(map(str, v)) for k, v in inf.python_imports(dyadlib.PKG).items()}, {"import:pydantic": {"scripts/typed_records.py"}, "import:tomlkit": {"scripts/typed_records.py"}})   # steward #53
         self.assertIn("import:", inf.RULES_FILE.read_text())
         n, m, msgs = inf.check_manifest()
         self.assertEqual([x for x in msgs if not x.startswith("warning:")], [])

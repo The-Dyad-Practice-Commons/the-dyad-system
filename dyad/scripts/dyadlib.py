@@ -906,7 +906,7 @@ CHECK_INPUTS: dict[str, tuple[str, ...]] = {
     "agent/board": (LEDGER,), "agent/decision_log": (CODE, LEDGER), "agent/dmc": (CODE,), "agent/frame": (CODE,), "agent/inbox": (LEDGER,),
     "agent/merges": (CODE, LEDGER), "agent/plans": (CODE, LEDGER), "agent/provenance": (LEDGER,), "agent/prs": (CODE,),
     "agent/records": (CODE,), "agent/references": (CODE, LEDGER), "agent/rows": (LEDGER,), "agent/rules": (CODE,),
-    "agent/seats": (CODE, LEDGER), "agent/sessions": (LEDGER,), "agent/traces": (LEDGER,), "agent/vocabulary": (CODE,), "craft/crafts": (CODE,),
+    "agent/seats": (CODE, LEDGER), "agent/sessions": (LEDGER,), "agent/traces": (LEDGER,), "agent/typed_records": (CODE,), "agent/vocabulary": (CODE,), "craft/crafts": (CODE,),
     "infra/bundle": (CODE,), "infra/containment": (CODE,), "infra/manifest": (CODE,), "preferences/preferences": (CODE,),
     # craft guards (ignored while their craft is absent, Q3)
     "channels/posts": (WORLD,), "chronicle/episodes": (CODE, LEDGER), "specs/specs": (CODE, LEDGER),
@@ -1255,6 +1255,11 @@ CLI: dict[tuple[str, str | None], CliForm] = {
     ("steps", "close-landed"):  CliForm("", (), (LAND_FLAG,)),
     ("steps", "sync-mirror"):   CliForm(),
     ("bootstrap", None):        CliForm("", (), ("--check",)),
+    ("record", "types"):        CliForm(),                                 # steward #53: scripts/typed_records.py
+    ("record", "list"):         CliForm("[<type>]", (("--area", "<area>"), ("--status", "<status>"), ("--project", "<ref>"))),
+    ("record", "new"):          CliForm("<type> key=value..."),
+    ("record", "set"):          CliForm("<id> key=value..."),
+    ("record", "type-from"):    CliForm("<file>", (("--name", "<name>"), ("--area", "<area>"))),
 }
 
 def cli_nouns() -> tuple[str, ...]:

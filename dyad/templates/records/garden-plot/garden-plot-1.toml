@@ -1,0 +1,24 @@
+# An example record. `dyad record new garden-plot …` makes one like it, and any text editor may change it.
+id = "garden-plot-1"
+type = "garden-plot"
+title = "Bed by the gate"
+status = "planted"
+area = "garden"
+created = 2027-01-02
+updated = 2027-01-09
+by = "operator"                       # who changed it last
+source = "document the garden's paper plan"
+crop = "broad beans"
+soil = "clay"
+size = 4.5
+sown = 2027-01-05
+watered = true
+tools = ["spade", "rake"]
+remarks = """
+The gate shades the first row until noon.
+Move the beans one row back next year."""
+history = "garden-plot-1-history.md"
+
+[yield]
+2025 = 9
+2026 = 12.5

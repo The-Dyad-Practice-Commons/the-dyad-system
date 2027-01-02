@@ -1,0 +1,23 @@
+# An example view (steward d-work #53): which records a page shows, which fields, and which of them are open there. Copy it to
+# <instance>/records/record-view/<name>.toml. A view is optional and only narrows: it may hide a field or close one to edits. It
+# cannot open a field its type keeps closed, add a field or skip a rule. It is a record, so it has every record's fields too.
+id = "weekly-check"
+type = "record-view"
+title = "Weekly check"
+status = "active"
+area = "garden"
+created = 2027-01-02
+updated = 2027-01-02
+by = "operator"
+source = "document the garden's paper plan"
+types = ["garden-plot"]               # the types it covers
+show = ["title", "crop", "watered", "sown", "remarks"]   # the fields shown, in this order; left out, all of them
+edit = ["watered", "remarks"]         # of those, the ones open here; left out, all that the type opens;
+                                      # `read-only = true` closes them all
+line = ["title", "crop"]              # the one line that sums up a record; left out, the title
+order = ["area", "-sown"]             # first by area, then the newest sowing first
+group = "area"                        # one heading for each area
+
+# Only the records where each field holds this value, or one of these.
+[only]
+status = ["planted", "resting"]

@@ -1,0 +1,24 @@
+# A charter: what a unit may do, as the operator gave it.
+id = "charter"
+type = "record-type"
+title = "Charter"
+status = "active"
+area = "who"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "preferences-corpus/MANDATES.md"
+form = "table"
+change = "a pull request"
+stores = ["charter"]
+
+[fields]
+seat = { kind = "text", label = "Unit" }
+function = { kind = "text", label = "Function" }
+domain = { kind = "note", label = "Domain" }
+fence = { kind = "note", label = "What it may not do" }
+ceiling = { kind = "note", label = "Ceiling" }
+escalations = { kind = "note", label = "When it comes back to you" }
+revocation = { kind = "note", label = "How it ends" }

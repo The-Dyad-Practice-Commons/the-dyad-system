@@ -1,0 +1,37 @@
+# A row of the ledger: one d-work.
+id = "row"
+type = "record-type"
+title = "Row"
+status = "active"
+area = "work"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+start = "open"
+
+[statuses]                            # Rule-16's transitions; a row calls its status its state
+open = ["planned", "blocked", "done", "archived"]
+planned = ["open", "blocked", "done", "archived"]
+blocked = ["open"]
+backlog = ["open", "archived"]
+done = ["archived"]
+archived = []
+
+[stored]                              # kept in a form of its own, and read only
+path = "d-work/rows/<id>.md"
+form = "key-value"
+change = "the agent, by `dyad dwork`"
+entity = "row"                     # the guard whose parser reads it
+stores = ["row", "row states"]
+
+[fields]
+id = { kind = "number", label = "Number" }
+title = { kind = "text", label = "Title" }
+opened = { kind = "text", label = "Opened" }
+state = { kind = "text", label = "State" }
+disposed = { kind = "note", label = "Your answers" }
+refs = { kind = "list", label = "Related rows", to = "row" }
+mode = { kind = "text", label = "How it was opened" }
+slug = { kind = "text", label = "Short name" }
+project = { kind = "link", label = "Project", to = "project" }

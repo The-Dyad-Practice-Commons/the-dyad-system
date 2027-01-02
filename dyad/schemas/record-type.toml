@@ -1,0 +1,46 @@
+# The schema of a record type. It is itself a record of the type it describes, and a test reads it by its own rules.
+id = "record-type"
+type = "record-type"
+title = "Record type"
+status = "active"
+area = "schemas"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+start = "draft"
+
+[statuses]                            # a schema's own life
+draft = ["active"]                    # seen, and used by nothing
+active = ["retired"]
+retired = ["active"]                  # its records stay readable, and no new one is made
+
+[fields.start]
+kind = "text"
+label = "The status a new record starts in"
+edit = true
+
+[fields.extends]
+kind = "link"
+label = "The type it adds to"
+to = "record-type"
+edit = true
+
+[fields.statuses]
+kind = "table"                        # planted = ["resting"]
+label = "Its statuses, and where each may go next"
+edit = true
+
+[fields.fields]
+kind = "table"                        # one table for each field: kind, label, required, edit, choices, to
+label = "Its fields"
+edit = true
+
+[fields.needs]
+kind = "table"                        # planted = ["crop", "sown"]
+label = "What must be filled in a status"
+edit = true
+
+[fields.stored]
+kind = "table"                        # path, form, entity, stores, change, from
+label = "Where its records are kept, when in a form of their own"

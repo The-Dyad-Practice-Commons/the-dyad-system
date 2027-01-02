@@ -1,0 +1,21 @@
+# An incident: what went other than the plan said.
+id = "incident"
+type = "record-type"
+title = "Incident"
+status = "active"
+area = "work"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "audits/INCIDENTS.md"
+form = "table"
+change = "a pull request"
+
+[fields]
+date = { kind = "text", label = "Date" }
+d-work = { kind = "list", label = "Rows", to = "row" }
+what = { kind = "note", label = "What" }
+cause = { kind = "note", label = "Cause" }
+consequence = { kind = "note", label = "Consequence" }

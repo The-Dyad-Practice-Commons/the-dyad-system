@@ -1,0 +1,24 @@
+# An area: a unit that keeps the program of a function and tracks the units under it.
+id = "area"
+type = "record-type"
+title = "Area"
+status = "active"
+area = "who"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+extends = "unit"
+
+[stored]                              # kept in a form of its own, and read only
+path = "d-work/sessions/<name>.md"
+form = "put together"
+change = "as a unit"
+entity = "seat"                     # the guard whose parser reads it
+[stored.from]                         # which field comes from where
+domain = "its charter's row"
+units = "their names"
+
+[fields]
+domain = { kind = "note", label = "Domain of its charter" }
+units = { kind = "list", label = "Units it tracks", to = "unit" }

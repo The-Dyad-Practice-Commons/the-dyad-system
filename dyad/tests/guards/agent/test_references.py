@@ -159,13 +159,14 @@ class FixtureTests(Fixtured):
 
     def test_register_shape(self):
         kinds = [r[0] for r in refint.REFERENCES]
-        self.assertEqual(len(kinds), 39); self.assertEqual(len(set(kinds)), 39, "one entry per kind")   # +seat.read->file (steward #50), +row.project->row (steward #45), +trace.id->row (#227), +3 dmc (#507), +merge (#541), +board (#535), +message (#536), +2 decision (#644)
-        self.assertEqual(kinds[-14:], ["record.ledger->provenance", "craft_rule.text->provenance", "bundle.component->craft",
+        self.assertEqual(len(kinds), 41); self.assertEqual(len(set(kinds)), 41, "one entry per kind")   # +2 typed_record (steward #53), +seat.read->file (steward #50), +row.project->row (steward #45), +trace.id->row (#227), +3 dmc (#507), +merge (#541), +board (#535), +message (#536), +2 decision (#644)
+        self.assertEqual(kinds[-16:], ["record.ledger->provenance", "craft_rule.text->provenance", "bundle.component->craft",
                                        "provenance.legacy->row", "trace.id->row", "dmc.home->file", "dmc.also_in->file",
                                        "dmc.implementation->file", "merge.parent->row", "board.id->row", "message.row->row",
-                                       "decision.row->row", "decision.record->dmc", "row.project->row"])   # steward #45 last; #177, #196, #191, #227, #507, #541, #535, #536, #644 appended; order stable
+                                       "decision.row->row", "decision.record->dmc", "row.project->row",
+                                       "typed_record.refs->row", "typed_record.link->typed_record"])   # steward #45, then #53; #177, #196, #191, #227, #507, #541, #535, #536, #644 appended; order stable
         for kind, src, field, ext, tgt, res in refint.REFERENCES:
-            self.assertRegex(kind, r"^[a-z_]+\.[a-z_#]+->[a-z]+$")
+            self.assertRegex(kind, r"^[a-z_]+\.[a-z_#]+->[a-z_]+$")
             self.assertTrue(callable(res) or res == "world" or res.startswith("guard:"), kind)
             if isinstance(res, str) and res.startswith("guard:"):
                 self.assertTrue((dyadlib.PKG / "guards" / res[6:]).exists(), f"{kind}: {res} names no guard module")

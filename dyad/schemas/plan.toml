@@ -1,0 +1,23 @@
+# A plan file: what a row will change, as your answer binds it.
+id = "plan"
+type = "record-type"
+title = "Plan"
+status = "active"
+area = "work"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "d-work/plans/<id>.md"
+form = "text"
+change = "the agent; a new revision needs your answer"
+entity = "plan"                     # the guard whose parser reads it
+stores = ["plan file", "plan `parts:` line"]
+
+[fields]
+id = { kind = "link", label = "Row", to = "row" }
+title = { kind = "text", label = "Title" }
+base-commit = { kind = "text", label = "Written against" }
+intent = { kind = "note", label = "Intent as read" }
+files = { kind = "list", label = "Files touched" }

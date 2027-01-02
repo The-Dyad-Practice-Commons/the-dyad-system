@@ -1,0 +1,82 @@
+# An example record type with one field of every kind (steward d-work #53). Copy this file to
+# <instance>/records/record-type/<name>.toml, name it after your type (lower-case letters, digits and hyphens) and change what
+# you like. It needs no code: the commands, the checks and the pages read this file. `dyad record type-from <file>` makes a
+# first draft from a TOML file you have.
+#
+# A type is itself a record, so it opens with the fields every record has. A type adds fields and rules to these and can
+# change none of them: id, type, title, status, area, created, updated, by, source, and optional project and refs.
+id = "garden-plot"                    # its name, chosen once
+type = "record-type"
+title = "Garden plot"
+status = "active"                     # draft: used by nothing; retired: its records stay, and no new one is made
+area = "garden"
+created = 2027-01-02
+updated = 2027-01-02
+by = "operator"                       # who changed it last: operator or agent
+source = "document the garden's paper plan"
+start = "empty"                       # the status a new record begins in
+# extends = "another-type"            # optional: all of that type, and what is added here
+
+# One line for each status: where it may go next. Every type also has `archived`, reached from every other status.
+[statuses]
+empty = ["planted"]
+planted = ["resting"]
+resting = ["planted"]
+
+# One table for each field. Only `kind` must be there.
+#   label     the words a form and a page show                     required  it may not be empty
+#   edit      the operator's forms may change it                   choices   the values of a choice
+#   to        the type a link, or each item of a list, names; left out, a link may name any record
+[fields.crop]
+kind = "text"                         # one line of text
+label = "What grows here"
+edit = true
+
+[fields.soil]
+kind = "choice"
+label = "Soil"
+choices = ["clay", "loam", "sand"]
+required = true
+edit = true
+
+[fields.size]
+kind = "number"                       # size = 12 or 12.5
+label = "Size in square metres"       # no `edit`: a form shows it and does not change it
+
+[fields.sown]
+kind = "date"                         # sown = 2027-01-31, with no quotes
+label = "Sown on"
+edit = true
+
+[fields.watered]
+kind = "yes/no"                       # watered = true
+label = "Watered this week"
+edit = true
+
+[fields.tools]
+kind = "list"                         # tools = ["spade", "rake"]
+label = "Tools kept here"
+edit = true
+
+[fields.beside]
+kind = "link"                         # beside = "garden-plot-2"
+label = "The plot beside it"
+to = "garden-plot"
+edit = true
+
+[fields.remarks]
+kind = "note"                         # text of several lines, between """ and """
+label = "Remarks"
+edit = true
+
+[fields.history]
+kind = "document"                     # a Markdown file beside the record: garden-plot-1.md or garden-plot-1-history.md
+label = "History of the plot"
+
+[fields.yield]
+kind = "table"                        # [yield] with one line for each year: 2026 = 12.5
+label = "Yield by year, in kilos"
+
+# What must be filled in a status.
+[needs]
+planted = ["crop", "sown"]
