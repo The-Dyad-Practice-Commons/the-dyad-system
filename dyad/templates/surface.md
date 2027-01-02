@@ -43,7 +43,9 @@ These will not change without notice (`dyad/surface.md`, S9). Anything else in t
 Styles may use the page's colours, `var(--ink)`, `--dim`, `--card`, `--line`, `--link`, `--silent`, `--working`, which follow light and dark.
 
 ## What it cannot do
-- **Save.** A surface draws. A save is the Navigator's form, and the record library checks it, whoever drew the link. Do not write a file from a surface.
+- **Save.** A surface draws. A save is the Navigator's form, and the record library checks it, whoever drew the link. While a surface loads and draws, Python refuses it every file opened for writing, every process but git reading,
+  every thread and every connection, and the error is shown in its tab. This stops a mistake and a plain attempt. It is no wall against code made to get past it:
+  a surface runs in the same Python as the Navigator. So read another operator's surface before you install it.
 - **Load from another site.** The page allows nothing from elsewhere: no script, font or picture.
 - **Run a script made from a record.** A `<script>` runs only when its text stands word for word in the surface's file. Put what it needs in the page's
   elements. An `onclick` in the HTML does not run.

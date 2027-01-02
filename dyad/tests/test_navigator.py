@@ -11,7 +11,7 @@ surface, and this repository.
   new record, archive, and Send to another repository, never forced. A write needs the key, the page's mark and its own origin, and is small;
   two at once leave one; a page drawn by a hostile surface saves nothing broken; no other code of the page writes a record.
 - A fresh clone started by its entrypoint, from a subfolder, with an empty HOME and no package."""
-import html, http.client, json, os, re, shutil, subprocess, sys, tempfile, threading, unittest
+import html, http.client, json, os, re, shutil, subprocess, sys, tempfile, threading, time, unittest
 from pathlib import Path
 from unittest import mock
 from urllib.parse import urlencode
@@ -273,6 +273,35 @@ class EditTests(DoorTests):
         r, _ = self.post("/edit/garden-plot-4", self.form("/edit/garden-plot-4", 1)); self.assertEqual(r.status, 303); self.assertEqual(self.fields("garden-plot-4")["status"], "archived"); self.assertNotIn('href="/edit/garden-plot-4"', self.page("/record/garden-plot-4")); self.assertTrue(self.file(4).is_file())
         for kind in ("record-type", "row", "nope", "..%2f..%2fx"):
             self.assertEqual(self.post(f"/new/{kind}", f | {"f.title": "x"})[0].status, 404)
+    def remote(self):
+        """(the other end, a second clone of it that sends work)."""
+        other, theirs = Path(tempfile.mkdtemp()), Path(tempfile.mkdtemp()); [self.addCleanup(shutil.rmtree, x, True) for x in (other, theirs)]
+        fx.git(other, "init", "-q", "--bare", "-b", "main"); fx.git(self.root, "remote", "add", "origin", str(other)); fx.git(self.root, "push", "-q", "origin", "main"); fx.git(theirs, "clone", "-q", str(other), ".")
+        return other, theirs
+    def theirs(self, clone, name, text="x"):
+        p = clone / name; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(text); fx.git(clone, "add", "-A"); fx.git(clone, "commit", "-qm", name); fx.git(clone, "push", "-q"); return fx.git(clone, "rev-parse", "HEAD")
+    def test_an_old_clone_says_so_and_is_moved_forward_only(self):
+        self.assertNotIn('class="age', self.page("/")); _, clone = self.remote(); mark = self.form("/edit/garden-plot-3")["mark"]; sent = {"mark": mark, "back": "/row/2?x=1"}
+        self.assertIn("just now", self.page("/")); self.assertNotIn('class="age old', self.page("/")); new = self.theirs(clone, "agent-corpus/d-work/rows/8.md", "id: 8\ntitle: Newest row\nopened: 2027-01-01\nstate: open\ndisposed: \nrefs: \n")
+        fetched = self.root / ".git" / "FETCH_HEAD"; fetched.write_text(""); os.utime(fetched, (time.time() - 7200,) * 2); t = self.page("/row/2"); self.assertIn("2 hours ago, so newer work may be missing", t); self.assertIn('class="age old', t); self.assertNotIn("Newest row", self.page("/"))
+        self.assertIn("2 hours ago", self.ask(self.d, "/")[1]); self.assertNotIn("Get newer work", self.ask(self.d, "/")[1])
+        hook = self.root / ".git/hooks/post-merge"; hook.parent.mkdir(exist_ok=True); hook.write_text("#!/bin/sh\ntouch ran\n"); hook.chmod(0o755)
+        for bad in ({"Cookie": None}, {"Origin": "http://evil.example"}):
+            self.assertEqual(self.post("/fresh", sent, **bad)[0].status, 403)
+        fx.git(self.root, "fetch", "-q"); self.assertIn("<b>1 commit behind</b>", self.page("/"))
+        r, t = self.post("/fresh", sent); self.assertEqual((r.status, r.headers["Location"], self.head()), (303, "/row/2?x=1", new), t[-1500:]); self.assertIn("Newest row", self.page("/")); self.assertNotIn("behind", self.page("/")); self.assertFalse((self.root / "ran").exists())
+        for back in ("//evil.example", "https://evil.example", "/\\evil.example", ""):
+            self.assertEqual(self.post("/fresh", sent | {"back": back})[0].headers["Location"], "/")
+        self.site.own = False; newer = self.theirs(clone, "b"); self.assertIn("Get newer work", self.page("/")); self.assertEqual(self.post("/fresh", sent)[0].status, 303); self.assertEqual(self.head(), newer)      # another clone's records are read only, and it can be moved
+    def test_a_clone_with_work_of_its_own_is_left_as_it_is(self):
+        other, clone = self.remote(); sent = {"mark": self.form("/edit/garden-plot-3")["mark"], "back": "/"}; self.theirs(clone, "a"); head = self.head()
+        self.file(3).write_text(self.file(3).read_text() + "# typed\n"); r, t = self.post("/fresh", sent); self.assertEqual((r.status, self.head()), (502, head)); self.assertIn("not committed", t); self.assertIn("garden-plot-3.toml", t); self.assertIn("<b>1 commit behind</b>", t); fx.git(self.root, "checkout", "-q", ".")
+        fx.git(self.root, "checkout", "-qb", "side"); self.assertIn("is on side, not on main", self.post("/fresh", sent)[1]); fx.git(self.root, "checkout", "-q", "main")
+        (self.root / "a").write_text("mine"); r, t = self.post("/fresh", sent); self.assertEqual((r.status, self.head()), (502, head)); self.assertIn("would be overwritten", t); (self.root / "a").unlink()
+        fx.git(self.root, "commit", "-q", "--allow-empty", "-m", "mine"); mine = self.head(); r, t = self.post("/fresh", sent); self.assertEqual((r.status, self.head()), (502, mine)); self.assertIn("fast-forward", t); self.assertIn("Nothing was merged", t); self.assertEqual(fx.git(self.root, "status", "--porcelain"), "")
+        fx.git(self.root, "remote", "set-url", "origin", "https://bob:s3cret@127.0.0.1:1/x.git"); r, t = self.post("/fresh", sent); self.assertEqual(r.status, 502); self.assertNotIn("s3cret", t)
+    def test_newer_code_of_the_navigator_asks_for_a_new_start(self):
+        _, clone = self.remote(); mark = self.form("/edit/garden-plot-3")["mark"]; new = self.theirs(clone, "dyad/x.py"); r, t = self.post("/fresh", {"mark": mark, "back": "/"}); self.assertEqual((r.status, self.head()), (200, new)); self.assertIn("start it again", t)
     def test_who_may_write(self):
         f, head = self.form("/edit/garden-plot-3") | {"f.title": "Taken"}, self.head(); port = self.d.server_address[1]; at = "/edit/garden-plot-3"
         for status, h in ((403, {"Origin": "http://evil.example"}), (403, {"Origin": "null"}), (403, {"Origin": None}), (403, {"Origin": f"http://localhost:{port}"}), (403, {"Origin": "http://127.0.0.1:1"}), (403, {"Sec-Fetch-Site": "same-site"}), (403, {"Sec-Fetch-Site": "cross-site"}),

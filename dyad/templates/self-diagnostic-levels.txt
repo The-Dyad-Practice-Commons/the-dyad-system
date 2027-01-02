@@ -34,6 +34,7 @@ integration dyad/tests/test_customize.py   # a scratch git repo: copies of what 
 integration dyad/tests/test_navigator.py   # a scratch git repo, a served port and a fresh clone: the Navigator
 integration dyad/tests/test_project_records.py   # the record library's scratch git repo: the Records view (steward #53)
 integration dyad/tests/test_native_records.py   # an invented system's files and a scratch git repo: the shipped schemas and their readers (steward #53)
+integration dyad/tests/test_readonly.py   # temp files: what a surface may not do while it draws
 integration dyad/tests/test_record_forms.py   # the record library's scratch git repo: forms of typed records
 integration dyad/tests/test_typed_records.py   # temp files and a scratch git repo: the record library and its commands (steward #53)
 integration dyad/tests/guards/agent/test_decision_log.py   # temp files and a scratch git repo: the decision log (#644)

@@ -11,8 +11,10 @@ browser's back button and bookmarks work, with no script on the page too.
   /default/...              the same pages by the shipped surfaces alone
   /edit/<id>?view=<view>    a typed record as a form; /new and /new/<type> a new one; /send what is saved here and not yet sent
 **What is written.** Typed records alone, and by the record library alone: `typed_records.save` and `make`, each one commit in the clone by the
-operator. The system's own records are read only. A schema in use becomes a branch for a pull request. Nothing is deleted. `/send` pushes with the
+operator. A surface draws under `readonly.drawing`, which refuses it every write. The system's own records are read only. A schema in use becomes a branch for a pull request. Nothing is deleted. `/send` pushes with the
 operator's own git sign-in, shows git's words and never forces. Another clone's records (`--repo`) are read only.
+**How old it is.** The top of every page says when the clone last looked at its other end and how far behind it was then. `/fresh` looks again,
+and moves the clone forward where it has nothing of its own: a fast-forward with no hook run, never a merge.
 **What a surface may do.** It returns any HTML and style. A script runs only when it stands word for word in the surface's own file, so no
 text of a record can become one; what it needs of the records goes in the page's elements. Nothing is loaded from another
 site. Every value from a record is escaped here, and links to a row, a record or a unit are the shared `link`.
@@ -52,6 +54,7 @@ ADDRESS = re.compile(r"[a-z][a-z-]*")
 FILTERS = ("q", "state", "area", "type", "project")
 STATES = (("you", "Waiting on you"), ("unfinished", "Not finished"), ("finished", "Finished"))
 BODY_MAX = 256_000                                               # bytes of a form
+OLD = 30 * 60                                                    # seconds since the last look after which a page says so loudly
 SEND_TIMEOUT = 900                                               # seconds: a push runs the clone's own checks first
 MANY = 300                                                       # how many records a list shows before it asks
 SNIPPET = 70                                                     # characters shown on each side of what was found
@@ -67,7 +70,7 @@ UNITS = ("home", "area", "unit")                                  # one thing in
 NOUNS = {"plan": "Plan", "provenance": "Your words", "board-entry": "Board entry", "ruling": "Rulings", "trace": "Trace"}      # the files named by their row, in the order a row shows them
 INVARIANTS = [   # crafts/syseng/rules/invariants.md
     ("nouns-are-the-files-named-by-their-row", lambda: set(NOUNS) == {n for n, t in SHIPPED.items() if re.fullmatch(r"d-work/[a-z-]+/<(?:id|row)>\.md", t.store) and n not in ("row", "project")}),
-    ("no-address-names-two-things", lambda: not set(SHIPPED) & {"tab", "stores", "schema", "default", "record", "edit", "new", "send"} and all(map(ADDRESS.fullmatch, SHIPPED))),
+    ("no-address-names-two-things", lambda: not set(SHIPPED) & {"tab", "stores", "schema", "default", "record", "edit", "new", "send", "fresh"} and all(map(ADDRESS.fullmatch, SHIPPED))),
     ("key-is-long-enough", lambda: len(set(KEY_LETTERS)) ** KEY_LENGTH > 2 ** 56),
 ]
 dyadlib.enforce(INVARIANTS, __name__)
@@ -529,14 +532,15 @@ class Site:
         self.root, self.own = root, own
 
     def answer(self, target: str, mark: str = "", sent: dict[str, str] | None = None) -> Reply:
-        """`mark`: what a form of this page carries, given only to who may write. `sent`: a form's fields, for a POST that brought the mark."""
+        """`mark`: what a form of this page carries, given only to who brought the key. `sent`: a form's fields, for a POST that brought the mark."""
         at = urlsplit(target)
         steps = [unquote(x) for x in at.path.split("/") if x]
         got = {k: v[0].strip() for k, v in parse_qs(at.query, max_num_fields=20).items()}
         base = "/default" if steps[:1] == ["default"] else ""
-        c = None
+        c: Clone | None = None
         try:
             c = Clone(self.root, self.own and not base, base, mark if self.own else "")
+            c.look, c.at = mark, target if sent is None else ""
             steps = steps[1:] if base else steps
             return self.route(c, steps, got) if sent is None else self.write(c, steps, sent)
         except Missing:
@@ -891,6 +895,36 @@ class Site:
         ok, said = push(self.root, branch or "main")
         return self.sending(Clone(self.root, self.own, "", mark), said, branch, ok)
 
+    def fresh(self, mark: str, sent: dict[str, str], turn) -> Reply:
+        """Look at the other end, then move this clone forward where it has nothing of its own. Only the move takes the pages' `turn`."""
+        back = sent.get("back", "")
+        back = back if back.startswith("/") and not back.startswith("//") and "\\" not in back and back.isprintable() else "/"
+        ok, said = run_git(self.root, "fetch", "origin")
+        moved = []
+        if ok:
+            with turn:
+                ok, said, moved = forward(self.root)
+        if ok and not (self.own and any(x.startswith(("dyad/", "crafts/")) for x in moved)):
+            return Reply(303, where=back)
+        c = Clone(self.root, self.own, "", mark if self.own else "")
+        c.look, c.at = mark, back
+        body = ('<div class="done"><b>The clone is up to date, and the Navigator itself is newer now.</b> Stop it and start it again to use the new one.</div>' if ok else
+                f'<div class="failed"><b>This clone was not moved.</b> Nothing was merged, and nothing here was changed.<pre>{e(said)}</pre></div>')
+        return self.shell(c, "Newer work", "", head([f'<a href="{e(back)}">Back</a>'], "Newer work") + body, status=200 if ok else 502)
+
+    def age(self, c: Clone | None) -> str:
+        """One line at the top: when this clone last looked at its other end, and how far behind it was then."""
+        if c is None or (got := looked(self.root)) is None:
+            return ""
+        when, n = got
+        past = max(0, int(datetime.datetime.now().timestamp() - when))
+        ago = "just now" if past < 90 else f"{past // 60} minutes ago" if past < 5400 else f"{round(past / 3600)} hours ago" if past < 172800 else f"{past // 86400} days ago"
+        words = f"This clone is <b>{n} commit{'s' * (n != 1)} behind</b> its remote, as last checked {ago}" if n else f"This clone was last checked for newer work {ago}" + (", so newer work may be missing" if past > OLD else "")
+        look = getattr(c, "look", "")
+        button = (f'<form method="post" action="/fresh"><input type="hidden" name="mark" value="{e(look)}"><input type="hidden" name="back" value="{e(getattr(c, "at", "") or "/")}"><button>Get newer work</button></form>' if look
+                  else " To get it here, open the whole address the computer printed." if n or past > OLD else "")
+        return f'<div class="age{" old" if n or past > OLD else ""}"><span>{words}.</span>{button}</div>'
+
     def shell(self, c: Clone | None, title: str, here: str, body: str, status: int = 200, own=None) -> Reply:
         """The page around `body`. `own`: the surface drawn in it, whose own scripts may run."""
         base = c.base if c else ""
@@ -907,7 +941,7 @@ class Site:
         scripts = [JS] + [x for x in re.findall(r"<script>(.*?)</script>", body, re.S) if own is not None and x in own.source]
         text = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">'
                 f'<meta http-equiv="Content-Security-Policy" content="{policy(scripts)}">'
-                f'<title>{e(title)} · {e(system)}</title><style>{page.CSS}{CSS}</style></head><body><header><h1><a href="{base}/">{NAME}</a></h1><nav aria-label="Pages">{nav}</nav>{waits}</header>'
+                f'<title>{e(title)} · {e(system)}</title><style>{page.CSS}{CSS}</style></head><body><header><h1><a href="{base}/">{NAME}</a></h1><nav aria-label="Pages">{nav}</nav>{waits}</header>{self.age(c)}'
                 f'<main>{mine}{body}</main><footer>{about}<p class="asof">{e(system)}: {e(reads(self.root))}. Each load reads the files as they are now; `git pull` brings in newer work. '
                 f'{"Your own typed records are edited here; the system\'s" if c and c.mark else "This page is read only, and the system\'s own"} records change as each page says, and a Y is given in chat. <a href="/default/">The shipped pages alone</a></p></footer><script>{JS}</script></body></html>\n')
         return Reply(status, text, scripts=scripts)
@@ -935,10 +969,38 @@ def proposals(root: Path) -> list[tuple[str, bool]]:
 def push(root: Path, branch: str) -> tuple[bool, str]:
     """(whether git took it, git's own words with no credential in them). Never forced, and nothing is asked: git has the
     operator's sign-in already, or says that it does not."""
+    return run_git(root, "-c", "remote.origin.mirror=false", "push", "--no-force", "--no-force-with-lease", "origin", f"refs/heads/{branch}:refs/heads/{branch}")
+
+
+def looked(root: Path) -> tuple[float, int] | None:
+    """(when this clone last fetched or was made, how many commits its `main` is behind what it saw then); None with no other end."""
+    if unsent(root) is None:
+        return None
+    at = [Path(root, x) for a in ("FETCH_HEAD", "logs/refs/remotes/origin/HEAD", "logs/refs/remotes/origin/main", "refs/remotes/origin/main", "packed-refs") for x in git(root, "rev-parse", "--git-path", a)]
+    times = [p.stat().st_mtime for p in at[:1] if p.is_file()] or [p.stat().st_mtime for p in at[1:] if p.is_file()]
+    return max(times, default=0.0), int(next(iter(git(root, "rev-list", "--count", "refs/heads/main..refs/remotes/origin/main")), "0"))
+
+
+def forward(root: Path) -> tuple[bool, str, list[str]]:
+    """(whether this clone now holds all its other end has, why not, the paths that changed): a fast-forward of `main`, or nothing."""
+    if not (git(root, "rev-list", "-n1", "refs/heads/main..refs/remotes/origin/main")):
+        return True, "", []
+    on = next(iter(git(root, "symbolic-ref", "-q", "--short", "HEAD")), "")
+    if on != "main":
+        return False, f"This clone is on {on or 'no branch'}, not on main. The newer work was fetched, and waits in origin/main.", []
+    if changed := git(root, "status", "--porcelain", "--untracked-files=no"):
+        return False, "This clone has changes of its own that are not committed:\n" + "\n".join(changed[:20]), []
+    was = git(root, "rev-parse", "HEAD")
+    ok, said = run_git(root, "merge", "--ff-only", "--no-stat", "refs/remotes/origin/main")
+    return ok, said, git(root, "diff", "--name-only", *was, "HEAD") if ok else []
+
+
+def run_git(root: Path, *a: str) -> tuple[bool, str]:
+    """(whether git did it, git's own words with no credential in them). It asks nothing. Only a push runs the clone's hooks."""
     env = {**dyadlib.git_env(), "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C"}
+    quiet = [] if "push" in a else ["-c", f"core.hooksPath={os.devnull}"]
     try:
-        r = subprocess.run(["git", "-c", "remote.origin.mirror=false", "push", "--no-force", "--no-force-with-lease", "origin", f"refs/heads/{branch}:refs/heads/{branch}"],
-                           cwd=root, capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL, start_new_session=True, timeout=SEND_TIMEOUT, env=env)
+        r = subprocess.run(["git", *quiet, *a], cwd=root, capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL, start_new_session=True, timeout=SEND_TIMEOUT, env=env)
     except subprocess.TimeoutExpired:
         return False, f"git gave no answer in {SEND_TIMEOUT // 60} minutes"
     said = re.sub(r"(//)[^/@\s]+@", r"\1", (r.stderr + r.stdout).strip())
@@ -967,7 +1029,8 @@ form{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:0 0 10px}form la
 input:not([type=checkbox],[type=radio]),select,form button{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;min-height:40px;max-width:100%;width:100%}form button{width:auto;cursor:pointer}form label:not(.q){flex:0 1 170px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips a{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 14px;text-decoration:none}
 .crumbs,.crumbs a{color:var(--dim)}.name{display:block;font-size:1.25rem;margin:2px 0 8px;overflow-wrap:anywhere}h3{font-size:1rem;margin:14px 0 4px}h3 small{font-weight:400}
-.send{align-self:center;border:1px solid var(--starved);border-radius:18px;padding:6px 12px;text-decoration:none}.done{border:1px solid var(--working);border-radius:8px;padding:10px}
+.age{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;color:var(--dim);font-size:.9rem;margin:-4px 0 12px}.age form{margin:0}.age form button{min-height:34px;padding:4px 12px;font-size:.9rem}
+.old{color:var(--ink);border:1px solid var(--starved);border-radius:8px;padding:8px 10px;font-size:1rem}.send{align-self:center;border:1px solid var(--starved);border-radius:18px;padding:6px 12px;text-decoration:none}.done{border:1px solid var(--working);border-radius:8px;padding:10px}
 .edit{display:block;max-width:760px}.field{margin:0 0 14px;display:block}.field label,.field .label{display:block;color:var(--dim);font-size:.9rem;margin:0 0 3px}.field label b{color:var(--silent);font-weight:400}
 textarea{font:inherit;font-size:16px;width:100%;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;resize:vertical}
 .bad input,.bad select,.bad textarea{border-color:var(--silent);border-width:2px}.why{color:var(--silent);margin:4px 0 0}
@@ -1067,7 +1130,9 @@ class Handler(BaseHTTPRequestHandler):
         if any(len(v) > 1 for v in got.values()) or not hmac.compare_digest(got.get("mark", [""])[0].encode(), self.server.mark.encode()):
             return self.stop(403, "Nothing was saved: the form is not of this start of the Navigator. Open the page again.")
         sent = {k: v[0] for k, v in got.items()}
-        if urlsplit(self.path).path in ("/send", "/default/send"):
+        if urlsplit(self.path).path == "/fresh":
+            r = self.server.site.fresh(self.server.mark, sent, self.server.turn)
+        elif urlsplit(self.path).path in ("/send", "/default/send"):
             r = self.server.site.send(self.server.mark, sent)    # no turn is held: a push runs the clone's checks, and the pages go on
         else:
             with self.server.turn:
@@ -1156,8 +1221,8 @@ def main(a: list[str], here: Path) -> int:
         print(f"refused: {x}", file=sys.stderr)
         return 1
     at = open_doors[0].server_address[1]
-    print(f"{NAME}: http://127.0.0.1:{at}/" + (f"?key={open_doors[0].key}" if own else "") + f"\n  {reads(root)}"
-          + ("\n  The key is new at each start, and is what lets that browser edit." if own else "\n  Read only: it is another system's clone."), flush=True)
+    print(f"{NAME}: http://127.0.0.1:{at}/" + f"?key={open_doors[0].key}\n  {reads(root)}"
+          + ("\n  The key is new at each start, and is what lets that browser edit." if own else "\n  Another system's clone: its records are read only. The key, new at each start, lets that browser get newer work."), flush=True)
     os.environ["GIT_TERMINAL_PROMPT"] = "0"                      # a save looks at the other end for ids already given, and must never wait for words typed here
     for path, words in (customize.notices(root) if own else {}).items():
         print(f"  {path}: {words}.", flush=True)
