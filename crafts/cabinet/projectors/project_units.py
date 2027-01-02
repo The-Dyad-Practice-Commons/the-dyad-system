@@ -218,7 +218,7 @@ def node(u: Unit, rows: dict, entries: dict, on: bool, now: datetime.datetime, d
                 ("inbox", mail + (f". Last read {since(u.read, now)} ago" if u.read else ". Never read")), ("channels", channels_line(u, desks))]))
             + (page.drawer("Open work", counts, inner, True) if u.rows or u.projects else '<p class="lead">No open work in the ledger.</p>'))
     marks = "".join(f'<i id="unit-{e(n)}"></i>' for n in u.names)
-    hint = " · ".join(x for x in ("home" if u.home else "", e(short), counts, f"{u.late} late message(s)" if u.late else "") if x)
+    hint = " · ".join(x for x in (you, e(short), counts, f"{u.late} late message(s)" if u.late else "") if x)
     plain = f'{e(u.purpose)}{" " if u.purpose else ""}<small>{e(u.name[:-9])}</small> · '        # the address after the plain words
     return page.drawer(f'{marks}<span class="st">{MARK[u.status]} {u.status}</span> {e(u.label)}', plain + hint, body, open, "unit s-" + u.status)
 
@@ -226,22 +226,44 @@ def node(u: Unit, rows: dict, entries: dict, on: bool, now: datetime.datetime, d
 STYLE = """<style>.st{color:var(--s)}.s-silent{--s:var(--silent)}.s-starved{--s:var(--starved)}.s-idle{--s:var(--idle)}.s-working{--s:var(--working)}</style>"""
 
 
+def programs(units: list[Unit]) -> list[tuple[Unit | None, list[Unit]]]:
+    """(program unit, its desks) for the home and each secretary, the home first and the others by label: every unit in
+    one place. A desk is its function's secretary's, the first by name where there are two; with none it is the home's,
+    which works that charter until one opens (the Guide §3). With no home either, the desks left are under None, last."""
+    heads = sorted((u for u in units if u.home or not u.topic), key=lambda u: (not u.home, u.label, u.name))
+    lead = heads[0] if heads and heads[0].home else None
+    got: dict[str, list[Unit]] = {u.name: [] for u in heads}
+    lost: list[Unit] = []
+    for u in units:
+        if u.name in got:
+            continue
+        mine = (h for h in heads if (h.home and h.function == u.function) or page.is_desk_of((u.function, u.topic), (h.function, h.topic)))
+        head = next(mine, lead)
+        (got[head.name] if head else lost).append(u)
+    return [(u, got[u.name]) for u in heads] + ([(None, lost)] if lost else [])
+
+
 def view(root: Path, now: datetime.datetime, only: frozenset[str] | None = None) -> str:
-    """Units: the tree and nothing above it. What the records say about the units together is the Notice view's. Cut to
-    the units `only` (#46): the program unit, its drawer open, and its desks."""
-    units, *_ = collect(root, now)
-    units = [u for u in units if only is None or only & set(u.names)]
+    """Units: one sub-tab for the home and each secretary, that unit open and its desks under it (`programs`). What the
+    records say about the units together is the Notice view's. Cut to the units `only` (#46), most often one part."""
+    units = [u for u in collect(root, now)[0] if only is None or only & set(u.names)]
     rows, entries = page.rows_data(root)
     on, desks = dyadlib.slugs_on(root), channel_desks(root)
-    order = {x: n for n, x in enumerate(STATUSES)}
-    out = [STYLE]
-    for title, kids in (("Dyad units: you talk in their own chat", [u for u in units if u.paired]), ("Solos: you go through the home", [u for u in units if not u.paired])):
-        kids.sort(key=lambda u: (not u.home, only is not None and bool(u.topic), order[u.status], u.name))
-        if kids:
-            out.append(page.drawer(title, str(len(kids)), "".join(node(u, rows, entries, on, now, desks, only is not None and not u.topic) for u in kids), True, "top"))
-    out.append(page.drawer("What the statuses mean", "", page.facts([(x, page.esc(SAYS[x])) for x in STATUSES])
-                           + '<p class="lead">These read the ledger alone. A unit deep in a long branch can read silent, and work done only in chat reads idle.</p>'))
-    return "".join(out)
+    draw = lambda u, open=False: node(u, rows, entries, on, now, desks, open)
+    got = []
+    cut = programs(units)
+    labels = [head.label for head, _ in cut if head]
+    for head, kids in cut:
+        kids = sorted(kids, key=lambda u: (STATUSES.index(u.status), u.label, u.name))
+        under = page.drawer("Desks", str(len(kids)), "".join(map(draw, kids)), True, "top") if kids else '<p class="lead">No desk.</p>'
+        if head is None:
+            got.append(("none", f"No program unit <small>{len(kids)}</small>", under))
+            continue
+        name = head.label + (f" {head.name[-8:]}" if labels.count(head.label) > 1 else "")          # two of one label are told apart by their holder
+        mark = f'<span class="st s-{head.status}" role="img" aria-label="{head.status}" title="{head.status}">{MARK[head.status]}</span>'
+        got.append((head.name, f"{mark} {page.esc(name)} <small>{len(kids) + 1}</small>", draw(head, True) + under))
+    return STYLE + page.parts("units", got) + page.drawer("What the statuses mean", "", page.facts([(x, page.esc(SAYS[x])) for x in STATUSES])
+                                                          + '<p class="lead">These read the ledger alone. A unit deep in a long branch can read silent, and work done only in chat reads idle.</p>')
 
 
 def main() -> int:

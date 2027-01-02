@@ -12,7 +12,7 @@
 # `duty: <function> <text>`, a standing duty, and `read: <function> <path>`, what it reads first; `*` in place of the
 # function means every program unit (the home and each secretary). A duty is conduct: nothing checks that it is done, and
 # one its charter does not allow is not done. A system changes a noun or a purpose, or adds a type of its own, by the same
-# lines in `preferences-corpus/UNIT_TYPES.txt`, never here: an installed craft stays as it was shipped.
+# lines in `preferences-corpus/unit_types.txt`, never here: an installed craft stays as it was shipped.
 form: ^(?P<function>[a-z]+)(?:-(?P<topic>[a-z0-9]+(?:-[a-z0-9]+)*))?-(?P<hp>[0-9a-f]{8})$
 function: program
 function: counsel

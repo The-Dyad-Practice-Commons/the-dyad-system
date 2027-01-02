@@ -10,7 +10,7 @@ before the form (`cab-2`, `cos-1`, `unnamed-<hex>`) is history the store keeps. 
 - the `domain:` lines of `seats_rules.txt` (the scope the cos's or a secretary's session title shows, `rules/naming.md` §4) against
   the functions and the live desk topics: a function with no domain, a domain not `[a-z]+`, two functions with one
   scope, `home` on a function other than `program`, a desk topic equal to a scope — each a warning (steward #29);
-- the unit types (`rules/naming.md` §5; steward #46): the craft's lines and the operator's own, `<preferences>/UNIT_TYPES.txt`,
+- the unit types (`rules/naming.md` §5; steward #46): the craft's lines and the operator's own, `<preferences>/unit_types.txt`,
   in one list; a type with no `purpose:`, a line that names no type or that no reader knows — each a warning;
 - every *live* presence file (within the core's stale window, `agent/presence`) whose name reads as a leader: two live
   `program` seats of one Operator — the same operator token, or none — are one line, because a cos belongs to an
@@ -38,7 +38,7 @@ NAME, OWNER = "seat (presence file name)", "crafts/cabinet/rules/naming.md"
 BUNDLED_WITH_CORE = True
 FIELDS = ("seat", "function", "topic", "hp")                    # what `parse_seat` yields from one presence-file name
 DATA = Path(__file__).resolve().with_name("seats_rules.txt")
-OWN = "UNIT_TYPES.txt"                                          # under the preferences corpus, optional: the operator's own types and words (#46)
+OWN = "unit_types.txt"                                          # under the preferences corpus, optional: the operator's own types and words (#46)
 SOURCES = f"{DATA.name}, {OWN}"                                 # how a warning names the two together
 KEYS = ("function", "domain", "purpose", "duty", "read")        # the line keys of a unit type; `form:` is the craft's alone
 EVERY = "*"                                                     # in a duty or read line: every program unit

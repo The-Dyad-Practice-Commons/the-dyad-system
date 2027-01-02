@@ -164,6 +164,15 @@ class Types(unittest.TestCase):
     def test_every_shipped_type_has_a_charter_to_propose_with_its_page(self):
         rows = {r["function"]: r for r in seats.template_rows(TEMPLATE)}
         self.assertEqual(set(rows), set(seats.rules(root=CRAFT)[1])); self.assertTrue(all("one private page of its own" in r["fence"] for r in rows.values()))
+    def test_the_own_files_name_passes_the_naming_guard(self):
+        """steward d-work #48: `UNIT_TYPES.txt` was no name of the closed uppercase list, so a system that added it failed its push."""
+        py = CRAFT.parent / "syseng" / "guards" / "naming.py"
+        if not py.is_file():
+            self.skipTest("the syseng craft is not installed")
+        naming = dyadlib.load_guard_file(py)
+        upper = naming.load_rules()["upper"]
+        check = lambda name: naming.check_case([f"preferences-corpus/{name}"], upper, set())
+        self.assertEqual(check(seats.OWN), []); self.assertEqual(len(check(seats.OWN.upper())), 1)
     def test_the_form_is_the_crafts_alone(self):
         self.assertEqual(seats.rules(root=self.root("form: ^x$\nfunction: my-garden\n"))[0], seats.rules(root=CRAFT)[0])
     def test_the_core_reads_both_lists(self):

@@ -562,3 +562,22 @@ the unit nothing it was not granted.
 **Survivor:** `scripts/unit_type.py`, the kit lines and their warnings, two charter rows and the page clause in the template,
 `templates/mandate-row.md`, §5's bullet, the Guide §2 and §3, the cut Units view, the tests. `VERSION` 0.13.0 → 0.14.0.
 Disposition: see the steward ledger, d-work #46.
+
+## Amendment — steward d-work #48 (2027-01-02: Units in sub-tabs)
+**Claim (the steward operator's prompt, "there should be a sub-tabs for "Home" and every `program` type units"):** the home
+and each secretary can each have a part of the Units view that holds it and its desks, with every unit in exactly one.
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| S1 | A unit falls in no part, or in two. | **Refuted** | One function, `programs`, places each once. A test counts them, with no home, and with desks whose function has no secretary. |
+| S2 | A function has two secretaries. | **Survives, scoped** | Each has a part, told apart by its holder. The function's desks sit under the first by name. Each one's own page (#46) still shows them. |
+| S3 | This is the page for one unit again. | **Refuted** | That is a page a secretary keeps. This cuts the home's. Both read whose desk a unit is from the core's one rule, and a page of one part shows no sub-tabs. |
+| S4 | A link into a hidden part goes nowhere. | **Refuted** | The page opens the part its target is in. |
+| S5 | A silent unit hides behind a sub-tab. | **Survives, scoped** | The button carries its unit's status mark. A silent desk shows inside its part, and in Notice when it is a solo. |
+
+**With it:** the operator's own types file is `unit_types.txt`. The name #46 gave it first, in capitals, failed the naming guard
+in any system that added one; no release carried it.
+
+**Survivor:** `projectors/project_units.py` (`programs`, `view`), the Guide §2 bullet, the tests. `MANIFEST.md` requires the core that
+has the sub-tabs, 1.12.0. `VERSION` 0.14.0 → 0.15.0.
+Disposition: see the steward ledger, d-work #48.

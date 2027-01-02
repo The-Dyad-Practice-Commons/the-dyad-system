@@ -90,7 +90,7 @@ A function word is a **unit type**: with it go the plain words the operator read
 with a capital, `Engineering`, and a desk's is that and its topic, `Communications · channels`. Its **purpose** is one
 plain line, a `purpose:` line in `../guards/seats_rules.txt`, saying what the operator goes to that unit for. The
 Operation Dashboard shows the two before the unit name, which stays: messages, charters and commands use it.
-- **The operator's own types and words** are in `preferences-corpus/UNIT_TYPES.txt`, optional, the operator's by a
+- **The operator's own types and words** are in `preferences-corpus/unit_types.txt`, optional, the operator's by a
   preferences-zone PR, in the same lines: `function: garden`, `domain: garden garden`, `purpose: garden plans the beds and
   keeps the planting dates`. Code reads the two lists as one. An own `domain:` or `purpose:` line stands in place of the
   craft's, so a shipped type is relabelled without editing an installed craft. The form (§1) is never read from it.
@@ -111,6 +111,6 @@ this form exists to make visible, not an error of the store.
 
 ## When
 - A system adds a function: its `function:`, `domain:` (chosen by §4) and `purpose:` lines go in the operator's own
-  `UNIT_TYPES.txt` (§5), and its charter, when a unit is to open, in the mandates table. The craft adds one to every
+  `unit_types.txt` (§5), and its charter, when a unit is to open, in the mandates table. The craft adds one to every
   system: the same lines in `seats_rules.txt`, by a craft-zone change.
 - The form changes: `seats_rules.txt`, this rule, the guard's test and the craft's `VERSION` change together.
