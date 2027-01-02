@@ -35,7 +35,8 @@ purpose: operate looks after the machines and services
 purpose: communicate watches the channels and drafts what goes out
 purpose: orchestrate moves approved work between units
 duty: * keep its board true: each row it holds names its owner, what it waits on and its project
-duty: * create and manage its own dashboard, one private page: the home's shows the whole system, an area's the units and rows of its own domain; update it at the end of a turn that recorded a question, an answer or a row's change, at most once a turn
+duty: * create and manage its own dashboard, one private page, the operator's copy for a phone: the home's shows the whole system, an area's the units and rows of its own domain; update it at the end of a turn that recorded a question, an answer or a row's change, at most once a turn
+duty: program name the Navigator first when the operator asks how to see the system: `./dyad/bin/dyad navigator` in a clone on the operator's computer; never start it
 duty: program carry the operator's words to a unit, and a unit's question to the operator, as they were given
 duty: audit re-test the fences already closed, and report a finding without fixing it
 duty: operate read the host's rules before any act there, and leave each service a run-book and a health command

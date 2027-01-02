@@ -414,3 +414,37 @@ range (Rule-12 property 2); nothing it runs changes. **14–19**: an events-only
 which no tag read concerns. Others unchanged. Coherent, orthogonal.
 
 Disposition: see ledger #621.
+
+## The Provenance text of Rule-14, moved here unchanged (steward d-work #55)
+Paths in it are written from `dyad/rules/`.
+
+Operator rule, 2026-09-13 (Architecture Rule 4). Falsified; see
+`../falsification/rules/rule-14-system-infrastructure.md`. Properties 1 (the six cells), 4 and 5
+moved to `crafts/sysarch/rules/manifest.md` 2026-09-14 (#160); the kernel stays here. The token map
+and import-scan mechanics of Enforcement moved to `crafts/syseng/rules/imports.md` 2026-09-14 (#162).
+Property 1 gains the profile cell and the instance contribution 2026-09-25 (d-work #175): the core
+manifest had shipped one system's operating rows to every install; see the same record, amendment #175.
+Property 3 gains the pre-push sentence 2026-09-29 (d-work #194): the hook judged `origin/main..HEAD`
+and the tree on disk, not the refs git pushes; see the same record, amendment #194. Property 3 cites
+the evidence block by its sha256 and its brief form, the full block stored per checkout and shown on request,
+2026-10-26 (d-work #476, child C3 of #473); see the same record, amendment #476. Operator and agent are lowercase in prose and done-`Y` replaces Done-`Y`, 2026-11-02
+(d-work #553): the dyad-native terms; see `../falsification/rules/rule-6-vocabulary.md`, amendment #553 (part D). Property 3's
+evidence block gains the code digest and the hook's skip on a head a `Y done` names 2026-11-03 (d-work #562); see
+`../falsification/rules/rule-14-system-infrastructure.md`, amendment #562. Property 3 names corroboration, run where the
+merge ran, and the scheduled sweep 2026-11-03 (d-work #564): the automaton's merges had had no corroboration at all, and
+every merge of a stack started its own full run on a tree nobody lands on; see the same record, amendment #564. Property 3
+names the pre-push outcomes on a terminal, an empty stdin and a missing core tag 2026-11-05 (d-work #606, stating #592);
+see `../falsification/rules/rule-3-d-work.md`, amendment #606. Property 2
+states what a host running only the automaton needs 2026-11-04 (d-work #593, backlog row #55): the kernel listed a CLI
+agent, so such a host had no reading; see the same record, amendment #593. Property 3's
+scheduled sweep becomes the automaton sweep 2026-11-06 (d-work #617): run after each landed merge, with a guards-only
+`--stores` mode after each ledger push, and no clock, the stall findings moving to the home's read; GitHub delivered
+the twice-daily schedule about seven hours late (#609); see the same record, amendment #617. Property 3 names the
+check-trigger criterion and its five inputs 2026-11-06 (d-work #618): #617 gave the code and the ledger their triggers,
+and the event store, which only events-only pushes change, had none but the next merge; see the same record, amendment
+#618. Property 3 gives the full sweep the audit's coded checks and the no-`--row` report, names a sweep not delivered
+among the absences, and makes the test fail on a part its inputs' triggers never call 2026-11-06 (d-work #619): the
+audit's steps ran checks the automaton could run after every merge, and `sweep_ci` was classed with an input whose
+sweep never called it; see the same record, amendment #619. Property 3's missing-tag refusal spares a ledger-only or events-only
+push 2026-11-07 (d-work #621): after the v1.0 cut the refusal held every clerical push, the release-ready lines and the
+automaton's close included, until a tag that needed those lines existed; see the same record, amendment #621.

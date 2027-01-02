@@ -50,3 +50,8 @@ Rule-13 transitional (attack 11). Target names one set. Block unchanged (boundar
 |---|---|---|---|
 | 8 | The Target now names one set while two `Set:` lines (Rules 13, 19) still say System Architecture. | Survives, scoped | Transitional: Rule-13 pending #162 is stated in Sets; Rule-19's line dates from #155 and is a finding for #162's sweep. Rule-4 counts, Rule-6 checks unaffected. |
 Coherent, orthogonal. Disposition: see ledger #160.
+
+## The Provenance text of Rule-5, moved here unchanged (steward d-work #55)
+Paths in it are written from `dyad/rules/`.
+
+Operator rule, 2026-09-12. Falsified; see `../falsification/rules/rule-5-coherence.md`.

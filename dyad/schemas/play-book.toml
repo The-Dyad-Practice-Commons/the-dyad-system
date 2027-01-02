@@ -1,0 +1,30 @@
+# A play-book: how the agent does one kind of work, step by step.
+id = "play-book"
+type = "record-type"
+title = "Play-book"
+status = "active"
+area = "what it follows"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "dyad/playbooks/<name>.md"
+form = "text"
+change = "a pull request"
+[stored.from]
+run-book = "the run-book of the same name"
+rules = "its text"
+
+[fields]
+name = { kind = "text", label = "Name" }
+title = { kind = "text", label = "Title" }
+purpose = { kind = "note", label = "Purpose" }
+steps = { kind = "list", label = "Steps" }
+run-book = { kind = "link", label = "Run-book", to = "run-book" }
+decision-records = { kind = "list", label = "Decision records it asks", to = "decision-record" }
+rules = { kind = "list", label = "Rules it serves", to = "rule" }
+commands = { kind = "list", label = "Commands it runs" }
+text = { kind = "note", label = "The play-book" }
+from = { kind = "text", label = "Comes from" }
+version = { kind = "text", label = "Its version" }

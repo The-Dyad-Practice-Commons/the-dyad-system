@@ -61,13 +61,6 @@ Inference only, stated. The change log is the record; its absence for a known mu
 Rule-8 breach reported in the completion reply.
 
 ## Provenance
-Operator gap E5 (audit 2026-09-12, completeness). Falsified; see
-`../falsification/rules/rule-8-host-mutation.md`. Kernel since #155: the class table, the
-read-before-act procedure and the change-log columns moved to the sysadmin craft. Operator and agent are lowercase in prose, 2026-11-02
-(d-work #553): the dyad-native terms; see `../falsification/rules/rule-6-vocabulary.md`, amendment #553 (part D).
-Intent, Conditions and Classes name a host action an automaton takes 2026-11-04 (d-work #593): #556 made the automaton
-a party, while this Rule's target was the agent's actions alone, so a daemon on the host had no reading; read-only is
-free, reversible is executed only from a recorded plan-`Y`, destructive is never its own; see the same record,
-amendment #593.
+Its history is in its falsification record: `../falsification/rules/rule-8-host-mutation.md`.
 
 Set: System Requirements.

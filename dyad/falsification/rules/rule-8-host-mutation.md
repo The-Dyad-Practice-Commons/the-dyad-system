@@ -52,3 +52,15 @@ operator, never an automaton; unchanged. **8–19**: Rule-19 lets an automaton r
 this Rule's free class; one direction each. Others unchanged. Coherent, orthogonal.
 
 Disposition: see ledger #593.
+
+## The Provenance text of Rule-8, moved here unchanged (steward d-work #55)
+Paths in it are written from `dyad/rules/`.
+
+Operator gap E5 (audit 2026-09-12, completeness). Falsified; see
+`../falsification/rules/rule-8-host-mutation.md`. Kernel since #155: the class table, the
+read-before-act procedure and the change-log columns moved to the sysadmin craft. Operator and agent are lowercase in prose, 2026-11-02
+(d-work #553): the dyad-native terms; see `../falsification/rules/rule-6-vocabulary.md`, amendment #553 (part D).
+Intent, Conditions and Classes name a host action an automaton takes 2026-11-04 (d-work #593): #556 made the automaton
+a party, while this Rule's target was the agent's actions alone, so a daemon on the host had no reading; read-only is
+free, reversible is executed only from a recorded plan-`Y`, destructive is never its own; see the same record,
+amendment #593.

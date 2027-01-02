@@ -130,3 +130,11 @@ left `done`, no FAIL). Pairwise: 20–15 unchanged (Rule-15 owns the field and i
 Rule-20 owns only that a *live* reference resolves — this amendment narrows what counts as live,
 not who decides it); no other pairwise statement changes. Coherent, orthogonal. Disposition: see
 ledger #47.
+
+## The Provenance text of Rule-20, moved here unchanged (steward d-work #55)
+Paths in it are written from `dyad/rules/`.
+
+Operator rule, 2026-09-14 (ledger #142). Falsified; see
+`../falsification/rules/rule-20-referential-integrity.md`. Properties 1, 2, 3, 5, 6 and
+conditions 2 and 4 moved to `crafts/sysarch/rules/references.md` 2026-09-14 (#160); the kernel
+(severity, the run) stays here.

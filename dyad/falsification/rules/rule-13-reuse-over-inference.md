@@ -36,3 +36,11 @@ preference (now p2), and its `Set:` line reads `System Requirements (kernel; con
 craft's `CRAFT.md`; `recurring task` stays. Pairwise: 13–3 the plan clause unchanged; 13–12 named in Boundaries, one-way;
 13–14 the manifest guard is Rule-14's, the scan's form the craft's; no other pair changes. Coherent, orthogonal.
 Disposition: see ledger #162.
+
+## The Provenance text of Rule-13, moved here unchanged (steward d-work #55)
+Paths in it are written from `dyad/rules/`.
+
+Operator rule, 2026-09-13 (Architecture Rule 3). Falsified; see
+`../falsification/rules/rule-13-reuse-over-inference.md`. Properties 2, 4, 5 and the scan
+mechanics moved to `crafts/syseng/rules/imports.md` 2026-09-14 (#162); the kernel — recurrence
+proposes code (p1), criteria are preferences (p2) — stays here.

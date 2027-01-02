@@ -32,9 +32,6 @@ fails an undeclared invocation or import; the scan's form is `crafts/syseng/rule
 property 4.
 
 ## Provenance
-Operator rule, 2026-09-13 (Architecture Rule 3). Falsified; see
-`../falsification/rules/rule-13-reuse-over-inference.md`. Properties 2, 4, 5 and the scan
-mechanics moved to `crafts/syseng/rules/imports.md` 2026-09-14 (#162); the kernel — recurrence
-proposes code (p1), criteria are preferences (p2) — stays here.
+Its history is in its falsification record: `../falsification/rules/rule-13-reuse-over-inference.md`.
 
 Set: System Requirements (kernel; content: crafts/syseng/rules/imports.md).

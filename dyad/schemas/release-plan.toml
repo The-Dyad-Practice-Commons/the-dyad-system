@@ -1,0 +1,23 @@
+# The release plan: what the home expects in the coming releases. It publishes nothing.
+id = "release-plan"
+type = "record-type"
+title = "Release plan"
+status = "active"
+area = "how it is built"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "d-work/board/_cos.md"
+form = "put together"
+change = "the home, by the backlog grooming"
+[stored.from]
+text = "the `release-plan` line of the board's own file"
+
+[fields]
+name = { kind = "text", label = "Name" }
+text = { kind = "note", label = "The plan" }
+releases = { kind = "list", label = "Releases it names", to = "release" }
+rows = { kind = "list", label = "Rows it places", to = "row" }
+updated = { kind = "text", label = "Board written" }

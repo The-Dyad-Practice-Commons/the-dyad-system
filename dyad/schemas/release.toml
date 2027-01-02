@@ -1,0 +1,46 @@
+# A release: one number of a part, from its plan to its tag. It has no file of its own, and its state is read and never written.
+id = "release"
+type = "record-type"
+title = "Release"
+status = "active"
+area = "how it is built"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+start = "planned"
+
+[statuses]                            # a release's states, in order; each is read from what the clone holds
+planned = ["warned", "ready"]         # the home's release plan names it
+warned = ["ready"]                    # a major that an earlier release's notes name
+ready = ["cut"]                       # the tree holds its number, and no tag and no release entry does
+cut = ["published"]                   # a row's release entry names its commit
+published = []                        # its tag is here
+
+[stored]                              # kept in a form of its own, and read only
+path = "git tags"
+form = "put together"
+change = "a pull request and your answer"
+[stored.from]
+state = "the plan, the number in the tree, the rows' release entries and the tags, as this clone holds them"
+rows = "the release entries of the rows, the plan and the commits since the tag before"
+commit = "its tag, or the release entry"
+archive = "the release entry"
+notes = "its tag and the bundle's file"
+answered = "the release entry"
+
+[fields]
+tag = { kind = "text", label = "Tag" }
+component = { kind = "text", label = "Part" }
+number = { kind = "text", label = "Number" }
+state = { kind = "text", label = "State" }
+theme = { kind = "text", label = "Theme" }
+rows = { kind = "list", label = "Rows it holds", to = "row" }
+commit = { kind = "text", label = "Commit" }
+date = { kind = "text", label = "Cut on" }
+archive = { kind = "text", label = "Archive's sha256" }
+notes = { kind = "note", label = "Notes" }
+answered = { kind = "list", label = "Your answer" }
+bundle = { kind = "link", label = "Bundle", to = "bundle" }
+craft = { kind = "link", label = "Part as it is here", to = "craft" }
+plan = { kind = "link", label = "Plan", to = "release-plan" }

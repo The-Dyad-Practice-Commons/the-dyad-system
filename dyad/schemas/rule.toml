@@ -1,0 +1,38 @@
+# A Rule: what the agent must do, or a craft's or this system's own rule. Its parts are read here; its words are the Rule.
+id = "rule"
+type = "record-type"
+title = "Rule"
+status = "active"
+area = "what it follows"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "dyad/rules/RULE-<n>-<slug>.md"
+form = "text"
+change = "a pull request"
+entity = "rule"
+[stored.from]
+name = "its title"
+set = "its last line"
+rules = "its text"
+changed-by = "its Provenance part"
+
+[fields]
+number = { kind = "number", label = "Number" }
+name = { kind = "text", label = "Name" }
+intent = { kind = "note", label = "Intent" }
+target = { kind = "note", label = "Target" }
+boundaries = { kind = "note", label = "What it does not cover" }
+conditions = { kind = "note", label = "When it applies" }
+set = { kind = "text", label = "Set" }
+rules = { kind = "list", label = "Rules it names", to = "rule" }
+records = { kind = "list", label = "Its falsification record, then others it names", to = "falsification-record" }
+play-books = { kind = "list", label = "Play-books it names", to = "play-book" }
+decision-records = { kind = "list", label = "Decision records it names", to = "decision-record" }
+changed-by = { kind = "list", label = "Work that changed it" }
+guards = { kind = "list", label = "Guards it names" }
+text = { kind = "note", label = "The rule" }
+from = { kind = "text", label = "Comes from" }
+version = { kind = "text", label = "Its version" }

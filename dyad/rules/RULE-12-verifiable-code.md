@@ -83,41 +83,6 @@ invariant and that none uses `assert` is its guard `crafts/syseng/guards/invaria
 runner owns no check semantics (S4).
 
 ## Provenance
-Operator rule, 2026-09-13 (Architecture Rule 2). Falsified; see
-`../falsification/rules/rule-12-verifiable-code.md`. Design half of p1 restated in
-`crafts/sysarch/rules/guards.md` 2026-09-14 (#160); the kernel stays here. Implementation clauses
-(p1's implementation half, p3, p4, the test mapping) moved to `crafts/syseng/rules/verifiable-code.md`
-2026-09-14 (#162); the one property kept gains the term `invariant` (Rule-6) and cites
-`crafts/syseng/rules/invariants.md`. Property 2 added 2026-09-24 (d-work #159): the suite is the
-runner's to run — at Rule-14 property 3's push gate, or one target at a time — after an audit
-measured 134 hand-runs in one session at about three times the runner's price (#154); see the
-same record, amendment #159. Property 2 gains the suite memo 2026-09-30 (d-work #199, node N2 for
-backlog row #162): 53 of 112 merges pushed a tree `check --evidence` had already passed, and the
-push gate ran the suite on it again (#161, C2); see the same record, amendment #199. Property 2
-gains the installed-root skip 2026-10-01 (d-work #199, node N5 for backlog row #176): a system that
-installs the crafts ran their authoring suites on every push (countersign-system: 494 core tests);
-see the same record, amendment #199 (N5). Property 1 gains the fail-loud check 2026-10-02 (d-work
-#203): the operator asked for checks in the code itself, at import or on every use, at strategic
-points, in place of the tests that only exercise them; pure `INVARIANTS` are enforced at import and
-`TREE_INVARIANTS` stay in the runner's pass; see the same record, amendment #203. Boundaries gain the audit
-play-book's two kinds of check, coded check and prose claim, 2026-10-22 (d-work #381, child C3 of #369): the
-countersign craft's self-diagnostic is carried by the core's audit play-book; see the same record, amendment #381.
-Property 2 gains the events-only range 2026-10-25 (d-work #438): a push of read-only run-book events
-paid about four minutes of suite for a change no test root's code depends on, while the guards, the
-events guard among them, still run; Rule-3 makes those events clerical as it does the ledger; see the same record, amendment #438. Property 2 gains the
-code-keyed skip 2026-11-03 (d-work #562): a cut of three PRs ran the suite three times, about 670 s, on merged trees whose
-code the Done-`Y`'s evidence had already passed, because the memo keyed on the whole tree and a merged tree never equals the
-PR head's; see the same record, amendment #562. Property 2 moves the whole-store state guards to the scheduled sweep
-2026-11-03 (d-work #564): they re-scanned every record on every ledger push; see the same record, amendment #564. Operator and agent are lowercase in prose and done-`Y` replaces Done-`Y`, 2026-11-02
-(d-work #553): the dyad-native terms; see `../falsification/rules/rule-6-vocabulary.md`, amendment #553 (part D). Property 2's
-`--tests` refuses a target that resolves to no test 2026-11-05 (d-work #606, stating #592); see
-`../falsification/rules/rule-3-d-work.md`, amendment #606. Property 2's whole-store guards run in the automaton sweep
-after each ledger push and the hosting's suite after each landed merge, in place of the twice-daily scheduled sweep,
-2026-11-06 (d-work #617); see `../falsification/rules/rule-14-system-infrastructure.md`, amendment #617. Boundaries' audit
-play-book bullet says the self-diagnostic reads its coded checks from the automaton sweep's report 2026-11-06 (d-work
-#619): its L1 and L2 ran the suite's modules again, one by one; see
-`../falsification/rules/rule-14-system-infrastructure.md`, amendment #619.
-Property 2 names the records-only range beside the events-only one 2027-01-02 (steward d-work #53): no test reads a typed record of
-an instance, and the guards still do; see `../falsification/rules/rule-3-d-work.md`, amendment steward #53.
+Its history is in its falsification record: `../falsification/rules/rule-12-verifiable-code.md`.
 
 Set: System Requirements (kernel; content: crafts/sysarch/rules/guards.md, crafts/syseng/rules/verifiable-code.md, crafts/syseng/rules/invariants.md).

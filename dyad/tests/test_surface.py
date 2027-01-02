@@ -248,7 +248,7 @@ class SurfaceTests(unittest.TestCase):
         rows = {r[0]: r for r in self.s["S9"]}
         self.assertEqual(sorted(rows), sorted(["core library path", "guard contract", "craft registry row", "craft manifest",
                                                "bundled-craft declaration", "instance manifest contribution",
-                                               "Tended craft layout", "installer"]))
+                                               "Tended craft layout", "surface", "installer"]))
         # 1. the core library path: the constant, the tree, and the insert in every craft guard
         lib = rows["core library path"]
         self.assertEqual(ticks(lib[1])[0].rstrip("/"), dyadlib.CORE_LIBRARY)
@@ -287,6 +287,15 @@ class SurfaceTests(unittest.TestCase):
         for path in ("<git common dir>/dyad-launch", "<git common dir>/dyad-launched"):
             self.assertIn(path, form); self.assertIn(path.split("/")[-1], loop)
         self.assertIn("install_sha256", form); self.assertIn('"install_sha256"', (PKG / "scripts" / "release.py").read_text())
+        # 5c. the surface contract: the calls its published page names are `customize.CALLS`, each with its own parameters
+        import inspect
+        customize = dyadlib.load_module(PKG / "scripts" / "customize.py", "customize_surface")
+        named = {m.group(1, 2): m.group(3) for m in re.finditer(r"(?m)^\| `(\w+)\.(\w+)\((.*?)\)` \|", (PKG / "templates" / "surface.md").read_text())}
+        self.assertEqual(set(named), {(m, f) for m, fs in customize.CALLS.items() for f in fs})
+        for (m, f), said in named.items():
+            params = inspect.signature(getattr(dyadlib.load_module(PKG / "scripts" / f"{m}.py", f"surface_{m}"), f)).parameters.values()
+            self.assertEqual(said, ", ".join(p.name + ("" if p.default is p.empty else f"={p.default!r}") for p in params), f"{m}.{f}")
+        self.assertIn("customize.CALLS", rows["surface"][2])
         # 6. the instance `*.local.txt` lists, in S2
         s2 = {r[0]: r for r in self.s["S2"]}
         for store, name in (("provenance legacy", provenance.LEGACY), ("public remotes", privatecite.PUBLIC),
@@ -305,6 +314,15 @@ class SurfaceTests(unittest.TestCase):
         self.assertEqual([p.name for p in dyadlib.craft_dirs(PKG)],
                          sorted(p.name for p in (ROOT / "crafts").iterdir() if (p / dyadlib.CRAFT_LAYOUT[0]).is_file() and p.name not in dyadlib.FOLDED))
         self.assertTrue(all((p / dyadlib.CRAFT_LAYOUT[3]).is_file() for p in dyadlib.craft_dirs(PKG)))
+
+    def test_a_mark_for_the_next_major_names_what_replaces_it(self):
+        """steward #14: the one form of such a mark, never one of a major that is out, and the change stands in *Planned for 2.0.0*."""
+        marks = {r[0]: r[-1] for rows in self.s.values() for r in rows if r[-1].startswith("frozen ")}
+        self.assertEqual({k for k, v in marks.items() if not re.fullmatch(r"frozen until 2\.0\.0 → \S.*", v)}, set())
+        self.assertTrue(marks); self.assertLess(int((PKG / "VERSION").read_text().split(".")[0]), 2, "2.0.0 is out: its marks go")
+        planned = SURFACE.read_text().split("\n## Planned for 2.0.0\n")[1].split("\n## ")[0]
+        for k, v in marks.items():
+            self.assertTrue([w for w in ("one home for each system", "one record for each unit", "TOML") if w in v and w in planned], k)
 
     def test_no_alias_mark_is_left(self):
         """#604 (#573 DoD): every #554 alias is removed, in every run and not only under `DYAD_SURFACE_RELEASE=1`;

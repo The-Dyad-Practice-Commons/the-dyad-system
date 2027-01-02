@@ -65,6 +65,17 @@ it opens no row and is never a provenance entry (Rule-7 property 4). The first r
    install reaches `main`: never by a direct commit, which the main fence refuses (Rule-3, Mechanisms), but by the
    `--no-ff` merge of `first-boot` the done-`Y` ratifies, executed locally when the repository has no hosting (Rule-14
    property 3).
+6. **Show the Navigator** — first boot ends here, once, in the reply that says the install is on `main`. The unit prints
+   the lines below for the operator and starts nothing: the operator opens the page and closes it.
+
+   > To see your system, open a terminal in its folder on your computer and run `./dyad/bin/dyad navigator`, then open the
+   > whole address it prints. You see the work and what waits on you first. From there each click leads on: a row, its plan,
+   > your own words, the units, and everything else the repository holds. The records of your own types are edited there; the
+   > system's own are only read. Ctrl+C stops it. To look, it needs Python 3.12 and nothing else to install. A save needs two
+   > packages and your name in git's settings, and says so when one is missing.
+
+   Where the folder is not on the operator's computer (E2 cloud), one line goes before them: `git clone <address>`, then
+   enter the folder. With no hosted repository there is nothing to clone yet, and the reply says so.
 
 ## Evidence
 The run-book's events, the plan file and the row; the change-log rows; the home's presence file once it registers.

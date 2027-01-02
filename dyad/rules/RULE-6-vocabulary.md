@@ -37,9 +37,6 @@ orphans); every Rule listed in `used by` mentions the term (case-insensitive, em
 across line breaks; I1). Whether a use matches the definition is inference at falsification time.
 
 ## Provenance
-Operator rule, 2026-09-12. Falsified; see `../falsification/rules/rule-6-vocabulary.md`. Mechanisms names `.github/workflows/dyad-package.yml` and its step in place of `dyad-vocabulary.yml` 2026-10-26 (d-work #477, C4
-of #473): the four guard wrappers became steps of one CI job, same guards, same triggers, still detecting; see the same
-record, amendment #477. Mechanisms names corroboration's `check` step in place of the CI job's own step 2026-11-03 (d-work #564): the job's steps became one command,
-`dyad check --corroborate`, same guard, still detecting; see `../falsification/rules/rule-14-system-infrastructure.md`, amendment #564.
+Its history is in its falsification record: `../falsification/rules/rule-6-vocabulary.md`.
 
 Set: System Requirements.

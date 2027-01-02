@@ -221,3 +221,18 @@ judges. **1–3**: the fence (Rule-3) still judges direct commits to `main`, and
 unchanged. Coherent, orthogonal.
 
 Disposition: see ledger #589.
+
+## The Provenance text of Rule-1, moved here unchanged (steward d-work #55)
+Paths in it are written from `dyad/rules/`.
+
+Operator rule, 2026-09-12. Falsified; see `../falsification/rules/rule-1-containment.md`.
+Lived in the root `CLAUDE.md` until 2026-09-13 (A2, Rule-11 property 2: host files hold only an import line).
+The host row is read from the preferences 2026-09-25 (d-work #175); see the same record, amendment #175.
+The push condition names `--pre-push` and the refs being pushed 2026-09-29 (d-work #194); see the same
+record, amendment #194. Conditions and Enforcement names `.github/workflows/dyad-package.yml` and its step in place of `dyad-containment.yml` 2026-10-26 (d-work #477, C4
+of #473): the four guard wrappers became steps of one CI job, same guards, same triggers, still detecting; see the same
+record, amendment #477. Conditions and Enforcement name corroboration's steps in place of the CI job's 2026-11-03 (d-work #564): the
+job's steps became one command, `dyad check --corroborate`, run in hosted CI and in the automaton's job; same guards, still
+detecting; see `../falsification/rules/rule-14-system-infrastructure.md`, amendment #564. Conditions, the modes paragraph and Enforcement say the detector judges each PR a push lands and each
+direct commit alone 2026-11-04 (d-work #589): since #562 one push to `main` lands a cut of several PRs, and judging the
+push range as one PR failed #573's three-PR cut (agent plus preferences); see the same record, amendment #589.

@@ -56,9 +56,6 @@ Whether an unresolved kind's inference is right, and whether a resolved referenc
 intended instance, is inference at falsification time.
 
 ## Provenance
-Operator rule, 2026-09-14 (ledger #142). Falsified; see
-`../falsification/rules/rule-20-referential-integrity.md`. Properties 1, 2, 3, 5, 6 and
-conditions 2 and 4 moved to `crafts/sysarch/rules/references.md` 2026-09-14 (#160); the kernel
-(severity, the run) stays here.
+Its history is in its falsification record: `../falsification/rules/rule-20-referential-integrity.md`.
 
 Set: System Requirements (kernel; content: crafts/sysarch/rules/references.md).

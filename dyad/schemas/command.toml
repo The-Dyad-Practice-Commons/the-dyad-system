@@ -1,0 +1,29 @@
+# One command of a run-book.
+id = "command"
+type = "record-type"
+title = "Command"
+status = "active"
+area = "what it follows"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "<runbooks>/<run-book>.md"
+form = "text"
+change = "a pull request"
+entity = "command"
+stores = ["run-book command header"]
+
+[fields]
+name = { kind = "text", label = "Name" }
+run-book = { kind = "link", label = "Run-book", to = "run-book" }
+section = { kind = "text", label = "Section" }
+class = { kind = "text", label = "Class" }
+role = { kind = "text", label = "Who may run it" }
+undo = { kind = "note", label = "How it is undone" }
+postcondition = { kind = "note", label = "What must hold after" }
+scope = { kind = "text", label = "Scope" }
+run = { kind = "note", label = "The command" }
+from = { kind = "text", label = "Comes from" }
+version = { kind = "text", label = "Its version" }

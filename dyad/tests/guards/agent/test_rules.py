@@ -18,6 +18,11 @@ GOOD = """# Rule-X: t
 
 ## Other
 - a bullet that must not count
+
+## Provenance
+Its history is in its falsification record: `../falsification/rules/rule-x.md`.
+
+Set: System Requirements.
 """
 
 class RuleIntegrityTests(unittest.TestCase):
@@ -33,6 +38,14 @@ class RuleIntegrityTests(unittest.TestCase):
     def test_bullets_outside_sections_do_not_count(self):
         text = GOOD.replace("- when that\n- and that\n", "") + "- stray\n"
         self.assertIn("Conditions bullets 0", ri.check("x", text)[0])
+    def test_the_history_is_in_the_record_not_the_rule(self):
+        """steward #55: 48,277 bytes of history were loaded by every session, in the Rules' Provenance sections."""
+        line = "Its history is in its falsification record: `../falsification/rules/rule-x.md`.\n"
+        for bad in (GOOD.replace(line, line + "A bullet is added 2027-01-02 (d-work #1): it was missing.\n"),
+                    GOOD.replace(line, "Operator rule; see `../falsification/rules/rule-x.md`.\n"), GOOD.replace(line, ""),
+                    GOOD.replace("## Provenance\n", "## Origin\n"), GOOD + "More history.\n", GOOD + "\n## Provenance\n" + line):
+            got = ri.check("x", bad)
+            self.assertEqual(len(got), 1, bad); self.assertIn("write the history of a change in the record", got[0])
     def test_live_package_all_ok(self):
         oks, fails = ri.check_rules()
         self.assertGreaterEqual(len(oks), 15)   # the live verdict itself is the agent/rules guard's (#227)
