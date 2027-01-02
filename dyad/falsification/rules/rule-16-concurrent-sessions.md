@@ -512,3 +512,23 @@ work by project.
 `row.project->row`, existence only. The others are unchanged. Coherent, orthogonal.
 
 Disposition: see the steward ledger, d-work #45.
+
+## Amendment — steward d-work #49 (2027-01-02: home, area and unit)
+Claim (the steward operator's definitions: a unit is the smallest thing the system tracks, an area a unit that tracks other units but
+never another area, the home the only one that tracks both): three words, each told from a unit's name, replace cos or leader, secretary or
+program unit, and desk, with no unit renamed and no stored key changed.
+
+| # | attack | result |
+|---|---|---|
+| 1 | A unit is the agent. | **Refuted**: the agent session changes and the name, rows and inbox stay. A unit is the position one session holds at a time. |
+| 2 | An area is told by the units it tracks, or by having a board. | **Refuted**: it may have none yet, and any unit has a board. Its name tells it: a function with no topic. |
+| 3 | An area orchestrates, so the word belongs in the definition. | **Refuted**: whose board a unit is on and who hands it work are two things, and a shipped type dispatches the work of other areas. The definitions say tracks. |
+| 4 | Tracking moves the route of a question. | **Refuted**: a solo's question still goes through the home, whichever area the unit is under. |
+| 5 | Old session titles stop being read. | **Refuted**: the title form reads any role words; a test reads `cos`, `secretary` and `desk` titles beside the new ones. |
+| 6 | A unit of the home's can carry the home's function word. | **Confirmed against it**: `program-<word>-<hp>` is read as the home of an operator of that name, so the rows it opens are filed on a board the home does not show. `touch` now says so, unless that operator's `_cos-<word>.md` exists. |
+| 7 | The code names should follow the words. | **Refuted for now**: `seat_kind` returns data that tests and the craft read, and `_cos` and `program` are frozen surface. The crosswalk maps them. |
+
+**Rule-6.** See `rule-6-vocabulary.md`, amendment steward #49. **Pairwise (Rule-5).** **16–3**: Rule-3 already says home and unit and is
+unchanged. The others are unchanged: no concern moves. Coherent, orthogonal.
+
+Disposition: see the steward ledger, d-work #49.

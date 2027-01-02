@@ -144,8 +144,8 @@ files and almost never merge.
   and the bare form of `sessions.py` otherwise; `touch()` prints one advisory line when a name is outside
   it, names a function the craft does not list, or carries an `<hp>` that is not the holder's, and
   `dyad session name` prints the name and the harness session title from the environment, setting
-  nothing (#369 C7). What the names describe — the **home**'s board of programs (the home is titled cos there) and the board
-  each unit with a function keeps over its charter's domain (the organization craft's `secretary` and `cos-board`) — is the organization craft's and its Operating Guide's
+  nothing (#369 C7). What the names describe — the **home**, which tracks every **area** and every unit that has no area, and the board an area
+  keeps over its charter's domain and the units under it — is the organization craft's and its Operating Guide's
   (`crafts/cabinet/docs/operating-guide.md`), never this Rule's: this Rule keeps the form's existence and its
   advisory reading, as Rule-19 keeps a run-book's existence (#369 revision 4, attack 2).
   Which units an operator sits at is declared by the preference, checked against the records. The operator
@@ -276,6 +276,8 @@ reading took for a disposition given there; see `../falsification/rules/rule-3-d
 reported by the work-in-flight lines and nothing could retire it; see `../falsification/rules/rule-3-d-work.md`,
 amendment #697. Store gains the optional `project` field 2027-01-01 (steward d-work #45): a unit's rows had nothing that
 gathered them, and `refs: parent #N` already carries a mandate's count; see the same record, amendment steward #45. Store's
-phases gain `staged` 2027-01-01 (steward d-work #43); see `../falsification/rules/rule-3-d-work.md`, amendment steward #43.
+phases gain `staged` 2027-01-01 (steward d-work #43); see `../falsification/rules/rule-3-d-work.md`, amendment steward #43. Presence
+names the home and the area in place of cos, `secretary` and `cos-board` 2027-01-02 (steward d-work #49): the operator asked for three
+words, home, area and unit, and the old ones named a role by a trade; see the same record, amendment steward #49.
 
 Set: System Requirements.

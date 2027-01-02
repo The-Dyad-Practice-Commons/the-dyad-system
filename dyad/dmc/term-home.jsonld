@@ -40,7 +40,7 @@
       "@type": "DefinedTerm",
       "termCode": "craft",
       "name": "craft term",
-      "dyad:when": "a Tended craft's term, among them a role or routing only a multi-unit organization needs (the cabinet's layer)",
+      "dyad:when": "a Tended craft's term, among them a role or routing only a multi-unit organization needs (the cabinet's layer); `area` is the one exception, a core term because the core's `home` is defined by the areas it tracks (steward #49)",
       "dyad:then": "defined in its craft vocabulary; referenced as <craft>:term"
     },
     {

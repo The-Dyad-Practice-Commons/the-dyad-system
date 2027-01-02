@@ -8,8 +8,8 @@ referenced, never defined, here. Craft terms are defined in `crafts/<craft>/voca
 and referenced here by craft name (the sysarch craft's: `projection`, `projector`, `surface`,
 `library`, `reference`, `resolver`, `guard contract`, #160; the sysadmin craft's: `read-only`, `reversible`, `destructive`,
 `change log`, `undo`, `ops script`, `postcondition`, `supervisor`, `run-book`, `health command`,
-`run-book command`, `event`, `role`, `scope`; #155; the cabinet craft's (`crafts/cabinet/`, renamed from `cos` by #417): `charter`, `cos`,
-`desk`, `roll-up`, `function`, `topic`, #383; `secretary` and `cos-board`, which this file defined until #560). The countersign model's terms are no longer a
+`run-book command`, `event`, `role`, `scope`; #155; the cabinet craft's (`crafts/cabinet/`, renamed from `cos` by #417): `charter`,
+`roll-up`, `function`, `topic`, #383; the roles it named `cos`, `secretary` and `desk` read `home`, `area` and `unit` here since steward #49). The countersign model's terms are no longer a
 craft's: the ones an Agent Rule uses are rows below (`mandate`, `mode`, `explicit mode`, `implicit mode`,
 `escalate edge`, `escalation`, `answer grammar`, `amend`, `party`, adopted by #369 C2), the rest are the
 glossary of `dyad/playbooks/countersign-model.md`, five more rows below entering with C3's Rule sentences (`countersign`, `delegate edge`, `mode lifecycle`, `coded check`, `prose claim`; #369 C3; the reconciliation table:
@@ -22,10 +22,11 @@ History — rows, plans, provenance, presence files — keeps the words it was w
 maps each old word to its term here; no alias row is left, since #604 removed the three (`seat`, `attended`, `executor`) and
 tooling now refuses the old spellings it read, naming the new ones.
 Three layers, three vocabularies (#560; where a term lives is `dyad/dmc/term-home.jsonld`): the core names kinds of
-unit and the acts every system has — unit, dyad unit, solo, auto, home, pair and unpair, holder, hop; an organization
-craft (the cabinet) names roles — cos, secretary, desk, function, charter; the instance names its own positions, in its
+unit and the acts every system has — unit, dyad unit, solo, auto, home, pair and unpair, holder, hop — and `area`, by
+exception, since what the home tracks cannot be said without it (steward #49); an organization
+craft (the cabinet) names what only several units need — function, charter, topic, roll-up; the instance names its own positions, in its
 `MANDATES.md` and nowhere in a craft; and no layer defines another's words. A unit is spoken of by its name, then its
-title, then its kind, each only as needed ("`<name>` (secretary, solo)", "`<name>` is paired", "`<name>` is home"); the kind is given only when it changes a route — a dyad unit is asked in its own chat, a solo
+title, then its kind, each only as needed ("`<name>` (area, solo)", "`<name>` is paired", "`<name>` is home"); the kind is given only when it changes a route — a dyad unit is asked in its own chat, a solo
 through the home — and dyad and solo say who is present, never what a unit does.
 
 | term | definition | owner | used by |
@@ -152,12 +153,13 @@ through the home — and dyad and solo say who is present, never what a unit doe
 | entrypoint | `dyad/bin/dyad`: the package's one command-line entry, `dyad <noun> <verb>`; invoked by path, never installed on the host's PATH | 11 | 11 |
 | guard | one craft module that mechanically checks one entity kind: `dyad/guards/<corpus>/<entity>.py` (core) or `crafts/<craft>/guards/<entity>.py` (a Tended craft's), its data beside it, its test under that craft's `tests/guards/`; the entity's parser, imported by projectors and other guards (the contract: `crafts/sysarch/rules/guards.md`) | 11 | 1 2 3 4 6 8 11 12 13 14 15 16 18 19 20 |
 | corpus | the Rule-1 zone of an entity's store: for a core guard the directory under `dyad/guards/` that holds it (`agent`, `workstation`, `preferences`, `infra`); for a craft guard its declared `CORPUS`, a zone name or `workstation`, the logical host corpus, which resolves to the host path's zone; the core craft stays one tree in the agent zone | 11 | 11 12 20 |
-| unit | a position a session holds, bound to one presence file, `<instance>/d-work/sessions/<id>.md`, its `id` the `DYAD_SESSION` the holder runs `dyad` under and its name the unit name; held by one harness session at a time and by many over time, never verifiable by the dyad; of one kind at a time — dyad unit, solo or auto — which pairing changes and which keeps its name and holder (`agent-corpus/falsification/seat-vs-harness-session.md`, #295, #553) | 16 | 3 7 16 |
+| unit | a position one agent session holds at a time, with a name, rows and an inbox, which stay when the session changes; the home and every area are units too, and one that is neither is named by who tracks it, "a unit under `<area>`"; a subagent is part of the unit that starts it, never a unit (steward #49); bound to one presence file, `<instance>/d-work/sessions/<id>.md`, its `id` the `DYAD_SESSION` the holder runs `dyad` under and its name the unit name; held by one harness session at a time and by many over time, never verifiable by the dyad; of one kind at a time — dyad unit, solo or auto — which pairing changes and which keeps its name and holder (`agent-corpus/falsification/seat-vs-harness-session.md`, #295, #553) | 16 | 3 7 16 |
 | dyad unit | a unit the operator is paired with — the home always, and every unit the `paired-units` preference names: the operator and the agent both present, so a live disposition is possible there; `dyad` in `dyad session list`'s kind column; said "dyad unit" whenever the system is also in view (#553) | 16 | 16 |
 | solo | a unit the operator is not paired with: the agent works alone on authority carried verbatim from the ledger, its questions reaching the operator through the home; it receives no live disposition while it is a solo (#553) | 16 | 3 16 |
 | automaton | a non-inferring party that runs a released definition — automatic, not autonomous; the countersign model's executor: it executes a `Y` the ledger already holds and decides nothing. The `released` workflow is the first; the d-work automaton (`dyad automaton run`, `dyad/scripts/automaton.py`, #556) the second, running the d-work run-book's clerical edges — merge on a recorded done-`Y`, close on landing, plan notices — from ledger lines on `main`, statelessly, while the operator's repository variable `DYAD_AUTOMATON` is `on` (#553, #556) | 16 | 2 3 8 14 16 19 |
 | auto | the unit kind of an automaton; reserved, since no automaton keeps a presence file yet (#553) | 16 | 16 |
-| home | the dyad unit the operator always returns to — the leader, titled cos under the cabinet craft: always paired, and the route by which every solo's questions reach the operator (#553) | 16 | 3 16 |
+| home | the one unit the operator always returns to (titled cos until steward #49): it tracks the areas and every unit that has no area; always paired, so a dyad unit, and the route by which every solo's questions reach the operator, those of a unit under an area included (#553) | 16 | 3 16 |
+| area | a unit whose charter covers a whole domain: it tracks the units of that domain and never another area, and may have none yet; told by its name, a function with no topic, `<function>-<hp>`, the home's function aside; tracking gives no authority and moves no question, which still reaches the operator through the home; called secretary until steward #49 | 16 | 16 |
 | pair | the operator's act of starting to attend a unit, declared by naming it in the `paired-units` preference, which makes it a dyad unit (#553) | 16 | 16 |
 | unpair | the operator's act of ceasing to attend a unit, by removing it from `paired-units`: the unit becomes a solo, a question already asked keeping the route the board recorded for it (#553) | 16 | 16 |
 | holder | the harness session that holds a unit now, as the presence file's optional `holder` line records it from `CLAUDE_CODE_SESSION_ID` beside `host`, written by `touch()` and never typed; what the process says, never proven; holder history is git's (#294, #295) | 16 | 16 |

@@ -84,12 +84,14 @@ _MANDATE_PREFERENCE_NOTE = "mandate preference"   # #692: the grant's words copi
 # read — begins with the prefix `<seat>: <kernel> (<system>)`, followed by the end or a separator and any text — ` - <on>`, or a suffix the harness appends (observed: ` - operate`).
 TITLE_FORM = re.compile(r"^(?P<seat>\S+): (?P<kernel>\S+) \((?P<system>[^()]*)\)(?:\s*[-–—|:·,]\s*(?P<on>.*))?$")
 # The scoped title (steward d-work #29): `<system>/<scope>: <role> (<unit name>)`, so a list clipped at about twenty
-# characters reads the system, then the unit's scope — `home` for the cos, a secretary's domain noun (the organization
-# craft's `domain:` lines, else its function word), a desk's topic — and the unit name, with its `<hp>`, comes last.
-# `dyad session name` prints it; `title_seat` reads it and the form above, which stays readable as history.
+# characters reads the system, then the unit's scope — `home` for the home, an area's domain noun (the organization
+# craft's `domain:` lines, else its function word), any other unit's topic — and the unit name, with its `<hp>`, comes last.
+# `dyad session name` prints it; `title_seat` reads it and the form above, which stays readable as history. The role's words
+# are free in the form, so a title from before steward #49 (`cos`, `secretary`, `<function> desk`) is still read.
 SCOPED_TITLE_FORM = re.compile(r"^(?P<system>[^\s/()]+)/(?P<scope>[a-z0-9]+(?:-[a-z0-9]+)*): (?P<role>[^()]*?[^\s()]) \((?P<seat>[^\s()]+)\)(?:\s*[-–—|:·,]\s*(?P<on>.*))?$")
 SYSTEM_HANDLE = "system-handle"                 # the preference key (steward d-work #29): the system's short name in a title
-LEADER_SCOPE, LEADER_ROLE, SECRETARY_ROLE = "home", "cos", "secretary"   # the scoped title's words for the home and a secretary
+LEADER_SCOPE, LEADER_ROLE, SECRETARY_ROLE = "home", "cos", "secretary"   # `title_scope`'s values, data the cabinet reads; a title says `title_role`
+KIND_SAYS = {"leader": "home", "secretary": "area", "desk": "unit"}   # the vocabulary's word for each kind `seat_kind` returns (data, its words kept; steward #49)
 READINGS = ("no harness session", "no presence", "title differs", "stale while titled")
 FETCH_TIMEOUT = 10                              # #592 R-e (mode 07): seconds `touch` gives `git fetch` before it reports and goes on
 CLI_FLAGS = dyadlib.cli_forms("session")   # #592 R-a: {verb: its dyadlib.CLI form}, the one home of the flags this parser reads (dyad/tests/test_cli.py)
@@ -196,14 +198,19 @@ def seat_domains(pkg: Path = dyadlib.PKG) -> dict[str, str]:
     return {}
 
 def title_scope(seat: dict[str, str | None], domains: dict[str, str] | None = None) -> tuple[str, str]:
-    """(scope, role) of the scoped title for a parsed unit name: the home `home`, `cos` (a leader with an operator
-    token too); a desk its topic, `<function> desk`; a secretary its function's domain noun, else the function word,
-    `secretary`."""
+    """(scope, role) for a parsed unit name: the home's scope `home` (one with an operator token too); an area's its
+    function's domain noun, else the function word; any other unit's its topic. The role is data in the words from
+    before steward #49 (`cos`, `secretary`, `<function> desk`); a title's word is `title_role`'s."""
     if seat["function"] == LEADER_FUNCTION:
         return LEADER_SCOPE, LEADER_ROLE
     if seat["topic"]:
         return seat["topic"], f"{seat['function']} desk"
     return (domains or {}).get(seat["function"]) or seat["function"], SECRETARY_ROLE
+
+def title_role(seat: dict[str, str | None]) -> str:
+    """The role a new session title says: `home`, `area`, or `<function> unit` for a unit that is neither (steward #49)."""
+    kind = "leader" if seat["function"] == LEADER_FUNCTION else seat_kind(seat, None)
+    return (f"{seat['function']} " if kind == "desk" else "") + KIND_SAYS[kind]
 
 def parse_seat(name: str, form: re.Pattern | None = None) -> dict[str, str | None] | None:
     """{function, topic, hp} when `name` is in the form, else None."""
@@ -211,8 +218,8 @@ def parse_seat(name: str, form: re.Pattern | None = None) -> dict[str, str | Non
     return {"function": m.group("function"), "topic": m.group("topic"), "hp": m.group("hp")} if m else None
 
 def seat_kind(seat: dict[str, str | None], functions: list[str] | None) -> str:
-    """The reading rule of the form: `leader` (the leader function, bare), `secretary` (another function, bare),
-    `desk` (a function and a topic); `unknown-function` when the craft's list is known and does not hold it."""
+    """The reading rule of the form, in words kept as data (`KIND_SAYS`): `leader` the home, `secretary` an area (another
+    function, bare), `desk` a function and a topic; `unknown-function` when the craft's list is known and does not hold it."""
     if functions is not None and seat["function"] not in functions:
         return "unknown-function"
     if seat["topic"]:
@@ -221,8 +228,8 @@ def seat_kind(seat: dict[str, str | None], functions: list[str] | None) -> str:
 
 def name_problems(sid: str, root: Path | None = None, pkg: Path = dyadlib.PKG) -> list[str]:
     """Advisory lines about a seat name under `organization: m4`: outside the form, or a function the installed
-    craft does not list, or a leader whose operator segment ends in eight hex (#594: it reads as a `-<hp>`, so no
-    cabinet is recognised), or an `<hp>` that is not the holder's. Empty under `flat`, and never a guard failure."""
+    craft does not list, or a home whose operator segment ends in eight hex (#594: it reads as a `-<hp>`, so no
+    cabinet is recognised) or names no operator with a board here (steward #49),  or an `<hp>` that is not the holder's. Empty under `flat`, and never a guard failure."""
     if organization(root) != "m4":
         return []
     form, functions, source = seat_form(pkg)
@@ -234,7 +241,10 @@ def name_problems(sid: str, root: Path | None = None, pkg: Path = dyadlib.PKG) -
         out.append(f"seat name {sid!r}: function {seat['function']!r} is none of {', '.join(functions or [])} (the organization craft's data)")
     if seat["function"] == LEADER_FUNCTION and seat["topic"] and re.search(r"-[0-9a-f]{%d}$" % HP_LEN, "-" + seat["topic"]):
         out.append(f"seat name {sid!r}: the operator segment {seat['topic']!r} ends in {HP_LEN} hex, which reads as a `-<hp>`: "
-                   f"this leader's cabinet is not recognised (board.valid_cabinet, #594) — name the operator otherwise")
+                   f"this home's cabinet is not recognised (board.valid_cabinet, #594) — name the operator otherwise")
+    elif seat["function"] == LEADER_FUNCTION and seat["topic"] and not (dyadlib.instance(root or dyadlib.repo_root()) / "d-work" / "board" / f"_cos-{seat['topic']}.md").is_file():
+        out.append(f"seat name {sid!r} reads as the home of an operator called {seat['topic']!r}, and rows it opens are filed on that board, which "
+                   f"this system's home does not show; a unit the home tracks takes a function that has no area (steward #49)")
     h = holder()
     if h and seat["hp"] != h[:HP_LEN]:
         out.append(f"seat name {sid!r}: <hp> {seat['hp']} is not this holder's ({h[:HP_LEN]}…) — a renamed session or a reused file")
@@ -511,8 +521,8 @@ def attendance_line(a: dict) -> str:
     if n_live == 0:
         return NO_LIVE_SEAT
     return (f"mode: {a['mode']} — {len(a['attended'])} of {n_live} live unit(s) dyad, the rest solo; paired: "
-            f"{' '.join(a['declared']) or NO_SEATS} beside the leader (`{PAIRED_UNITS}`, Rule-16 "
-            f"Presence; a solo unit's questions are relayed through the leader)")
+            f"{' '.join(a['declared']) or NO_SEATS} beside the home (`{PAIRED_UNITS}`, Rule-16 "
+            f"Presence; a solo unit's questions are relayed through the home)")
 
 def fence_lines(a: dict) -> list[str]:
     """The record-derived check against the declared set, one line each (#412): `undeclared` for a disposition given in
@@ -565,9 +575,9 @@ def seat_name_report(root: Path, args: list[str]) -> tuple[int, list[str]]:
     parsed = parse_seat(seat, form)
     if parsed is None:
         return 2, [f"{seat!r} is outside the form <function>[-<topic>]-<hp> ({source})"]
-    scope, role = title_scope(parsed, seat_domains())
+    scope, role = title_scope(parsed, seat_domains())[0], title_role(parsed)
     title = f"{opts.get('system') or system_handle(root)}/{scope}: {role} ({seat})" + (f" - {opts['on']}" if opts.get("on") else "")
-    lines = [f"seat:   {seat} ({seat_kind(parsed, functions)}; form: {source})",
+    lines = [f"seat:   {seat} ({KIND_SAYS.get(k := seat_kind(parsed, functions), k)}; form: {source})",
              f"holder: {h or '(none reported)'}",
              f"title:  {title}"]
     if os.environ.get("DYAD_SESSION") and os.environ["DYAD_SESSION"] != seat:
