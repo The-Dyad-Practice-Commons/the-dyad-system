@@ -532,3 +532,19 @@ program unit, and desk, with no unit renamed and no stored key changed.
 unchanged. The others are unchanged: no concern moves. Coherent, orthogonal.
 
 Disposition: see the steward ledger, d-work #49.
+
+## Amendment — steward d-work #50 (2027-01-02: one reader of a unit's name)
+Claim: one function reads a unit's name, and the board's record decides what the name cannot.
+
+| # | attack | result |
+|---|---|---|
+| 1 | Two readers that share a form agree. | **Refuted**: `program-<word>-<hp>` was a unit to the presence guard, a home to the cabinet's guard, and a cabinet of its own to the board. |
+| 2 | One of the three readings is right from the name alone. | **Refuted**: the word may be a further operator or a topic the home tracks. `_cos-<word>.md`, or an entry filed under that cabinet, is the record that tells them apart. |
+| 3 | A second home with a board today changes. | **Refuted**: both records make it a home, and now everywhere; the presence guard had called it a unit. |
+| 4 | A new second home cannot file its first row. | **Survives, scoped**: it writes `_cos-<operator>.md` first, which only its own unit may do, and `touch` says so. |
+| 5 | The home of another operator reads another's question as its own, both being homes. | **Confirmed and fixed**: the closing line compares the cabinets. |
+
+**Pairwise (Rule-5).** **16–3**: the closing line and filing keep their sentences. **16–11**: amendment steward #50 there. Coherent,
+orthogonal.
+
+Disposition: see the steward ledger, d-work #50.

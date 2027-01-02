@@ -101,9 +101,9 @@ class Event:
 INVARIANTS = [
     ("fields-match-command-header", lambda: tuple("class" if f.name == "cls" else f.name for f in fields(Command)[:len(FIELDS)]) == FIELDS),
     ("event-fields-match-dataclass", lambda: tuple("class" if f.name == "cls" else f.name for f in fields(Event)) == EVENT_FIELDS),
-    ("craft-key-reads-craft-and-name", lambda: craft_runbook("cabinet:session-tidy") == ("cabinet", "session-tidy")
+    ("craft-key-reads-craft-and-name", lambda: craft_runbook("channels:channels") == ("channels", "channels")
                                                and craft_runbook("sessions") is None and craft_runbook(":x") is None
-                                               and event_instance("cabinet:session-tidy") == "cabinet-session-tidy"),   # #640
+                                               and event_instance("channels:channels") == "channels-channels"),   # #640
     ("classes-are-host-classes", lambda: CLASSES is dyadlib.HOST_CLASSES),
     ("roles-distinct", lambda: len(set(ROLES)) == len(ROLES) and len(set(RUN_ROLES)) == len(RUN_ROLES)),
     ("automaton-is-a-run-role", lambda: AUTOMATON in RUN_ROLES and AUTOMATON not in ROLES),
@@ -128,6 +128,11 @@ def craft_runbook(instance: str) -> tuple[str, str] | None:
     craft, sep, name = instance.partition(CRAFT_SEP)
     return (craft, name) if sep and craft and name else None
 
+def folded_runbook(instance: str) -> str | None:
+    """The core run-book a folded craft's became (`dyadlib.FOLDED`, steward #50), from either old spelling: the key
+    `<craft>:<name>` a reader types, or the `<craft>-<name>` its stored events carry; None for any other name."""
+    return next((instance[len(c) + 1:] for c in dyadlib.FOLDED if instance.startswith((c + CRAFT_SEP, c + "-"))), None)
+
 def event_instance(instance: str) -> str:
     """The `instance` an event records and its store file's stem: a bare name as it is, a craft run-book's
     `<craft>:<name>` as `<craft>-<name>` (#640), so the events guard's file-stem test holds."""
@@ -136,8 +141,10 @@ def event_instance(instance: str) -> str:
 def runbook_path(root: Path, instance: str) -> Path:
     """`<runbooks>/<instance>.md`; when absent and a core run-book of that name exists, `dyad/runbooks/<instance>.md`
     (events still go to the instance's `<runbooks>/events/<instance>.jsonl`, #165). A `<craft>:<name>` key is the
-    craft's `crafts/<craft>/runbooks/<name>.md` (#640)."""
+    craft's `crafts/<craft>/runbooks/<name>.md` (#640); a folded craft's is refused, naming the core run-book it became."""
     if (cn := craft_runbook(instance)) is not None:
+        if cn[0] in dyadlib.FOLDED:
+            raise Refused(f"{instance}: {cn[0]} is folded into the core craft; the run-book is now {cn[1]} (Rule-11 property 2)")
         return Path(root) / "crafts" / cn[0] / "runbooks" / f"{cn[1]}.md"
     p = runbooks_dir(root) / f"{instance}.md"
     core = Path(root) / CORE_RUNBOOKS / f"{instance}.md"
@@ -154,10 +161,11 @@ def core_runbooks(root: Path | None = None) -> dict[str, Path]:
     return {p.stem: p for p in sorted(d.glob("*.md")) if p.stem.lower() != "readme"} if d.is_dir() else {}
 
 def craft_runbooks(root: Path | None = None) -> dict[str, Path]:
-    """{`<craft>:<name>`: path} for every Tended craft's run-books, `crafts/<craft>/runbooks/*.md` (README excluded; #640)."""
+    """{`<craft>:<name>`: path} for every Tended craft's run-books, `crafts/<craft>/runbooks/*.md` (README excluded; #640), a
+    folded craft's aside."""
     d = (root or dyadlib.repo_root()) / "crafts"
     return {f"{p.parent.parent.name}{CRAFT_SEP}{p.stem}": p for p in sorted(d.glob("*/runbooks/*.md"))
-            if p.stem.lower() != "readme"} if d.is_dir() else {}
+            if p.stem.lower() != "readme" and p.parent.parent.name not in dyadlib.FOLDED} if d.is_dir() else {}
 
 def all_runbooks(root: Path | None = None) -> dict[str, Path]:
     """Core run-books, then the crafts' (keyed `<craft>:<name>`, #640), then the instance's; an instance run-book of the

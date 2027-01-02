@@ -699,7 +699,7 @@ class SeatNameTests(unittest.TestCase):
                 return sv.seat_name_report(root or self._root(), ["--system", "steward", *args])
     def test_name_verb_prints_the_scoped_title_for_the_home_an_area_and_a_unit(self):   # steward d-work #29
         for sid, title in (("program-93412f97", "steward/home: home (program-93412f97)"),
-                           ("program-alice-93412f97", "steward/home: home (program-alice-93412f97)"),
+                           ("program-alice-0123abcd", "steward/alice: program unit (program-alice-0123abcd)"),   # no board of its own: a unit the home tracks (steward #50)
                            ("engineer-1a2b3c4d", "steward/engineering: area (engineer-1a2b3c4d)"),
                            ("communicate-channels-f286a31d", "steward/channels: communicate unit (communicate-channels-f286a31d)")):
             with self.subTest(sid=sid):
@@ -731,6 +731,18 @@ class SeatNameTests(unittest.TestCase):
              mock.patch.object(sv.dyadlib, "find_guard", return_value=None):
             self.assertEqual(sv.seat_name_report(root, [])[1][2], "title:  steward/engineer: area (engineer-1a2b3c4d)")
             self.assertEqual(sv.seat_name_report(root, ["--system", "ds"])[1][2], "title:  ds/engineer: area (engineer-1a2b3c4d)")   # --system overrides
+    def test_a_recorded_second_home_reads_as_one_everywhere(self):   # steward d-work #50: the one reading, before and after the board records it
+        sid = "program-alice-0123abcd"; root = self._root("m4")
+        d = root / "agent-corpus" / "d-work"; (d / "sessions").mkdir(parents=True, exist_ok=True); (d / "provenance").mkdir(exist_ok=True)
+        (d / "sessions" / f"{sid}.md").write_text(f"session: {sid}\nseen: {_now()}\nroot: /x\nrows: \nfiles: \n")
+        def read():
+            with mock.patch.object(sv.dyadlib, "find_guard", return_value=None):
+                a = sv.attendance(root, sv.datetime.date.today())
+                return sv.is_leader(sid, root=root), sid in a["attended"], sv.route(sid, root), bool(sv.attention_warning(root, sid)), self._named(sid, root=root)[1][2]
+        self.assertEqual(read(), (False, False, "relayed", False, f"title:  steward/alice: program unit ({sid})"))
+        (d / "board").mkdir(exist_ok=True); (d / "board" / "_cos-alice.md").write_text(f"holder: {sid}\n")
+        self.assertEqual(read(), (True, True, "chat", True, f"title:  steward/home: home ({sid})"))
+        self.assertEqual(sv.seat_form()[2], "core"); self.assertIn("engineer", sv.seat_form()[1])          # the core's own data, no craft needed
     def test_old_role_words_and_new_ones_name_the_same_unit(self):   # steward d-work #49
         for old, new in (("steward/home: cos (program-93412f97)", "steward/home: home (program-93412f97)"),
                          ("steward/engineering: secretary (engineer-1a2b3c4d) - ledger", "steward/engineering: area (engineer-1a2b3c4d) - ledger"),
@@ -738,10 +750,11 @@ class SeatNameTests(unittest.TestCase):
             was, now = sv.title_seat(old), sv.title_seat(new)
             self.assertEqual({k: v for k, v in was.items() if k != "role"}, {k: v for k, v in now.items() if k != "role"}); self.assertNotEqual(was["role"], now["role"])
         self.assertEqual(set(sv.KIND_SAYS), {sv.seat_kind(sv.parse_seat(n), None) for n in ("program-93412f97", "engineer-1a2b3c4d", "engineer-gate-1a2b3c4d")})
-    def test_touch_warns_on_a_home_of_an_operator_with_no_board(self):   # steward d-work #49
+    def test_touch_says_how_program_and_a_word_reads_until_the_board_records_it(self):   # steward d-work #49, #50
         with mock.patch.object(sv.dyadlib, "find_guard", return_value=None):
             root = self._root("m4")
-            self.assertIn("reads as the home of an operator called 'jars'", self._touch(root, "program-jars-1537d8fb"))
+            said = self._touch(root, "program-jars-1537d8fb")
+            self.assertIn("reads as a unit this system's home tracks", said); self.assertIn("dyad board set _cos-jars holder=program-jars-1537d8fb", said)
             board = root / "agent-corpus" / "d-work" / "board"; board.mkdir(parents=True, exist_ok=True); (board / "_cos-jars.md").write_text("holder: program-jars-1537d8fb\n")
             self.assertEqual(self._touch(root, "program-jars-1537d8fb"), "")
             for name in ("program-1537d8fb", "engineer-jars-1537d8fb"):

@@ -597,7 +597,7 @@ class InvariantTests(livetest.LiveCase):
         # Expected set derived from the tree, not a literal list (#156 I1, the #46/#98 class): any craft
         # may ship a projector. Order: by craft, then surface.
         crafts = dyadlib.PKG.parent / "crafts"
-        on_disk = [(p.parents[1].name, p.stem) for p in sorted(crafts.glob("*/projectors/project_*.py"))]
+        on_disk = [(p.parents[1].name, p.stem) for p in sorted(crafts.glob("*/projectors/project_*.py")) if p.parents[1].name not in dyadlib.FOLDED]
         self.assertEqual(stems, [s for _c, s in on_disk])
         self.assertEqual([dyadlib.projector_craft(p) for p in files[len(core):]], [c for c, _s in on_disk])
         known = {"sysadmin": ["project_events"], "sysarch": ["project_entities", "project_erd", "project_instances", "project_kanban", "project_schema"]}

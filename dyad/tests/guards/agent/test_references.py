@@ -159,7 +159,7 @@ class FixtureTests(Fixtured):
 
     def test_register_shape(self):
         kinds = [r[0] for r in refint.REFERENCES]
-        self.assertEqual(len(kinds), 38); self.assertEqual(len(set(kinds)), 38, "one entry per kind")   # +row.project->row (steward #45), +trace.id->row (#227), +3 dmc (#507), +merge (#541), +board (#535), +message (#536), +2 decision (#644)
+        self.assertEqual(len(kinds), 39); self.assertEqual(len(set(kinds)), 39, "one entry per kind")   # +seat.read->file (steward #50), +row.project->row (steward #45), +trace.id->row (#227), +3 dmc (#507), +merge (#541), +board (#535), +message (#536), +2 decision (#644)
         self.assertEqual(kinds[-14:], ["record.ledger->provenance", "craft_rule.text->provenance", "bundle.component->craft",
                                        "provenance.legacy->row", "trace.id->row", "dmc.home->file", "dmc.also_in->file",
                                        "dmc.implementation->file", "merge.parent->row", "board.id->row", "message.row->row",

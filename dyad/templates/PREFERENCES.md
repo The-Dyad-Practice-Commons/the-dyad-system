@@ -11,8 +11,8 @@ defines what each value means.
 | import-licenses | MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC, PSF-2.0 | SPDX identifiers | Rule-13 (import criteria) |
 | import-support | release within 12 months; packaged in the kernel ecosystem (PyPI for Python) | free text | Rule-13 (import criteria) |
 | delegation | none | `none` \| `plan-and-execute` | Rule-3 (subagent clause) |
-| delegation-posture | responsive | `responsive` \| `balanced` \| `efficient` | the cabinet Operating Guide (Posture), Rule-3 (subagent clause, under `delegation: plan-and-execute`) |
-| delegation-posture-unattended | efficient | `responsive` \| `balanced` \| `efficient` | the cabinet Operating Guide (Posture), Rule-3 (subagent clause, under `delegation: plan-and-execute`) |
+| delegation-posture | responsive | `responsive` \| `balanced` \| `efficient` | the Operating Guide (Posture), Rule-3 (subagent clause, under `delegation: plan-and-execute`) |
+| delegation-posture-unattended | efficient | `responsive` \| `balanced` \| `efficient` | the Operating Guide (Posture), Rule-3 (subagent clause, under `delegation: plan-and-execute`) |
 | cli-pattern | industry-standard | `industry-standard` \| `explicit-python` | Rule-19 (run-book commands), Rule-11 (entrypoint) |
 | batch-disposition-mode | off | `off` \| `on-ignore` \| `always` | Rule-2 (binding), Rule-3 (counter-prompt form) |
 | ledger-pr-merge | ask | `ask` \| `agent` | Rule-2 (not-ratification list), Rule-1 (branch-fence case) |
@@ -25,7 +25,7 @@ defines what each value means.
 | system-handle | none | a short name without spaces, `/` or parentheses, or `none` (the checkout directory's initials) | Rule-16 (Presence: the system handle that leads a session title, `dyad session name`) |
 | paired-units | none | `none` \| seat names, or seat names without `-<hp>` | Rule-16 (Presence: attendance, declared) |
 | attendance-window | 7 | a positive number of days | Rule-16 (Presence: attendance, checked against the records) |
-| relay-form | verbatim | `verbatim` \| `brief` | the cabinet Operating Guide (§8, the route table), Rule-3 (Completion counter-prompt: the form a relayed Done question's evidence takes) |
+| relay-form | verbatim | `verbatim` \| `brief` | the Operating Guide (§8, the route table), Rule-3 (Completion counter-prompt: the form a relayed Done question's evidence takes) |
 | intent-reading | off | `on` \| `off` | Rule-3 (Plan, Answer grammar: the intent question before the plan), Rule-15 (phase 1: what accepts the definition of done) |
 | dwork-slug | on | `on` \| `off` | Rule-3 (What a `Y` binds and Ledger: a row's slug and how a row id is presented) |
 | awaiting-you | on | `on` \| `off` | Rule-3 (Batch disposition: the closing line every reply ends with) |
@@ -97,7 +97,7 @@ defines what each value means.
 - `delegation-posture` — how much of an attended seat's own work runs in its main chat and how much in the
   sub-agents it spawns: `responsive` (the main chat does only what Rule-3's subagent clause keeps for it),
   `balanced` (work it can finish within a budget) or `efficient` (it drafts and verifies itself). A form
-  preference: it authorizes nothing, and it is inert under `delegation: none`. Seeded `responsive`, the cabinet
+  preference: it authorizes nothing, and it is inert under `delegation: none`. Seeded `responsive`, the
   Operating Guide's fallback for an attended seat.
 - `delegation-posture-unattended` — the same three values, for every seat that is not attended. Seeded
   `efficient`, the Guide's fallback for an unattended seat (#603: every key `dyad/surface.md` S3 freezes is
@@ -170,13 +170,13 @@ defines what each value means.
   absent, so the value costs a fresh install nothing it cannot produce.
 - `organization` — the shape of the system's seats (d-work #369). `m4`: a tree of operator–agent pairs,
   the home, an area for each function and units under them, the home and each area keeping a board, authority granted by content-scoped mandates (the `mandates`
-  table the organization craft's template seeds, `crafts/cabinet/templates/mandates.md`), every pair
+  table the template `dyad/templates/mandates.md` seeds), every pair
   sharing the same ledgers; a presence file's name is a seat name in the form
-  `<function>[-<topic>]-<hp>` (Rule-16 Presence), checked advisorily by the installed organization
-  craft and printed by `dyad session name`. `flat`: one pair, one board; no seat form is
+  `<function>[-<topic>]-<hp>` (Rule-16 Presence), checked advisorily by the `seat`
+  guard and printed by `dyad session name`. `flat`: one pair, one board; no seat form is
   read. Seeded `m4`, the Operator's default: it authorizes nothing by itself — a charter is a
   preferences-zone row the Operator writes — and a one-pair system under `m4` is the Operating
-  Guide's one-pair case (`crafts/cabinet/docs/operating-guide.md` §6).
+  Guide's one-pair case (`dyad/playbooks/operating-guide.md` §6).
 - `paired-units` — the seats the Operator attends beside the home, which is always attended (d-work
   #412; named `attended-seats` until #553, that name no longer read since dyad-operator 1.0 and refused by
   the presence guard, #604): a space-list of seat names, or of seat names without their `-<hp>` (`counsel` names every holder
@@ -378,4 +378,4 @@ defines what each value means.
   template ships and the reading of an absent key: the initials of the checkout directory's hyphenated name (`ds` for
   `dyad-system`), which move with the directory — a worktree prints its own. A value with a space, `/` or a
   parenthesis reads as `none`. `--system` on the command line overrides either. A form preference: it authorizes
-  nothing, and the cabinet craft's vocabulary names it the system handle.
+  nothing, and `dyad/playbooks/organization.md` §12 names it the system handle.

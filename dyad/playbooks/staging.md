@@ -7,8 +7,7 @@ Records: `dmc:urgency-tier` (how soon a row starts) and `dmc:batch-share` (which
 
 ## Who runs it
 The home, unless a charter gives this play-book to a unit. Such a unit holds the board entries of the rows it stages, and
-asks the operator nothing: a question goes back through the home. Its name must not begin with the home's function, since a
-name of that form reads as a further operator's home (the cabinet craft's naming rule, §2).
+asks the operator nothing: a question goes back through the home.
 
 ## What the plan must hold
 Two lines, each alone on its line:

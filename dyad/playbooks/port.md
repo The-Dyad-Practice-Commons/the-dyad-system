@@ -24,13 +24,17 @@ An Operator prompt in the system where the step runs; its direction is `dmc:port
 | forward | 2 | `crafts`: `dyad craft install <SRC> --dwork <DWORK>`, once per cited craft the release does not bundle; `requires:` refuses too old a core | reversible | receiving |
 | forward | 3 | `guards`: `dyad check --guards` exits 0 on the kernel alone (Rule-14 property 3) | read-only | receiving |
 | forward | 4 | the install's change-log row, as `host-install.md` states; each PR cites that system's own d-work | clerical | receiving |
+| forward | 5 | `retire`: `dyad craft retire <CRAFT>`, when the install or `dyad craft list` says a craft is folded into the core, or the operator gives one up; in the crafts' PR, after the core's | reversible | receiving |
 | diff | 1 | `diff`: `dyad craft diff <CRAFT> --against <SRC>`; its result is `dmc:port-diff` | read-only | receiving |
 | back | 1 | `patch`: `dyad craft diff <CRAFT> --against <SRC> --patch > <CRAFT>.patch` | read-only | receiving |
 | back | 2 | `port`: `git apply <PATCH>` on a branch from `main`, the row opened by `dmc:port-row` (`--relayed-via <system>-<row>`) | reversible | authoring |
 
 No step writes to a repository other than the one it runs in, and none merges: every port is a PR its repository's
 Operator disposes. A craft the authoring tree no longer holds is no trigger, and a forward port never removes it
-(`dmc:port-direction`).
+(`dmc:port-direction`); `retire` does.
+
+**Going back.** Before the commit, a step's undo. After the merge, a revert of each PR, the last first: never an install of the
+older release over a core that has folded a craft in, which would leave that craft out.
 
 ## Question
 - A port owed: the change goes back, or the tree is reinstalled `--force` and the change is given up, asked as its

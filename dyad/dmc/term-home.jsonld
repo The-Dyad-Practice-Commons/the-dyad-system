@@ -12,7 +12,7 @@
   ],
   "identifier": "term-home",
   "name": "Term home",
-  "description": "Decides where a term is defined, by the layer it belongs to: core, organization craft or instance.",
+  "description": "Decides where a term is defined, by the layer it belongs to: core, a craft or a play-book's own glossary, or instance.",
   "dyad:decides": "Where is this term defined?",
   "dyad:inputs": [
     "the term",
@@ -40,8 +40,8 @@
       "@type": "DefinedTerm",
       "termCode": "craft",
       "name": "craft term",
-      "dyad:when": "a Tended craft's term, among them a role or routing only a multi-unit organization needs (the cabinet's layer); `area` is the one exception, a core term because the core's `home` is defined by the areas it tracks (steward #49)",
-      "dyad:then": "defined in its craft vocabulary; referenced as <craft>:term"
+      "dyad:when": "a Tended craft's term, or one a single play-book needs and no Rule uses, among them a role or routing only a multi-unit organization needs; `area` is the one exception, a core term because the core's `home` is defined by the areas it tracks (steward #49)",
+      "dyad:then": "defined in its craft vocabulary and referenced as <craft>:term, or in the play-book's own glossary (the organization's: playbooks/organization.md)"
     },
     {
       "@type": "DefinedTerm",
@@ -58,7 +58,7 @@
       "dyad:then": "one fault, reported once"
     }
   ],
-  "dyad:precedence": "Read the layer first: core if any system has it whatever its organization, the organization craft if only a multi-unit organization needs it, the instance if only this system has it. On divergence between a Rule and the vocabulary, the vocabulary wins and the Rule is a bug.",
+  "dyad:precedence": "Read the layer first: core if any system has it whatever its organization, the organization play-book's glossary if only a multi-unit organization needs it, the instance if only this system has it. On divergence between a Rule and the vocabulary, the vocabulary wins and the Rule is a bug.",
   "dyad:judgedBy": {
     "dyad:kind": "mechanical",
     "dyad:implementation": "guards/agent/vocabulary.py"

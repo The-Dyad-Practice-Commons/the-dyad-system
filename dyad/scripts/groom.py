@@ -85,7 +85,7 @@ def releases(root: Path) -> list[str]:
     """One line per craft with a VERSION: its last release tag and its live VERSION; then the bundle's."""
     out = []
     crafts = [(dyadlib.CORE_CRAFT, root / "dyad")] + sorted(
-        (p.name, p) for p in (root / "crafts").glob("*") if p.is_dir() and (p / "VERSION").is_file())
+        (p.name, p) for p in (root / "crafts").glob("*") if p.name not in dyadlib.FOLDED and (p / "VERSION").is_file())
     for name, r in crafts:
         if not (r / "VERSION").is_file():
             continue

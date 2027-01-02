@@ -31,8 +31,14 @@ code path with the core craft's build/install: scripts/distribute.py. Kernel: Py
                                            --patch appends a unified diff of the text files, source -> installed,
                                            which is a back-port's patch (the port play-book,
                                            dyad/playbooks/port.md; #353). Exit 0 unchanged, 1 differing, 2 refused.
+  dyad craft retire <craft> [--against <src>]
+                                           remove an installed, unchanged craft: its tree and its registry row; a second
+                                           run is 0 changes (Rule-11 p2, steward #50). Refused, deleting nothing, when the
+                                           tree was changed since its install (each path named, against the commit that
+                                           holds the installed tree or --against, a source equal to it), when it has no
+                                           registry row (written here, not installed), or when a core Rule still cites it.
 """
-import difflib, filecmp, re, shutil, sys, tempfile
+import difflib, filecmp, io, os, re, shutil, subprocess, sys, tarfile, tempfile
 from pathlib import Path
 PKG = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PKG / "scripts"))
@@ -126,6 +132,8 @@ def cmd_list(repo: Path) -> int:
         row = rows.get(d.name)
         origin = f"installed {row['sha256'][:8]}" + ("" if row["sha256"] == tree_sha(repo, d.name) else " (modified)") if row else "authored"
         print(f"{d.name:<16} {g.version(d) or '?':<10} {origin}")
+    for line in g.folded(repo):
+        print(line)
     return 0
 
 CLI_FLAGS = dyadlib.cli_forms("craft")   # #592 R-a: {verb: its dyadlib.CLI form}, the one home of the flags this parser reads
@@ -217,6 +225,9 @@ def cmd_install(repo: Path, a) -> int:
             root = stage(src, craft, tmp)
         except (FileNotFoundError, ValueError) as e:
             print(f"refused: {e}", file=sys.stderr); return 2
+        gone = [n for n in dyadlib.FOLDED if (n == craft if craft else (root / "crafts" / n).is_dir())]
+        if gone:
+            print(f"refused: {gone[0]} is folded into the core craft, which already holds it; nothing to install (Rule-11 property 2)", file=sys.stderr); return 1
         names = [d.name for d in g.crafts(root)] if not craft else [craft]
         if len(names) != 1:
             print(f"refused: {src} holds {len(names)} crafts ({', '.join(names)}); one per install", file=sys.stderr); return 2
@@ -326,13 +337,97 @@ def cmd_diff(repo: Path, a) -> int:
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
+def linked_dirs(repo: Path, root: str) -> list[str]:
+    """The symlinked directories under `root`: no walk follows one, so its content is in no hash and no diff."""
+    return sorted((Path(dp) / d).relative_to(repo).as_posix() for dp, dns, _ in os.walk(Path(repo) / root) for d in dns if (Path(dp) / d).is_symlink())
+
+def installed_tree(repo: Path, name: str, sha: str, tmp: Path) -> tuple[Path, str] | None:
+    """(the tree the registry row names, unpacked under `tmp`, the commit it was read from): `HEAD`'s, or the newest commit
+    that wrote the row's sha256, whichever hashes to it; None when none does here (a shallow clone, an uncommitted install)."""
+    root = craft_root(name)
+    revs = [r.stdout.split() for r in (subprocess.run(["git", *q], cwd=repo, capture_output=True, text=True, env=dyadlib.git_env()) for q in (
+        ("rev-parse", "--verify", "-q", "HEAD^{commit}"), ("log", "--format=%H", f"-S{sha}", "--", REGISTRY)))]
+    for n, rev in enumerate(dict.fromkeys(sum(revs, []))):
+        r = subprocess.run(["git", "archive", "--format=tar", rev, "--", root], cwd=repo, capture_output=True, env=dyadlib.git_env())
+        if r.returncode != 0:
+            continue
+        at = tmp / f"at{n}"
+        with tarfile.open(fileobj=io.BytesIO(r.stdout)) as tar:
+            for m in tar.getmembers():
+                if m.isreg() and not m.name.startswith("/") and ".." not in Path(m.name).parts:
+                    f = at / m.name; f.parent.mkdir(parents=True, exist_ok=True)
+                    f.write_bytes(tar.extractfile(m).read()); f.chmod(0o755 if m.mode & 0o111 else 0o644)
+        if (at / root).is_dir() and tree_sha(at, name) == sha:
+            return at, rev[:12]
+    return None
+
+def changes_since_install(repo: Path, name: str, row: dict[str, str], against: str | None, tmp: Path) -> tuple[list[str], str]:
+    """(every path of the tree that differs from the one installed, as `<kind> <path>`; what it was compared with)."""
+    root = craft_root(name)
+    if against:
+        try:
+            sroot, where = source_root(Path(against), root, tmp), against
+        except (FileNotFoundError, ValueError) as e:
+            return [], f"not compared: {e}"
+        if distribute.archive_sha256(sroot, [root]) != row["sha256"]:
+            return [], f"not compared: {against} is not the tree the registry row names ({row['version']}, {row['sha256'][:8]})"
+    elif (got := installed_tree(repo, name, row["sha256"], tmp)) is None:
+        return [], "not compared: no commit here holds the installed tree; name its source with --against"
+    else:
+        sroot, where = got
+    modes = {p: distribute._mode(sroot / p) for p in distribute.files(sroot, [root])}
+    return [f"{k} {p}" + (f" {d}" if d else "") for k, p, d in tree_diff(repo, root, sroot, modes)], where
+
+def cmd_retire(repo: Path, a) -> int:
+    """`dyad craft retire <craft> [--against <src>]` (module docstring; steward #50). Every refusal comes before any write, and
+    what is deleted is the list of files the comparison hashed."""
+    got = dyadlib.cli_parse(CLI_FLAGS["retire"], list(a))
+    if not got.pos or not _NAME.match(got.pos[0]):
+        print("usage: dyad craft retire <craft> [--against <archive|tree>]", file=sys.stderr); return 2
+    name = got.pos[0]; root = f"crafts/{name}"; d = repo / root
+    def refuse(why: str, *more: str) -> int:
+        print("\n".join([f"refused: {why}; nothing removed", *more]), file=sys.stderr); return 1
+    if name == CORE_NAME:
+        return refuse(f"{name} is the core craft")
+    rows = registry_rows(repo); row = rows.get(name)
+    if d.is_symlink():
+        return refuse(f"{root} is a link, not an installed tree")
+    if row is None and not d.is_dir():
+        print(f"retired {root}: 0 changes (neither a tree nor a registry row here)"); return 0
+    if row is None:
+        return refuse(f"{root} has no row in {REGISTRY}: it was written here, not installed; a craft-zone PR deletes it")
+    if cited := dyadlib.load_guard("infra", "bundle").cited_crafts(repo / CORE_ROOT).get(name):
+        return refuse(f"{root} is still cited by {', '.join(cited)}; install the core that no longer cites it first")
+    links = linked_dirs(repo, root) if d.is_dir() else []
+    if d.is_dir() and (links or unmodified(repo, name, rows) is None):
+        tmp = Path(tempfile.mkdtemp(prefix="dyad-retire-"))
+        try:
+            diffs, where = changes_since_install(repo, name, row, got.one("--against"), tmp)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        named = [f"  {x}" for x in diffs + [f"added {l} (a linked directory)" for l in links]]
+        return refuse(f"{root} was changed since {row['version']} was installed", f"  {where if where.startswith('not compared') else 'compared with ' + where}", *named,
+                      "to go on: move your own unit types to preferences-corpus/unit_types.txt, offer the rest upstream, restore the tree, and retire again" if name in dyadlib.FOLDED else
+                      "to go on: offer the changes upstream or move them out of the craft, restore the tree, and retire again")
+    files = distribute.files(repo, [root], tracked=False) if d.is_dir() else []
+    for rel in files:
+        (repo / rel).unlink()
+    for dp, _, fns in sorted(os.walk(d), key=lambda x: -len(x[0])) if d.is_dir() else []:   # what no comparison reads: generated bytecode, empty directories
+        if Path(dp).name == "__pycache__":
+            shutil.rmtree(dp)
+        elif not any(Path(dp).iterdir()):
+            Path(dp).rmdir()
+    del rows[name]; write_registry(repo, rows)
+    print(f"retired {root} {row['version']}: {len(files)} file(s) and its registry row removed")
+    return 0
+
 def main(a=None) -> int:
     a = sys.argv[1:] if a is None else list(a)
     repo = dyadlib.repo_root()
     if not a or a[0] not in CLI_FLAGS:
         print(__doc__, file=sys.stderr); return 2
     return {"new": lambda: cmd_new(repo, a[1:]), "list": lambda: cmd_list(repo), "check": lambda: cmd_check(repo, a[1:]), "export": lambda: cmd_export(repo, a[1:]),
-            "install": lambda: cmd_install(repo, a[1:]), "diff": lambda: cmd_diff(repo, a[1:])}[a[0]]()
+            "install": lambda: cmd_install(repo, a[1:]), "diff": lambda: cmd_diff(repo, a[1:]), "retire": lambda: cmd_retire(repo, a[1:])}[a[0]]()
 
 dyadlib.enforce(INVARIANTS, __name__)   # Rule-12 p1: the fail-loud check, at import (crafts/syseng/rules/invariants.md p1, #203)
 

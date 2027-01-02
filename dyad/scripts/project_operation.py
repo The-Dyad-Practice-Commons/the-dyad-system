@@ -131,8 +131,8 @@ def unit_names(root: Path, unit: str) -> tuple[str, str, frozenset[str] | None]:
     if u is None:
         raise RuntimeError(f"{unit!r} is not a unit name, <function>[-<topic>]-<hp>, the -<hp> left out or not")
     key = "-".join(x for x in (u["function"], u["topic"]) if x)
-    scope = s.title_scope(u, s.seat_domains())[0]
-    if u["function"] == s.LEADER_FUNCTION:
+    scope = s.title_scope(u, s.seat_domains(), root)[0]
+    if s.seat_kind(u, None, root) == "leader":
         return scope, "", None
     known = {p.stem for p in s.sessions_dir(root).glob("*.md")}
     for n, f in b.load(root):

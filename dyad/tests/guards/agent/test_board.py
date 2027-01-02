@@ -396,8 +396,13 @@ class CabinetFormTests(unittest.TestCase):
         self.assertEqual(bd.cabinet_of(BOB, self.root), "program")                         # flat: every seat
         self.assertEqual(bd.cabinet_of(None, self.root), "program")
         prefs(self.root)
-        self.assertEqual([bd.cabinet_of(s, self.root) for s in (BOB, A_LEAD, B_UNIT, "automaton", None)],
-                         ["program-bob", "program", None, None, None])
+        names = (BOB, A_LEAD, B_UNIT, "automaton", None)
+        self.assertEqual([bd.cabinet_of(s, self.root) for s in names], [None, "program", None, None, None])   # steward #50: no board records
+        d = self.root / INST / "d-work" / "board"; d.mkdir(parents=True)                                      # a home called bob: a unit
+        for file, text in (("_cos-bob.md", COS_B), ("8.md", "holder: x\ncabinet: program-bob\n")):            # either record makes it one
+            (d / file).write_text(text)
+            self.assertEqual([bd.cabinet_of(s, self.root) for s in names], ["program-bob", "program", None, None, None], file)
+            (d / file).unlink()
 
     def test_cos_names_and_cabinet_values(self):
         self.assertEqual([bd.is_cos(n) for n in ("_cos", "_cos-bob", "_cos-bob-cccccccc", "_cosx", "8")],
@@ -755,6 +760,26 @@ class OneCabinetSetTests(CabinetWorld, unittest.TestCase):
         for seat in (B_UNIT, "ops-33333333"):                                         # named or not: one cabinet
             self.assertEqual(self.as_(seat, "5" if seat == B_UNIT else "8", "next=x")[0], 0)
         self.assertNotIn("cabinet", self.on_main("5")); self.assertNotIn("cabinet", self.on_main("8"))
+
+
+class ProgramTopicSetTests(CabinetWorld, unittest.TestCase):
+    """steward #50: `program-<word>` with no board of its own is a unit the home tracks, so its rows go on the home's board; a
+    further operator's home founds its cabinet by its first write, `_cos-<word>.md`."""
+    FILES = {"_cos": COS_A}
+
+    def test_a_unit_the_home_tracks_writes_on_the_homes_board(self):
+        self.assertEqual(self.as_("program-jars-44444444", "5", "next=x")[0], 0)
+        self.assertNotIn("cabinet", self.on_main("5")); self.assertEqual(self.as_(A_LEAD, "5", "next=y")[0], 0)   # and the home may write it
+        rc, err = self.as_("program-jars-44444444", "_cos", "next=x")                                              # never the home's own file
+        self.assertEqual(rc, 1); self.assertIn("leads none", err); self.assertIn("it writes `_cos-jars` by that name first", err); self.assertEqual(self.on_main("_cos"), COS_A)
+
+    def test_a_second_home_founds_its_cabinet_first(self):
+        rc, err = self.as_(B_UNIT, "_cos-bob", f"holder={BOB}"); self.assertEqual(rc, 1, err)                      # only the home itself
+        self.assertEqual(self.as_(BOB, "_cos-bob", f"holder={BOB}")[0], 0)
+        self.assertEqual(self.as_(BOB, "8", "waiting-on=operator")[0], 0)
+        self.assertEqual(bd.parse(self.on_main("8"))[0]["cabinet"], "program-bob")
+        rc, err = self.as_(A_LEAD, "8", "next=mine"); self.assertEqual(rc, 1); self.assertIn("#594 K6", err)
+        self.assertEqual([bd.founds(*a, self.seat) for a in (("_cos-bob", BOB), ("_cos-eve", BOB), ("_cos", A_LEAD), ("8", BOB), ("_cos-bob", None))], ["program-bob", None, None, None, None])
 
 
 # ---- d-work #587 PR2: the orchestration machine (X1, X2, X3, X4, X9)
@@ -1721,6 +1746,10 @@ class AwaitingTests(unittest.TestCase):
         self.assertEqual(bd.answered_in(solo, HOME, self.root), None)
         self.assertEqual(bd.answered_in(HOME, desk, self.root), HOME)               # the home is always a dyad unit
         self.assertIsNone(bd.answered_in(HOME, "program-bbbbbbbb", self.root))       # a hop: the new home reads the old one's
+        bob = "program-bob-bbbbbbbb"                                                   # steward #50: a unit until its board stands, then another
+        self.assertEqual((bd.answered_in(bob, HOME, self.root), bd.answered_in(HOME, bob, self.root)), (None, HOME))   # operator's home, another chat
+        prefs(self.root); d = self.root / INST / "d-work" / "board"; d.mkdir(parents=True, exist_ok=True); (d / "_cos-bob.md").write_text("holder: x\n")
+        self.assertEqual((bd.answered_in(bob, HOME, self.root), bd.answered_in(HOME, bob, self.root), bd.answered_in(bob, "program-bob-cccccccc", self.root)), (bob, HOME, None))
 
     def test_coming_counts_the_audit_due_conditions(self):
         """#691: the home's cross-row file's `audit-due` names the audit's due conditions (dmc:audit-trigger); the Coming

@@ -185,10 +185,13 @@ class Corpus:
           warn — the craft is absent *and* not in the registry: unknown here (a typo reads the same, so
                  it is stated on every run, never silently skipped);
           FAIL — the registry lists the craft as installed and its tree is gone (installed-then-deleted).
+        A folded craft's name (`dyadlib.FOLDED`) is a skip whether its tree is still here or not: an older record names it.
         """
         kind, name = craft_token(token)
         if kind == "registry":
             return None if self.craft_registry is not None else ("skip", "crafts/REGISTRY.md", "crafts/REGISTRY.md absent (no craft installed here)")
+        if kind == "craft" and name in dyadlib.FOLDED:
+            return "skip", name, f"craft {name} is folded into the core (Rule-11 property 2)"
         if kind != "craft" or name in self.installed_crafts:
             return None
         if self.craft_registry is None:
@@ -408,7 +411,9 @@ def command_exists(c: Corpus, t: str) -> bool:
     inst, _, name = t.partition("/")
     cmds = c.runbooks.get(inst)
     if cmds is None:
-        cmds = next((v for k, v in c.runbooks.items() if runbook_core.event_instance(k) == inst), [])
+        cmds = next((v for k, v in c.runbooks.items() if runbook_core.event_instance(k) == inst), None)
+    if cmds is None:   # an event stored before its craft was folded into the core (steward #50)
+        cmds = c.runbooks.get(runbook_core.folded_runbook(inst) or "", [])
     return any(cmd.name == name for cmd in cmds)
 
 def event_exists(c: Corpus, t: str) -> bool:
@@ -419,6 +424,7 @@ def event_exists(c: Corpus, t: str) -> bool:
 # resolver: a callable (this guard resolves), "guard:<corpus>/<entity>.py" (an existing guard resolves;
 # listed for the projector, never re-checked here), or "world" (unresolvable: listed; warns once as inference).
 REFERENCES = [
+    ("seat.read->file",           "seat",       "read:",         None,              "file",       "guard:agent/seats.py"),         # steward #50: what a unit type reads first
     ("row.refs->row",             "row",        "refs",          rows_refs,         "row",        row_exists),
     ("row.refs->rule",            "row",        "refs",          rule_tokens,       "rule",       rule_exists),
     ("row.refs->craft",           "row",        "refs",          crafts_refs,       "craft",      craft_exists),

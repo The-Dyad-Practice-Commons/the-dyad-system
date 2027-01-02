@@ -23,7 +23,7 @@ it opens no row and is never a provenance entry (Rule-7 property 4). The first r
    incident's drafted post will be handed to the operator, who may have any member system they attend post it under
    that system's own posting question (Rule-3 Incidents, #747).
 2. **Take the unit name** — `name` (read-only), then `touch` once step 3's row exists.
-   - The name is `maintain-<hp>`, from the harness session id. The function `maintain` is the cabinet's to define; until
+   - The name is `maintain-<hp>`, from the harness session id. The function `maintain` is no shipped unit type; until
      its charter row exists, the name form's reading warns, and that reading is advisory (Rule-16 Presence).
    - **The attention ledger** is registered only when the checkout already names a clone, which the installer writes
      into git config from its `--attention-clone` flag or `DYAD_ATTENTION_CLONE`: `attention` runs the first sync. With

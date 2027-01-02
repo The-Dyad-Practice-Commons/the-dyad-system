@@ -46,7 +46,7 @@
       "termCode": "retired",
       "name": "retired craft",
       "dyad:when": "the authoring tree no longer holds the craft",
-      "dyad:then": "not a trigger: retirement is no release and ports nothing; a forward port never removes it, since an install writes only its own craft's root and registry row (Rule-11 property 2); its source is the authoring clone at the last commit that touched it, never a tag"
+      "dyad:then": "not a trigger: retirement is no release and ports nothing; a forward port never removes it, since an install writes only its own craft's root and registry row (Rule-11 property 2); the receiving system removes it by dyad craft retire, when its operator asks; its source is the authoring clone at the last commit that touched it, never a tag"
     }
   ],
   "dyad:default": "Every port is a PR its receiving repository's Operator disposes; nothing is mirrored: no step writes to a repository other than the one it runs in, and no step merges (Rule-2).",

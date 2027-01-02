@@ -44,6 +44,13 @@
     },
     {
       "@type": "DefinedTerm",
+      "termCode": "folded",
+      "name": "folded",
+      "dyad:when": "the craft is one the core has folded in (dyadlib.FOLDED)",
+      "dyad:then": "the install refuses, told --force or not: the core already holds it"
+    },
+    {
+      "@type": "DefinedTerm",
       "termCode": "seeds",
       "name": "seeds",
       "dyad:when": "a seeds entry names an instance file whose destination is absent",
