@@ -23,7 +23,6 @@ SAYS = {"silent": "a row or late mail waits on it, and it has made no ledger ent
         "starved": "it has rows, and every one waits on someone else; late mail it holds is counted beside it",
         "idle": "it has no row in flight and no late mail",
         "working": "a row waits on it, or late mail alone does, and it made a ledger entry within 6 hours"}
-MOVES = ("on you", "its own move", "on others")              # how a unit's open work is grouped: whose move each row is
 CLIP = 90                                                    # how much of a charter's domain its closed line shows
 ACTIONABLE = ("relay", "report")                             # the inbox kinds a receiver must read (Rule-16 Store)
 UNREAD = "inflight-unread-hours"                             # the tunable a late message is measured by
@@ -45,6 +44,7 @@ class Unit:
     paired: bool = False
     charter: dict[str, str] | None = None
     rows: list[tuple[int, str]] = field(default_factory=list)      # (row id, what it waits on: "me" for this unit, "operator", "unit <name>", or as recorded)
+    projects: list[tuple[int, str]] = field(default_factory=list)  # the same for the rows it holds that are projects: headings, never in its status
     unread: int = 0
     late: int = 0
     oldest: str = ""                 # when its oldest late message was sent
@@ -132,7 +132,7 @@ def collect(root: Path, now: datetime.datetime) -> tuple[list[Unit], list[dict[s
     homes = {n[-8:] for f in cos for n in NAME.findall(f.get("holder", ""))}
     window, late_h = pres.attendance_window(root), dyadlib.tunable(UNREAD, root)
     rows, entries = page.rows_data(root)
-    live = {i: entries.get(i, {}) for i, r in rows.items() if page.is_live(r.state)}
+    heads = dyadlib.project_rows(rows)
     paired, units, held = pres.declared_seats(root), [], []
     table_rows = charters(root)
     for hp in sorted(set(by) | set(table)):
@@ -147,12 +147,8 @@ def collect(root: Path, now: datetime.datetime) -> tuple[list[Unit], list[dict[s
         u.charter = next((c for c in table_rows if c["seat"] == name), None) or next(
             (c for c in table_rows if re.sub(r"-(<hp>|[0-9a-f]{8})$", "", c["seat"]) == name[:-9]), None)
         claimed = {int(x) for x in f.get("rows", "").split() if x.isdigit()}
-        for i, e in sorted(live.items()):
-            own, wait = set(b.owners(e)), e.get("waiting-on", "").strip()
-            on_me = wait.removeprefix("unit ") in u.names
-            if own & set(u.names) if own else i in claimed:                 # an entry naming no owner leaves the claim standing
-                wait = wait or ("another row" if rows[i].state == "blocked" else "me")
-                u.rows.append((i, "me" if on_me else wait))
+        mine = b.unit_rows(u.names, claimed, rows, entries)
+        u.rows, u.projects = [x for x in mine if x[0] not in heads], [x for x in mine if x[0] in heads]
         got_mail = [x for n in u.names for x in mail.messages(root, n)]
         u.unread = sum(not read for _, _, read in got_mail)
         old = late(got_mail, now, late_h)
@@ -185,12 +181,16 @@ def reach(u: Unit) -> tuple[str, str]:
 
 
 def work(u: Unit, rows: dict, entries: dict, on: bool, now: datetime.datetime) -> tuple[str, str]:
-    """(the unit's open work as drawers by whose move each row is, the counts in words). The one place work is grouped."""
-    groups: dict[str, list[int]] = {k: [] for k in MOVES}
-    for i, w in u.rows:
-        groups["on you" if w == "operator" else "its own move" if w == "me" else "on others"].append(i)
-    return ("".join(page.drawer(k[0].upper() + k[1:], str(len(v)), "".join(page.row_drawer(i, rows, entries.get(i, {}), on, now) for i in v), k == MOVES[0])
-                    for k, v in groups.items() if v), " · ".join(f"{len(v)} {k}" for k, v in groups.items() if v))
+    """(the unit's open work as drawers, by project and then by whose move each row is, the counts in words)."""
+    b = page.board()
+    items = sorted((i, b.move(w)) for i, w in u.rows + u.projects)
+
+    def moves(groups: dict[str, list[int]], nested: bool) -> str:
+        return "".join(page.drawer(k[0].upper() + k[1:], str(len(groups[k])), "".join(page.row_drawer(i, rows, entries.get(i, {}), on, now) for i in groups[k]),
+                                   k == b.MOVES[0]) for k in b.MOVES if k in groups)
+    asked = sum(w == "operator" for _, w in u.projects)
+    counts = [f"{asked} project(s) themselves on you"] * bool(asked) + [f"{n} {k}" for k in b.MOVES if (n := sum(b.move(w) == k for _, w in u.rows))]
+    return page.projects(items, rows, entries, on, now, {k: k for k in b.MOVES}, moves), " · ".join(counts) or (f"{len(u.projects)} project(s), no open row" if u.projects else "")
 
 
 def node(u: Unit, rows: dict, entries: dict, on: bool, now: datetime.datetime, desks: list[str] | None) -> str:
@@ -212,7 +212,7 @@ def node(u: Unit, rows: dict, entries: dict, on: bool, now: datetime.datetime, d
             + page.drawer("How to reach it", you + (f" · {u.late} late message(s)" if u.late else ""), page.facts([
                 ("you reach it", you), ("direct message", direct),
                 ("inbox", mail + (f". Last read {since(u.read, now)} ago" if u.read else ". Never read")), ("channels", channels_line(u, desks))]))
-            + (page.drawer("Open work", counts, inner, True) if u.rows else '<p class="lead">No open work in the ledger.</p>'))
+            + (page.drawer("Open work", counts, inner, True) if u.rows or u.projects else '<p class="lead">No open work in the ledger.</p>'))
     marks = "".join(f'<i id="unit-{e(n)}"></i>' for n in u.names)
     hint = " · ".join(x for x in ("home" if u.home else "", e(short), counts, f"{u.late} late message(s)" if u.late else "") if x)
     return page.drawer(f'{marks}<span class="st">{MARK[u.status]} {u.status}</span> {e(u.name[:-9])}', hint, body, cls="unit s-" + u.status)

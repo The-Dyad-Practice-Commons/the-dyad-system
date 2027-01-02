@@ -179,6 +179,44 @@ class UnitsTests(unittest.TestCase):
         self.assertNotIn("open", re.match(r"<details[^>]*>", text)[0])
         self.assertIn("No open work in the ledger.", self.node(LAW))
 
+    def join(self, **projects: str):
+        for k, v in projects.items():
+            p = self.root / f"agent-corpus/d-work/rows/{k[1:]}.md"; p.write_text(p.read_text() + f"project: {v}\n")
+
+    def test_open_work_by_project_then_by_whose_move(self):
+        rows = self.root / "agent-corpus/d-work/rows"
+        for i, t in ((11, "The spring yard"), (12, "The honey room")):
+            (rows / f"{i}.md").write_text(f"id: {i}\ntitle: {t}\nopened: 2026-02-01\nstate: planned\ndisposed: \nrefs: \n")
+            (self.root / f"agent-corpus/d-work/board/{i}.md").write_text(f"holder: {HOME}\nowner: {HOME}\nwaiting-on: unit {HOME}\n")
+        before = {n: u.status for n, u in self.units().items() if n != HOME}
+        self.join(r1="12", r2="11", r8="11", r4="12")
+        us = self.units()
+        self.assertEqual({n: u.status for n, u in us.items() if n != HOME}, before)
+        self.assertEqual((us[HOME].rows, us[HOME].projects, us[HOME].status), ([(1, "operator"), (2, "unit " + ENG)], [(11, "me"), (12, "me")], "starved"))
+        home, eng = self.node(HOME), self.node(ENG)
+        heads = lambda t: re.findall(r'<details class="d"( open)?><summary><b>(#1[12]|Ungrouped)</b> <em>(.*?)</em>', t)
+        self.assertEqual(heads(home), [(" open", "#12", "The honey room · 1 on you"), ("", "#11", "The spring yard · 1 on others")])
+        self.assertEqual(heads(eng), [("", "#11", "The spring yard · 2 its own move"), ("", "Ungrouped", "1 on others")])
+        self.assertIn("The project itself", eng); self.assertNotIn(' id="row-', eng)                             # held by another unit, shown, no second target
+        self.assertIn('<details class="d" open><summary><b>On you</b>', home); self.assertIn("1 on you · 1 on others", home[:home.index("</summary>")])
+        with mock.patch.object(page, "view_modules", lambda pkg=None: [pu, page]):
+            text, _, failed = page.build(self.root)
+        ids = re.findall(r' id="([^"]+)"', text)
+        self.assertEqual((failed, len(ids)), ([], len(set(ids)))); self.assertTrue(set(re.findall(r'href="#([^"]+)"', text)) <= set(ids))
+
+    def test_a_unit_whose_only_row_is_a_project(self):
+        self.join(r4="3")                                                                                        # 3 is all the operate unit holds
+        u = self.units()[OPS]
+        self.assertEqual((u.rows, u.projects, u.status), ([], [(3, "me")], "idle")); self.assertIn("1 project(s), no open row", self.node(OPS))
+
+    def test_a_question_on_a_project_itself_reads_closed(self):
+        self.join(r8="1")
+        text = self.node(HOME)
+        self.assertIn("1 project(s) themselves on you · 1 on others", text[:text.index("</summary>")]); self.assertIn("the project itself on you", text)
+
+    def test_no_project_no_level(self):
+        self.assertNotIn("Ungrouped", pu.view(self.root, NOW))
+
     def test_the_page_discovers_this_view(self):
         self.assertIn("units", [m.VIEW[0] for m in page.view_modules()])
 
