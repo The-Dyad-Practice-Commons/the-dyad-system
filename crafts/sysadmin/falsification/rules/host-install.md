@@ -28,3 +28,26 @@ kernel row, is imported by no module today, so the rule names it a prerequisite-
 than one verified before the act.
 
 Disposition: see ledger #81.
+
+## Amendment #54 (steward d-work, 2027-01-02)
+
+**Claim:** to look at a dyad system an operator's computer needs Python 3.12 and git; to save a typed record it also needs
+`pydantic` and `tomlkit`; it needs nothing else.
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| B1 | "Nothing to install" is untrue when a save needs two packages. | Confirmed | The rule gives two lists, looking and saving, and never says "nothing to install" of both. |
+| B2 | Looking needs a package too, somewhere in the code. | Refuted | The core's own test starts `dyad navigator` from a subfolder of a fresh clone with an empty home directory and reads a page (`dyad/tests/test_navigator.py`, `FreshCloneTests`). It passes where neither package is installed. |
+| B3 | Prerequisite 4 is then false as it stands: it says no module imports pydantic and that its absence is a declared state. | Confirmed | The record library imports it since core 1.15.0. Prerequisite 4 is rewritten: needed to write a typed record, by no install and no guard. |
+| B4 | It should then be checked before every install. | Refuted | An install writes no typed record. A check before the act would refuse a host that can hold and run the system. |
+| B5 | `python3 -m pip install`, as the refusal prints it, may reach another Python than the one that runs `dyad`. | Confirmed | `dyad/bin/dyad-python` takes the first of `python3.13`, `python3.12` and `python3` that fits. The rule installs through it. |
+| B6 | Some systems refuse pip for their own Python. | Confirmed | The rule names pip's message and gives a virtual environment made by the same resolver. Tried: with it activated, the resolver picks it and the library finds both packages. |
+| B7 | The rule should name the versions. | Refuted | The manifest and the library hold them, and the refusal prints them. A third copy would drift. |
+| B8 | It says what an operator does, which belongs in the core's Guide. | Survives, scoped | How to read the Navigator is the Guide's. What a computer must have is a prerequisite, which is this rule's. |
+
+With the other rules of this craft the pairs stay coherent and orthogonal. Host-platform says which systems provide the shell and the
+interpreter. Host-mutation gives an installation its class, as this rule's Authorization section already says of a package. Ops-scripts and
+server-instances name no package. Of the core's Rules, 14 declares both packages and 16 says what a typed record is; both are
+cited and neither is restated.
+
+Disposition: see the steward's ledger #54.

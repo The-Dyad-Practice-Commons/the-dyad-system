@@ -35,10 +35,21 @@ The set, read from the manifest's kernel rows and the files that run first:
    `bash` for the two hooks (`dyad/hooks/pre-commit`, `dyad/hooks/pre-push`) and every ops script
    (`#!/usr/bin/env bash`; the manifest's library row). Which platforms provide these is the
    host-platform rule's table.
-4. **pydantic at the manifest's pin** — declared kernel, and today imported by no module of the core
-   or of any craft (the manifest row: "adopted when a plan first imports it"). Its absence is the
-   manifest's declared state, not a host fault (#82, F2); it becomes a verified prerequisite the day
-   a plan imports it, and that plan says so.
+4. **pydantic and tomlkit at the manifest's pins**, needed to write a typed record and for nothing else
+   (`dyad/scripts/typed_records.py`; Rule-16 Store). No install needs them, and the guards read a record without them. So
+   their absence stops no install and is no fault of the host; it is satisfied on a computer where records are saved.
+
+## What an operator's computer needs
+Two lists, by what you want to do. There is nothing else to install.
+- **To look:** Python 3.12 or newer, and git, which made the clone. Enter the cloned folder and run `dyad/bin/dyad navigator`. No
+  package, no git setting and no path are needed.
+- **To save a record:** the same, and the packages `pydantic` and `tomlkit`. A save without them changes nothing and is
+  refused in one line, which names what is missing, with its version.
+
+Give them to the Python the entrypoint uses: `dyad/bin/dyad-python -m pip install`, then the names and versions the refusal
+printed. Some systems keep their own Python closed to this, and pip then says `externally-managed-environment`. There, make a
+virtual environment with `dyad/bin/dyad-python -m venv <folder>`, outside the clone, activate it, and install into it. Activate
+it again in each terminal you save from.
 
 ## Verification before the act
 A prerequisite is verified by running the thing that needs it, never by reading a version string:
@@ -102,4 +113,6 @@ unchanged by it (#81, re-plan finding).
 Written by d-work #81 (plan `agent-corpus/d-work/plans/81.md`, revision 3, 2026-10-15): the
 original plan's rule, the 2026-09-23 re-plan's corrections (the narrowed A2 case, the seven-column
 record, the one-way citation of A7) and revision 3's numbers. Record:
-`../falsification/rules/host-install.md`.
+`../falsification/rules/host-install.md`. Prerequisite 4 and the section on an operator's computer were written by steward
+d-work #54 (2027-01-02): prerequisite 4 still said that no module imported pydantic, and nothing said what an
+operator needs to look at a system or to save a record; see the same record, amendment #54.
