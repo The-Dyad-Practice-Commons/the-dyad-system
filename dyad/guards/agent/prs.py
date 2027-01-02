@@ -18,6 +18,9 @@ every branch — the reference distribution, which ships no instance by design, 
 before its first row. There it returns one `warning:` line and judges nothing (Rule-20 property 2,
 the absent store; the runner prints a warning and never fails on it, #519). One row at the base arms
 the gate in full again.
+It reads, beside the citations, what each commit touches (`mandate_problems`, steward d-work #43): a row planned only under
+the preference `plan-mandate` was asked no plan question because its plan said it touches no governing text, so a commit
+citing it that touches any is refused, whatever the plan said.
   PR_BODY="..." BASE_SHA=<sha> prs.py
 """
 import sys
@@ -64,6 +67,31 @@ def check(body: str, ledger_text: str | None = None, rows: list | None = None) -
             fails.append(f"FAIL [d-work]: #{n} has no 'Y plan' disposition (plan gate)")
     return fails
 
+def mandate_problems(root: Path, base: str, head: str, rows: list) -> list[str]:
+    """Each commit of base..head judged by the rows it cites (every cited row of the range, for a commit citing none): one
+    that touches governing text (`staging.protected`) under a row the mandate alone planned fails. A path in the range's
+    whole diff that no commit of its own holds came by a merge, and is judged as an uncited commit's."""
+    st = dyadlib.load_module(dyadlib.PKG / "scripts" / "staging.py", "staging")
+    only = {r.id for r in rows if st.mandated_only(r.disposed)}
+    if not only:
+        return []
+    commits = dyadlib.range_commits(root, base, head)
+    whole = dyadlib.range_paths(root, base, head)
+    if commits is None or whole is None:
+        return ["FAIL [d-work]: the range could not be read, so no row planned under plan-mandate can be judged"]
+    said = {c: cited(subprocess.check_output(["git", "log", "-1", "--format=%B", c], cwd=root, text=True)) for c in commits}
+    every = {i for ids in said.values() for i in ids}
+    paths = {c: dyadlib.commit_paths(root, c) or [] for c in commits}
+    left = sorted(set(whole) - {p for ps in paths.values() for p in ps})
+    fails = []
+    for name, ids, ps in [(c[:12], said[c], paths[c]) for c in commits] + [("a merge", [], left)]:
+        bad = [p for p in ps if st.protected(p)]
+        under = sorted(only & (set(ids) or every))
+        if bad and under:
+            fails.append(f"FAIL [d-work]: {name} touches governing text ({', '.join(bad)}) under {', '.join(f'#{i}' for i in under)}, "
+                         f"planned only under plan-mandate{'' if ids else ' (it cites no row of its own)'}: ask the plan question (Rule-3 Scope)")
+    return fails
+
 def check_package(root: Path | None = None, pkg: Path = dyadlib.PKG) -> list[str]:
     """Nothing in a store: a PR is in The World (Rule-14)."""
     return []
@@ -94,7 +122,7 @@ def check_transaction(root: Path, base: str, head: str) -> list[str]:
     if not rows:
         return [f"warning: no d-work store at {base}: the plan gate judges nothing here (Rule-20 p2, absent store)"]
     body = subprocess.check_output(["git", "log", "--format=%B", f"{base}..{head}"], cwd=root, text=True)
-    return check(body, rows=rows)
+    return check(body, rows=rows) + mandate_problems(root, base, head, rows)
 
 def describe(root: Path, pkg: Path = dyadlib.PKG) -> dict:
     return {"store": "The World (hosting): a PR against `main`", "parser": "`prs.cited` over the PR body (or a branch's commit messages)",

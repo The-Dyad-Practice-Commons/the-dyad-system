@@ -749,13 +749,13 @@ INPUTS: dict[tuple[str | None, str], tuple[str, frozenset[str]]] = {
 # An event moves an entry from a phase (None: the entry is absent or unphased, an adoption) to its target, fired by
 # one actor, with the fields the event must carry. `said-file` is the Operator's words (Rule-7), carried only by an
 # answer. Data, read by `board advance` (guards/agent/board.py), which is the derived fields' only writer.
-ORCH_PHASES = ("planning", "intent-asked", "plan-ready", "plan-asked", "building", "verifying",
+ORCH_PHASES = ("planning", "intent-asked", "plan-ready", "staged", "plan-asked", "building", "verifying",
                "done-ready", "done-asked", "landing", "held")      # stored phases, in lifecycle order
 ORCH_ASKED = frozenset({"intent-asked", "plan-asked", "done-asked"})
 ORCH_DROP = "(closed)"     # target sentinel: the entry file is deleted (never stored)
 ORCH_FROM = "@from"        # target sentinel: release returns to phase.from (an asked phase steps back to its *-ready)
 ORCH_ACTORS = frozenset({"home", "unit", "automaton"})
-ORCH_HOLDABLE = ("planning", "intent-asked", "plan-ready", "plan-asked", "building", "verifying", "done-ready", "done-asked")
+ORCH_HOLDABLE = ("planning", "intent-asked", "plan-ready", "staged", "plan-asked", "building", "verifying", "done-ready", "done-asked")
 ORCH_WATCHED = ("verifying", "done-ready", "done-asked")   # #587 X6: the phases whose recorded PR heads the automaton
                                                            # compares with the live heads; a move fires `head-moved`
 ORCH_OR = " or "           # an actor cell naming several actors: `home or automaton` (#587 X5), any one may fire it
@@ -776,6 +776,11 @@ ORCH_EVENTS: dict[tuple[str | None, str], tuple[tuple[str, ...], str, tuple[str,
     ("intent-asked", "answered-Y"):     (("planning",), "home", ("said-file",)),
     ("intent-asked", "answered-N"):     (("planning", ORCH_DROP), "home", ("said-file",)),   # ORCH_DROP on a bare N
     ("plan-ready", "asked"):            (("plan-asked",), "home", ()),
+    # steward #43: under `plan-mandate: on` an accepted intent's plan waits, unasked, for a batch; `run` starts it once the
+    # row is planned under the mandate, `escalate` returns it to an explicit plan question with no plan-`Y` held
+    ("plan-ready", "stage"):            (("staged",), "home", ("tier",)),
+    ("staged", "run"):                  (("building",), "home", ()),
+    ("staged", "escalate"):             (("plan-ready",), "home", ("note",)),
     ("plan-asked", "answered-Y"):       (("building",), "home", ("said-file",)),
     ("plan-asked", "answered-N"):       (("planning",), "home", ("said-file",)),
     ("building", "pr-up"):              (("verifying",), "unit", ("pr", "head")),
@@ -1229,6 +1234,7 @@ CLI: dict[tuple[str, str | None], CliForm] = {
                                                                        ("--decisions", "<file>"), ("--mirror", "<branch>"))),
     ("board", "phases"):        CliForm(),
     ("board", "projects"):      CliForm("[<unit>]"),                       # steward #45: a unit's rows by project, read-only
+    ("board", "stage"):         CliForm(),                                 # steward #43: the staged rows in batches, read-only
     ("board", "cards"):         CliForm("", (("--html", "<file>"),), ("--full",)),   # #706: one card per outstanding question, read-only
     ("board", "draft"):         CliForm("<id>", (("--out", "<file>"), ("--decisions-out", "<file>"))),   # #587 X7: the Done skeleton, read-only; #648
     ("board", "groom"):         CliForm(),                                 # #625: the grooming report, read-only

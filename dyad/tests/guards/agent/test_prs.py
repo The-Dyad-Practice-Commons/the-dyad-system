@@ -102,6 +102,39 @@ class DworkLinkTests(unittest.TestCase):
         sh("git", "checkout", "-q", "--detach", base)                       # #617: a detached HEAD at the base, as
         self.assertEqual(d.check_transaction(root, base, base), [])          # `automaton sweep --stores` runs: empty, nothing claimed
 
+    def test_a_mandated_row_may_not_touch_governing_text_whatever_its_plan_said(self):
+        """steward #43: each commit is judged by the row it cites, one citing none by every row of the range, a merge's own
+        content as uncited; an explicit plan-Y lifts it; another row of the batch is not touched by it."""
+        import os, subprocess, tempfile
+        root = Path(tempfile.mkdtemp()); sh = lambda *a: subprocess.run(a, cwd=root, check=True, capture_output=True, text=True)
+        rev = lambda: sh("git", "rev-parse", "HEAD").stdout.strip()
+        os.environ.pop("DYAD_INSTANCE", None)
+        sh("git", "init", "-q", "-b", "main"); sh("git", "config", "user.email", "t@t"); sh("git", "config", "user.name", "t")
+        rows = root / "agent-corpus" / "d-work" / "rows"; rows.mkdir(parents=True)
+        m = "2026-10-01 Y intent; 2026-10-01 Y plan (mandate preference plan-mandate)"
+        for i, d_ in ((2, m), (3, "2026-10-01 Y plan"), (4, m + "; 2026-10-02 Y plan (revision 2)")):
+            (rows / f"{i}.md").write_text(f"id: {i}\ntitle: t\nopened: d\nstate: planned\ndisposed: {d_}\nrefs: \n")
+        sh("git", "add", "-A"); sh("git", "commit", "-qm", "root"); base = rev()
+        def work(*commits):
+            sh("git", "checkout", "-q", "-B", "w", base)
+            for n, (msg, path) in enumerate(commits):
+                p = root / path; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(f"{n}{path}")
+                sh("git", "add", "-A"); sh("git", "commit", "-qm", msg)
+            return d.check_transaction(root, base, rev())
+        rule = "dyad/rules/RULE-1.md"
+        self.assertEqual(work(("a (d-work #2)", "src/a.py")), [])
+        for p in (rule, "crafts/x/rules/a.md", "dyad/dmc/a.jsonld", "dyad/playbooks/a.md", "dyad/vocabulary/V.md", "CLAUDE.md", "preferences-corpus/PREFERENCES.md"):
+            (got,) = work(("a (d-work #2)", "src/a.py"), ("b (d-work #2)", p))
+            self.assertIn(p, got); self.assertIn("under #2", got)
+        self.assertEqual(work(("a (d-work #2)", "src/a.py"), ("b (d-work #3)", rule)), [])       # a batch: each its own row
+        self.assertEqual(work(("a (d-work #4)", rule)), [])                                     # asked since: lifted
+        self.assertIn("cites no row of its own", work(("a (d-work #2)", "src/a.py"), ("b (d-work #3)", "src/b.py"), ("b", rule))[0])
+        work(("a (d-work #2)", "src/a.py")); sh("git", "checkout", "-q", "-b", "side", base)
+        (root / "src").mkdir(exist_ok=True); (root / "src/c.py").write_text("c"); sh("git", "add", "-A"); sh("git", "commit", "-qm", "c (d-work #2)")
+        sh("git", "checkout", "-q", "w"); sh("git", "merge", "-q", "--no-ff", "--no-commit", "side")
+        (root / rule).parent.mkdir(parents=True, exist_ok=True); (root / rule).write_text("x"); sh("git", "add", "-A"); sh("git", "commit", "-qm", "merge side")
+        self.assertIn("a merge touches governing text", d.check_transaction(root, base, rev())[0])
+
     def test_ledger_only_range_is_clerical_and_skipped(self):
         """d-work #191: a range touching only <instance>/d-work/ records a prompt or a disposition and
         claims no d-work (Rule-2, Rule-3), so the gate skips it — measured over the branch's own commits

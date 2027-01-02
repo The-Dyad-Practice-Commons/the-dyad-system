@@ -545,6 +545,13 @@ class FilesTouchedTests(unittest.TestCase):
     def test_backticks_parens_and_extensionless_dirs(self):
         text = "files touched: `dyad/a.py` (new), crafts/ledgerd/ README.md Makefile\n"
         self.assertEqual(sv.files_touched(text), ["dyad/a.py", "crafts/ledgerd/", "README.md"])
+    def test_files_read_says_what_it_dropped(self):
+        """steward #43: the staging fence reads what the presence reader ignores; `files_touched` is its first half."""
+        for text, want in (("files touched: dyad/a.py (new), dyad/{b,c}.py\nand <x>/y.py\n", (["dyad/a.py"], ["dyad/{b", "c}.py", "and", "<x>/y.py"])),
+                           ("files touched: nothing else changed\ndyad/a.py\n", ([], ["nothing else changed"])), ("no line\n", ([], []))):
+            got = sv.files_read(text)
+            self.assertEqual((got[0], [d for d in got[1] if d != "new"]), want)
+            self.assertEqual(sv.files_touched(text), got[0])
     def test_every_plan_on_this_instance_yields_only_path_shaped_tokens(self):
         plans = Path(dyadlib.repo_root()) / "agent-corpus" / "d-work" / "plans"
         for f in sorted(plans.glob("*.md")):

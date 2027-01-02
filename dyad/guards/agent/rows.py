@@ -603,8 +603,38 @@ def check_transaction(root: Path, base: str, head: str) -> list[str]:
         clerical = dyadlib.ledger_only(root, base, head) or dyadlib.events_only(root, base, head)
         whole = check_ledger_branch if clerical else check_disposed
         titles = [] if clerical else plan_title_range(root, base, head)   # #592 R-c: the clerical walk already warns
-        return check_id_collisions(root, base, head) + contiguity_problems(root, base, head) + whole(root, base, head) + titles
-    return check_range(base, head, cwd=root) + contiguity_problems(root, base, head)
+        return (check_id_collisions(root, base, head) + contiguity_problems(root, base, head) + whole(root, base, head) + titles
+                + mandate_entry_problems(root, base, head))
+    return check_range(base, head, cwd=root) + contiguity_problems(root, base, head) + mandate_entry_problems(root, base, head)
+
+def mandate_entry_problems(root: Path, base: str, head: str) -> list[str]:
+    """Every commit of base..head, merges included, that writes an entry claiming the preference `plan-mandate` is judged on
+    its own tree by the staging fence (`staging.entry_problems`, steward #43): one check for every route — a verb, a batch,
+    a hand edit, a work branch, a resolution. An entry a parent of a merge already holds was judged where it was written."""
+    st = dyadlib.load_module(dyadlib.PKG / "scripts" / "staging.py", "staging")
+    prefix = f"{dyadlib.instance_rel(root) or os.environ.get('DYAD_INSTANCE', 'agent-corpus')}/d-work/rows/"
+    log = git("log", "-m", "-i", "-GY.*plan.*mandate", "--format=%H", f"{base}..{head}", "--", prefix, cwd=root).split()
+    def row(sha, path):
+        try:
+            return dyadlib.parse_row_file(git("show", f"{sha}:{path}", cwd=root, stderr=subprocess.DEVNULL))
+        except (subprocess.CalledProcessError, ValueError):
+            return None                                     # absent, or the fence's and the package check's report
+    fails = []
+    for sha in dict.fromkeys(log):
+        parents = git("rev-list", "--parents", "-n", "1", sha, cwd=root).split()[1:]
+        paths = git("diff-tree", "--root", "--no-commit-id", "-r", "-m", "--no-renames", "--diff-filter=AM", "--name-only", sha, "--", prefix, cwd=root).split()
+        for path in dict.fromkeys(paths):
+            after = row(sha, path)
+            if after is None or not Path(path).stem.isdigit():
+                continue
+            was = [b for p in parents if (b := row(p, path))]
+            claims = [{e for e in entries(b.disposed) if st.names_mandate(e)} for b in was]
+            if {e for e in entries(after.disposed) if st.names_mandate(e)} <= set().union(*claims):
+                continue
+            if (why := st.entry_problems(was[0] if was else None, after, root, sha)):
+                fails.append(f"FAIL [main-fence]: {sha[:9]} row file {path} claims the preference {st.MANDATE} and its fence refuses it: "
+                             f"{'; '.join(why)}; the plan question is asked instead (Rule-3 Scope, steward #43)")
+    return fails
 
 def check_ledger_branch(root: Path, base: str, head: str) -> list[str]:
     """A ledger-only branch — or an events-only one (#438) — skips the plan gate (Rule-3, #191) because `main` would admit the same
