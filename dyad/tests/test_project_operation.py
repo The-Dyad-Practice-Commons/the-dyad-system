@@ -4,7 +4,7 @@ text; a view that raises is a named tab and exit 1; `now` is the newest commit's
 record text is escaped; a live run over this instance. Another system's page (steward d-work #47): the addresses read
 and refused, a copy from a local repository that runs nothing of it and is deleted, the header, and what is refused. A page
 cut to one unit (steward d-work #46), of this system or of another, holds its rows and its desks' alone; the home's is the
-whole page."""
+whole page. Sub-tabs (#48): one button and one panel per part, tied by id, and none for a view of one part."""
 import contextlib, datetime, io, os, signal, re, subprocess, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
@@ -124,6 +124,25 @@ class OperationTests(unittest.TestCase):
         self.assertIn("&lt;b&gt;shed", text); self.assertNotIn("https://example.org", text)
         for load in ("src=", "<link", "url(", 'href="http', "@import"):
             self.assertNotIn(load, text)
+
+    def test_sub_tabs_tie_each_button_to_its_part(self):
+        got = [("home", "Home <small>1</small>", "<p>a</p>"), ("b&1", "B", po.drawer("x", "", "y", id="unit-b"))]
+        text = po.parts("units", got)
+        tabs = re.findall(r'<button type="button" role="tab" id="([^"]+)" aria-controls="([^"]+)">(.*?)</button>', text)
+        self.assertEqual(tabs, [("tab-units-home", "units-home", "Home <small>1</small>"), ("tab-units-b&amp;1", "units-b&amp;1", "B")])
+        self.assertEqual(re.findall(r'<div class="part" id="([^"]+)" role="tabpanel" aria-labelledby="([^"]+)">', text), [(p, t) for t, p, _ in tabs])
+        self.assertEqual(text.count("<div"), text.count("</div>")); self.assertNotIn("hidden", text)                      # with no script, every part reads
+        self.assertLess(text.index('id="units-b&amp;1"'), text.index('id="unit-b"'))
+        page, _, failed = self.page(View("units", 10, text))
+        self.assertEqual(failed, []); self.assertIn("part(t.closest('.part'))", page); self.assertIn(".parts button[aria-selected=true]", page)
+
+    def test_one_part_has_no_sub_tabs(self):
+        self.assertEqual(po.parts("units", [("home", "Home", "<p>a</p>")]), "<p>a</p>"); self.assertEqual(po.parts("units", []), "")
+
+    def test_who_is_whose_desk(self):
+        for unit, head, want in ((("engineer", "gate"), ("engineer", None), True), (("engineer", "gate"), ("engineer", ""), True), (("engineer", None), ("engineer", None), False),
+                                 (("operate", "gate"), ("engineer", None), False), (("engineer", "gate"), ("engineer", "roof"), False)):
+            self.assertEqual(po.is_desk_of(unit, head), want, (unit, head))
 
     def test_links_resolve_across_views_or_become_text(self):
         bare, _, _ = self.page()
