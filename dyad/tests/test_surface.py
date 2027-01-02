@@ -315,6 +315,15 @@ class SurfaceTests(unittest.TestCase):
                          sorted(p.name for p in (ROOT / "crafts").iterdir() if (p / dyadlib.CRAFT_LAYOUT[0]).is_file() and p.name not in dyadlib.FOLDED))
         self.assertTrue(all((p / dyadlib.CRAFT_LAYOUT[3]).is_file() for p in dyadlib.craft_dirs(PKG)))
 
+    def test_a_mark_for_the_next_major_names_what_replaces_it(self):
+        """steward #14: the one form of such a mark, never one of a major that is out, and the change stands in *Planned for 2.0.0*."""
+        marks = {r[0]: r[-1] for rows in self.s.values() for r in rows if r[-1].startswith("frozen ")}
+        self.assertEqual({k for k, v in marks.items() if not re.fullmatch(r"frozen until 2\.0\.0 → \S.*", v)}, set())
+        self.assertTrue(marks); self.assertLess(int((PKG / "VERSION").read_text().split(".")[0]), 2, "2.0.0 is out: its marks go")
+        planned = SURFACE.read_text().split("\n## Planned for 2.0.0\n")[1].split("\n## ")[0]
+        for k, v in marks.items():
+            self.assertTrue([w for w in ("one home for each system", "one record for each unit", "TOML") if w in v and w in planned], k)
+
     def test_no_alias_mark_is_left(self):
         """#604 (#573 DoD): every #554 alias is removed, in every run and not only under `DYAD_SURFACE_RELEASE=1`;
         an `alias` mark returning to any section fails here."""

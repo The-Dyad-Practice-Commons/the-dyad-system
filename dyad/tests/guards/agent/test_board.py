@@ -404,6 +404,18 @@ class CabinetFormTests(unittest.TestCase):
             self.assertEqual([bd.cabinet_of(s, self.root) for s in names], ["program-bob", "program", None, None, None], file)
             (d / file).unlink()
 
+    def test_a_second_home_is_told_of_2_0_0(self):
+        """steward #14: the board says so, in its guard and in both views, and nothing it holds stops working."""
+        prefs(self.root); d = self.root / INST / "d-work" / "board"; d.mkdir(parents=True); (d / "_cos.md").write_text(COS_A)
+        (d.parent / "rows").mkdir(); (d.parent / "rows" / "8.md").write_text(ROW.format(id=8, state="planned"))
+        told = lambda lines: [l for l in lines if "2.0.0" in l]
+        says = lambda: (told(bd.check_package(self.root)), told(bd.board_lines(self.root)), told(bd.resume_lines(self.root)))
+        self.assertEqual(says(), ([], [], []))
+        for file, text in (("_cos-bob.md", COS_B), ("8.md", "holder: x\ncabinet: program-bob\n")):
+            (d / file).write_text(text); got = says(); (d / file).unlink()
+            self.assertEqual([len(x) for x in got], [1, 1, 1], file)
+            self.assertTrue(got[0][0].startswith("warning: ")); self.assertTrue(all("(program-bob)" in x[0] and "one home" in x[0] for x in got))
+
     def test_cos_names_and_cabinet_values(self):
         self.assertEqual([bd.is_cos(n) for n in ("_cos", "_cos-bob", "_cos-bob-cccccccc", "_cosx", "8")],
                          [True, True, False, False, False])

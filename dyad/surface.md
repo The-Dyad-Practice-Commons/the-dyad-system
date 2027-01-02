@@ -6,6 +6,8 @@ craft keeps its own number and its own surface, so crafts are out of scope here 
 
 Each item has a status:
 - `frozen`: removing, renaming or narrowing it needs a major; adding beside it is a minor.
+- `frozen until 2.0.0 → <new>`: promised as `frozen` in every 1.x, and planned to change in 2.0.0 to what the arrow names
+  (*Planned for 2.0.0*, below; steward #14).
 - `moving (#<row>)`: a 1.0 child row is still changing it.
 - `not surface`: listed because the suite pins the whole section, and no promise: a minor may change or remove it (steward #50).
 - `alias → <new>`: an old spelling still accepted beside the new one. None is left: the #554 aliases warned in
@@ -25,6 +27,19 @@ here fails the suite, and so does an entry here that the code no longer has, or 
 - what the cabinet craft brought into the core (steward #50), which a minor may change until it is frozen by name: the shipped unit
   types and their words, the line keys of `preferences-corpus/unit_types.txt`, the Units and Notice tabs, the sheet
   `dyad/scripts/unit_type.py` prints, the tidy census, `dyad/playbooks/organization.md` and the Operating Guide.
+
+## Planned for 2.0.0
+
+Nothing here changes in any 1.x (`dyad/dmc/release-break.jsonld`). 2.0.0 has a plan of its own, and each change may still be dropped
+there; its marks then read `frozen` again. Before any of them come a command that converts a system and one that takes it back.
+
+| change | what goes | who must act | the warning in 1.18.0 |
+|---|---|---|---|
+| one home for each system | `program-<operator>`, `_cos-<operator>.md` and the board's `cabinet` | two operators on one ledger: each has a system of their own, joined by a channel | `dyad board`, `dyad board resume` and the board's guard say so when the board holds a second home |
+| one record for each unit | what is kept in its presence file, its charter's row, the unit types and the board | every system, by the command | a unit's page in the Navigator shows where each field comes from |
+| records in TOML | the Markdown and `key: value` form of rows, plans and the other d-work records | every system, by the command; the history stays in git | none needed by hand; the release notes say it |
+
+The question forms deprecated in 1.4.0 stay as announced in that release's notes.
 
 ## S1 CLI
 
@@ -108,20 +123,20 @@ are each guard's own constant, the source the test reads.
 
 | store | path | keys | source | status |
 |---|---|---|---|---|
-| row | `d-work/rows/<id>.md` | `id`, `title`, `opened`, `state`, `disposed`, `refs`; optional `mode`, `slug` (#622), `project` (steward #45; a core older than the field drops it when it writes the row); every date UTC from dyad-operator 1.0.0 on, earlier entries as written (#592) | `dyadlib.FIELDS`, `OPTIONAL_FIELDS` | frozen |
+| row | `d-work/rows/<id>.md` | `id`, `title`, `opened`, `state`, `disposed`, `refs`; optional `mode`, `slug` (#622), `project` (steward #45; a core older than the field drops it when it writes the row); every date UTC from dyad-operator 1.0.0 on, earlier entries as written (#592) | `dyadlib.FIELDS`, `OPTIONAL_FIELDS` | frozen until 2.0.0 → TOML |
 | row states | — | `open`, `planned`, `blocked`, `backlog`, `done`, `archived` and Rule-16's transitions (open → archived on the bare intent-N, #615; open or planned → archived on the retirement form's sweep entry, #697) | `dyadlib.TRANSITIONS` | frozen |
-| board entry | `d-work/board/<id>.md` | `holder`, `phase`, `owner`, `waiting-on`, `next`, `since`, `question`, `promised`, `note`, `what`, `why`, `how`, `counter`, `reconcile`, `present`, `gates`, `writer`; optional `cabinet`, absent meaning program; the seven card keys optional (#706) | `board.FIELDS` | frozen |
-| board `cabinet` value | — | `program`, `program-<operator>`; an operator ending in eight hex reads as a seat's hp and is no cabinet | `board.CABINET` | frozen |
+| board entry | `d-work/board/<id>.md` | `holder`, `phase`, `owner`, `waiting-on`, `next`, `since`, `question`, `promised`, `note`, `what`, `why`, `how`, `counter`, `reconcile`, `present`, `gates`, `writer`; optional `cabinet`, absent meaning program; the seven card keys optional (#706) | `board.FIELDS` | frozen until 2.0.0 → TOML, and no `cabinet` |
+| board `cabinet` value | — | `program`, `program-<operator>`; an operator ending in eight hex reads as a seat's hp and is no cabinet | `board.CABINET` | frozen until 2.0.0 → one home for each system |
 | board `waiting-on` value | — | `operator`, `unit <name>`, `external <ref>` | `board.WAITING` | frozen |
-| board cross-row | `d-work/board/_cos.md` \| `_cos-<operator>.md`, one per cabinet | `holder`, `queue`, `seats`, `next`, `since`, `question`, `promised`, `release-plan`, `audit-due`, `recommended`, `read`, `serves`, `focus` (#705), `uptake` (#709), `writer`; `release-plan` the backlog grooming play-book's (#625); `audit-due` the audit's due conditions by the audit trigger, counted in the Coming part (#691); `recommended` the home's inferred items for the Recommended part (#695); `read` the home's grooming readings, one line per row, its id, date, outcome and ground (#697); `uptake` one line per recorded answer, naming the question answered and the next-best presented then, each by its row ids, kind, criticality and age, and the answered one's tier, solo or batch: references and numbers only, the newest 200 kept, its form board.UPTAKE_LINE (#709); `queue` derived at read from #572 (K4) and `seats` a seat-era name | `board.COS_FIELDS` | frozen |
+| board cross-row | `d-work/board/_cos.md` \| `_cos-<operator>.md`, one per cabinet | `holder`, `queue`, `seats`, `next`, `since`, `question`, `promised`, `release-plan`, `audit-due`, `recommended`, `read`, `serves`, `focus` (#705), `uptake` (#709), `writer`; `release-plan` the backlog grooming play-book's (#625); `audit-due` the audit's due conditions by the audit trigger, counted in the Coming part (#691); `recommended` the home's inferred items for the Recommended part (#695); `read` the home's grooming readings, one line per row, its id, date, outcome and ground (#697); `uptake` one line per recorded answer, naming the question answered and the next-best presented then, each by its row ids, kind, criticality and age, and the answered one's tier, solo or batch: references and numbers only, the newest 200 kept, its form board.UPTAKE_LINE (#709); `queue` derived at read from #572 (K4) and `seats` a seat-era name | `board.COS_FIELDS` | frozen until 2.0.0 → TOML, and one home for each system |
 | plan `parts:` line | `d-work/plans/<id>.md` | `parts: <unit>: <part>; …`, matched by unit name or function | `automaton.PARTS` | frozen |
-| inbox message | `d-work/inbox/<unit>/<stamp>-<from>-<n>.md` | `from`, `to`, `row`, `kind`, `sent`, `body`, `writer` | `inbox.FIELDS` | frozen |
-| inbox marker | the message's name + `.read` | `read`, `reader`, `writer` | `inbox.MARK_FIELDS` | frozen |
-| presence | `d-work/sessions/<id>.md` | `session`, `seen`, `root`, `rows`, `files`; optional `writer`, `host`, `holder` | `sessions.FIELDS` | frozen |
-| charter | outside `<instance>`: `preferences-corpus/MANDATES.md`, one row per unit, the operator's (steward #50) | `seat`, `function`, `domain`, `fence`, `ceiling`, `escalations`, `revocation` | `seats.MANDATE_COLUMNS` | frozen |
-| provenance | `d-work/provenance/<id>.md` | title `# Provenance #<id>`; entries `## <n> <kind> <date>[ <note>]`, kind `prompt` or `disposition`, fenced body; the date UTC from dyad-operator 1.0.0 on, earlier entries as written (#592) | `provenance.FIELDS` | frozen |
-| plan file | `d-work/plans/<id>.md` | `Base commit of main:` and `Files touched` as the guards read them | `plans.FIELDS`, `dyadlib.PLAN_PARTS` | frozen |
-| trace | `d-work/traces/<id>.md` | sections `Timeline`, `Buckets`, `Counts`, `Bottleneck`, `Limits`; a stored trace is never a preview (#592) | `trace.SECTIONS` | frozen |
+| inbox message | `d-work/inbox/<unit>/<stamp>-<from>-<n>.md` | `from`, `to`, `row`, `kind`, `sent`, `body`, `writer` | `inbox.FIELDS` | frozen until 2.0.0 → TOML |
+| inbox marker | the message's name + `.read` | `read`, `reader`, `writer` | `inbox.MARK_FIELDS` | frozen until 2.0.0 → TOML |
+| presence | `d-work/sessions/<id>.md` | `session`, `seen`, `root`, `rows`, `files`; optional `writer`, `host`, `holder` | `sessions.FIELDS` | frozen until 2.0.0 → one record for each unit |
+| charter | outside `<instance>`: `preferences-corpus/MANDATES.md`, one row per unit, the operator's (steward #50) | `seat`, `function`, `domain`, `fence`, `ceiling`, `escalations`, `revocation` | `seats.MANDATE_COLUMNS` | frozen until 2.0.0 → one record for each unit |
+| provenance | `d-work/provenance/<id>.md` | title `# Provenance #<id>`; entries `## <n> <kind> <date>[ <note>]`, kind `prompt` or `disposition`, fenced body; the date UTC from dyad-operator 1.0.0 on, earlier entries as written (#592) | `provenance.FIELDS` | frozen until 2.0.0 → TOML |
+| plan file | `d-work/plans/<id>.md` | `Base commit of main:` and `Files touched` as the guards read them | `plans.FIELDS`, `dyadlib.PLAN_PARTS` | frozen until 2.0.0 → TOML |
+| trace | `d-work/traces/<id>.md` | sections `Timeline`, `Buckets`, `Counts`, `Bottleneck`, `Limits`; a stored trace is never a preview (#592) | `trace.SECTIONS` | frozen until 2.0.0 → TOML |
 | trace preview legacy | `traces_preview_legacy.local.txt` | `<id>` per line, `#` a comment: the stored previews before #592 | `trace.check_store` | frozen |
 | provenance legacy | `provenance_legacy.local.txt` | `<id> <n> <reason>` per line: the rows that predate provenance enforcement and the dispositions each holds without words (Rule-7 Enforcement) | `provenance.LEGACY` | frozen |
 | public remotes | `public_remotes.local.txt` | one remote per line, compared after `normalize_remote`: the remotes the private-citation fence reads pushes to (#518) | `privatecite.PUBLIC` | frozen |

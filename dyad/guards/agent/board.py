@@ -23,7 +23,7 @@ cabinet whose `seats` names it (refused when two cabinets exist and not exactly 
 stays cabinet-agnostic, and `board advance` keeps the same fence and files a birth the same way. A seat is matched to
 a `_cos` file's `seats` by full name, its seat key only as the fallback (two cabinets' `engineer-<hp>` units share
 one key). The writer is `DYAD_SESSION`, or with none set the `holder=<seat>` the pairs name. `resume` and `dyad board`
-read the resumer's cabinet only.
+read the resumer's cabinet only. A further operator's home is deprecated: each view and the guard say what 2.0.0 does (`second_home`).
 
 Each file is `key: value` lines; a value continues on the lines after it that start with two spaces (so a question
 is kept verbatim, newlines and all); blank and `#` lines are skipped. Keys of a row's file: `holder` (the cos session
@@ -490,7 +490,15 @@ def check_package(root: Path | None = None, pkg: Path = dyadlib.PKG) -> list[str
     msgs = []
     for p in files:
         msgs += check_entry(p.stem, p.read_text(errors="replace"), states, rows)
-    return msgs + seat_table_problems(files)
+    return msgs + seat_table_problems(files) + [f"warning: {w}" for w in second_home(root)]
+
+
+def second_home(root: Path) -> list[str]:
+    """One line when the board records a further operator's home (`sessions.homes`: a `_cos-<operator>.md`, or an entry filed
+    under `program-<operator>`), which 2.0.0 removes: the deprecation dmc:release-break asks of an earlier minor (steward #14)."""
+    got = sorted(sessions().homes(root))
+    return [f"this board holds another operator's home ({', '.join(f'{SOLO}-{w}' for w in got)}). Nothing changes in 1.x. From dyad-operator "
+            f"2.0.0 a system has one home: another operator has a system of their own, joined by a channel (dyad/surface.md, Planned for 2.0.0)"] if got else []
 
 
 def seat_table_problems(files: list[Path]) -> list[str]:
@@ -759,6 +767,7 @@ def board_lines(root: Path, now: datetime.datetime | None = None) -> list[str]:
             by.setdefault(entry_cabinet(f), []).append(n)
         out.append(f"{len(others)} entr{'y' if len(others) == 1 else 'ies'} on other cabinets' boards ("
                    + "; ".join(f"{c}: {' '.join(L(n) for n in sorted(ns, key=int))}" for c, ns in sorted(by.items())) + ")")
+    out += [f"warn: {w}" for w in second_home(root)]
     out.append(closing_line(root, got, cab))
     if cos:
         for k in ("queue", "seats", "question"):
@@ -1780,6 +1789,7 @@ def resume_lines(root: Path) -> list[str]:
         out.append(projects_line(root, seat, v["rows"], {int(n): f for n, f in load(root) if not is_cos(n)}))
     if (w := dyadlib.load_module(dyadlib.PKG / "scripts" / "typed_records.py", "dyad_records_resume").resume_line(root)):   # steward #53
         out.append(w)
+    out += [f"warn: {w}" for w in second_home(root)]
     def block(title, f, keys):
         out.append(title)
         for k in keys:
