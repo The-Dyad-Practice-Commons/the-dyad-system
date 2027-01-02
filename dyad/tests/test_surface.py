@@ -131,6 +131,9 @@ class SurfaceTests(unittest.TestCase):
                 "board cross-row": board.COS_FIELDS, "inbox message": inbox.FIELDS, "inbox marker": inbox.MARK_FIELDS,
                 "trace": trace.SECTIONS, "event": runbook.EVENT_FIELDS, "run-book command header": runbook.FIELDS}
         want["charter"] = dyadlib.load_guard("agent", "seats").MANDATE_COLUMNS   # steward #50
+        typed = dyadlib.load_guard("agent", "typed_records").lib                 # steward #53
+        want["typed record"] = (*typed.FIELDS, typed.MARK)
+        want["record type"] = (*typed.TYPE_KEYS, "dyad/templates/record-type.md")
         rows = {r[0]: r for r in self.s["S2"]}
         for store, keys in want.items():
             self.assertEqual(set(ticks(rows[store][2])), set(keys), f"S2 {store}")

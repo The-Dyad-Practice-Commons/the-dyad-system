@@ -548,3 +548,23 @@ Claim: one function reads a unit's name, and the board's record decides what the
 orthogonal.
 
 Disposition: see the steward ledger, d-work #50.
+
+## Amendment — steward d-work #53 (2027-01-02: the record store)
+Claim: one library and one guard hold every new kind of record, and a kind is a data file.
+
+| # | attack | result |
+|---|---|---|
+| 1 | The existing stores should move into it. | **Refuted**: rows, plans, the board and the inbox are frozen surface with rules of their own, and gain no check by moving. |
+| 2 | A type can switch off a core rule. | **Refuted**: a type file holds four keys, and none names a core rule. A field named as a core one, or any other key, refuses the type. |
+| 3 | Front matter needs a YAML package, a new dependency. | **Refuted**: the library reads the part of YAML that form editors write for flat values and lists, and refuses the rest by its line. |
+| 4 | A small reader takes a value for something else than an editor's YAML reader does. | **Survives, scoped**: what the library writes reads back as the same text under any reader, since anything doubtful is quoted. What it reads that YAML would take for a comment, a map or an anchor is refused. |
+| 5 | A change to a record is clerical, as a ledger-only commit is, so it may go straight to `main`. | **Confirmed against it**: the store is not under `<instance>/d-work/`, so the main fence refuses it, and the plan gate asks the commit for an authorized row. The fence is not widened here; whether an operator's own edit needs the pull request is the operator's to decide. |
+| 6 | The guard needs pydantic, so a host without it cannot push. | **Refuted**: the core rules need the standard library alone. Without pydantic the field kinds are not checked, which one warning says, and every write is refused. |
+| 7 | An id given on a branch that was dropped is given again. | **Survives, scoped**: the next id is past every id any branch this clone has fetched ever added. Two clones that have not pushed can give the same id; git then reports the conflict, and the guard names a record that takes an id already on the base. |
+
+**Rule-6.** Three terms enter, `record store`, `record type` and `typed record`, each used by Rule-16 alone. `record` keeps its senses in
+the provenance and falsification terms. **Pairwise (Rule-5).** **16–3**: what may go straight to `main` stays Rule-3's, cited. **16–7**:
+the credential shapes stay that guard's, imported. **16–14**: pydantic is the kernel's, now imported. **16–20**: two reference kinds,
+resolved by this guard. The others are unchanged. Coherent, orthogonal.
+
+Disposition: see the steward ledger, d-work #53.
