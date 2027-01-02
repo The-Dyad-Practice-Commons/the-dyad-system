@@ -9,62 +9,64 @@ restated. Terms: `../vocabulary/CRAFT.md`; the core's `seat`, `holder`, `presenc
 `accreted row`, `mode`, `escalation` (`dyad/vocabulary/VOCABULARY.md`). Record: `../falsification/rules/organization.md`.
 Source: dyad-system #366 (M1–M4, stress-tested for a single operator and an enterprise operator), #367 (M4 against
 organizational-design practice), #368 (the tree and the charters), #369 revisions 4–10 (this craft, the units and
-their names), #253 §6–§7 (the bands and the cos), #285 and #306 (the standing conduct) — the operator's words in
+their names), #253 §6–§7 (the bands and the home), #285 and #306 (the standing conduct) — the operator's words in
 those rows' provenance records.
 
 ## Intent
 State one organization every dyad system runs under unless its operator says otherwise — **M4**: a tree of
-operator–unit pairs in which the cos and every secretary keep a board, authority is granted by content-scoped charters and
+operator–unit pairs in which the home and every area keep a board, authority is granted by content-scoped charters and
 never by identity, and every pair reads and writes the same ledgers — so that one operator attends at most seven
-dyad units, while the solos beside them, secretaries and as many desks as their work needs, scale with the host's
+dyad units, while the solos beside them, areas and as many units under them as their work needs, scale with the host's
 capacity, without a second disposer anywhere.
 
 ## 1. The tree
 - **One pair is the whole organization until it is not.** A dyad system with one unit beside its operator runs M4
-  already: that unit is its cos, its board is the ledger, and no charter is needed — the core's Rules are the
+  already: that unit is its home, its board is the ledger, and no charter is needed — the core's Rules are the
   charter. Nothing in this rule asks a one-pair system to open a second unit (the core's `d-work` play-book and
   Rule-16 cover the one-pair case without this craft installed).
-- **The cos** sits beside the operator and keeps the board of programs: every parent row and its children
-  across the member units. It relays the operator's words to a unit verbatim (the core's relayed prompt, Rule-7
+- **The home** sits beside the operator and keeps the system's board: every parent row and its children
+  across the areas. It relays the operator's words to a unit verbatim (the core's relayed prompt, Rule-7
   property 4), writes no row for a unit, answers no unit's question, merges no unit's PR as its own act — a unit
-  executes its own merge (§5), and the cos executes one only as the reported fallback for a merge a unit's harness
-  refused (#540) — it holds attention, not authority (#253 R28), and does itself only the five acts the Guide names — receive, route, present, relay back,
-  board — handing every other on (`../docs/operating-guide.md` §2, #432). What it reads: one roll-up line per
-  member unit, folded to at most seven lines (Span of control).
-- **A secretary** holds one function — what the operator watches on its board — under a charter of the mandates
-  table. It keeps its own cos-board of the rows it holds and the desks on it, reports by state on `main` and in
+  executes its own merge (§5), and the home executes one only as the reported fallback for a merge a unit's harness
+  refused (#540) — it holds attention, not authority (#253 R28), and does itself only the five acts the Guide names —
+  receive, route, present, relay back, board — handing every other on (`../docs/operating-guide.md` §2, #432). What it
+  reads: one roll-up line per area, folded to at most seven lines (Span of control).
+- **An area** holds one function — what the operator watches on its board — under a charter of the mandates
+  table. It keeps its own board of the rows it holds and the units on it, reports by state on `main` and in
   its presence file, announces and never orders, and asks nothing of the home: every question is the operator's.
-- **A desk** holds one topic of a member's function under that member's charter (a narrower fence, never
-  a wider one); it sits on the member's board. The tree is as deep as the fences nest and never deeper.
-- **Program unit**: the home or a secretary, a unit that keeps a board over work of its own, its *program*. The home's is
-  the whole system, a secretary's its charter's domain. A desk is not one. The function word `program` is the home's
-  alone; a secretary is a program unit under its own word (steward #46).
+- **A unit under an area** holds one topic of that area's function under that area's charter (a narrower fence, never
+  a wider one); it sits on the area's board, or on the home's where the function has no area. The tree is as deep as
+  the fences nest and never deeper.
+- **Tracking, and nothing more** (steward #49). All three are units. The home tracks the areas and every unit that has no
+  area; an area tracks the units of its domain and never another area, and may have none yet. The name tells which
+  (`naming.md` §2). To track is to keep on one's board: it gives no authority, and a unit's question goes to the operator
+  through the home, not through its area. A unit that moves to another area takes a new name.
 - **Span of control.** The operator's span is the dyad units, the home and every unit `paired-units` names: **at
   most seven dyad units**, the units the operator attends (Rule-16 Presence, #412; dyad-system #620). A solo,
-  secretary or desk, is **never counted**: how many run is bounded by the host's capacity and each charter's
+  area or not, is **never counted**: how many run is bounded by the host's capacity and each charter's
   ceiling, read when a unit is opened (`../dmc/unit-lifecycle.jsonld`). **Pairing past seven** is the signal to
   unpair a unit, proposed to the operator and never done by a unit. No solo is retired, merged or split to keep a
-  span or a board short. The home reads one roll-up line per secretary, never a desk, folded to seven lines for
-  its one reader. A longer board is **a channel matter** (`../dmc/attention-problem.jsonld`, the Guide §12),
-  never the span's. Desks are unbounded: a secretary opens as many as its concurrent work needs, one session
-  each, bounded only by its own charter's ceiling (#416 prompt 4); a desk is solo unless `paired-units` names it
-  (§6).
-- **Workstations: a cos per operator, a desk per workstation** (dyad-system #531). A cos belongs to an operator's
-  attention, never to a machine; a workstation is a place where acts run, so it gets a desk. One cos per operator,
+  span or a board short. The home reads one roll-up line per area, never one for a unit under it, folded to seven
+  lines for its one reader. A longer board is **a channel matter** (`../dmc/attention-problem.jsonld`, the Guide §12),
+  never the span's. The units under an area are unbounded: an area opens as many as its concurrent work needs, one
+  session each, bounded only by its own charter's ceiling (#416 prompt 4); a unit is solo unless `paired-units` names
+  it (§6).
+- **Workstations: a home per operator, a unit per workstation** (dyad-system #531). A home belongs to an operator's
+  attention, never to a machine; a workstation is a place where acts run, so it gets a unit. One home per operator,
   bound to no machine. A workstation is a **topic**, never a function: a function whose acts are machine-bound on a
-  host — operate's host actions, engineer's builds and tests that only that host can run — opens a desk with the host
+  host — operate's host actions, engineer's builds and tests that only that host can run — opens a unit with the host
   as its topic (`operate-mac-<hp>`, `engineer-mac-<hp>`), standing while the host has a stream of work and opened per
   act otherwise, on its own function's board, so the charters stay orthogonal and the home's seven lines do not
-  change. With several operators, each operator's leader is `program-<operator>-<hp>` under one cos, and the
-  workstations of each are desks as above. Eight topologies were scored on ten criteria
-  (`../dmc/seat-topology.jsonld`): **a cos per workstation** and **a subordinate workstation cos** fail the gates of
-  one board, one relay and N Operators; **host-first secretaries** fail orthogonal charters; **a cos re-seated
+  change. With several operators, each operator's home is `program-<operator>-<hp>`, and the
+  workstations of each are units as above. Eight topologies were scored on ten criteria
+  (`../dmc/seat-topology.jsonld`): **a home per workstation** and **a subordinate workstation home** fail the gates of
+  one board, one relay and N Operators; **host-first areas** fail orthogonal charters; **a home re-seated
   onto each workstation** and **a system per workstation** fail N Operators, the second also one board and the same
-  ledgers; **roaming units** survive and merge into the selected topology as its desks opened per act. Selected:
-  **a cos per operator and a desk per (function, workstation)**, with **a leader per operator** as its extension
-  to several operators. A second live `program` unit of one operator is a re-seating in progress or a mistake,
-  never a second cos: `guards/seats.py` warns on it. Where the cos itself is headed — a mode any unseated session
-  can hold, rather than one session — is the Guide's (`../docs/operating-guide.md` §10).
+  ledgers; **roaming units** survive and merge into the selected topology as its units opened per act. Selected:
+  **a home per operator and a unit per (function, workstation)**, with **a home for each further operator** as its
+  extension to several operators. A second live `program` unit of one operator is a re-seating in progress or a
+  mistake, never a second home: `guards/seats.py` warns on it. Where the home itself is headed — a mode any unseated
+  session can hold, rather than one session — is the Guide's (`../docs/operating-guide.md` §10).
 
 ## 2. The precondition: the same ledgers
 Every pair of the tree reads and writes **the same ledgers** — one row store, one provenance store, one presence
@@ -96,25 +98,25 @@ function column; `../scripts/unit_type.py` prints a charter as held from `origin
 row that says the unit has none; what a charter *permits* is the operator's reading, never a guard's.
 
 ## 4. The default organization
-Seven functions, one leader and six members (plan #369 revisions 8–10, falsified there; `orchestrate` added by dyad-system #557), each named by what the
-operator watches on its board — verbs for flows, a noun for the portfolio:
+Seven functions, one home and six areas (plan #369 revisions 8–10, falsified there; `orchestrate` added by
+dyad-system #557), each named by what the operator watches on its board — verbs for flows, a noun for the portfolio:
 
 | function | kind | domain | the seam it keeps |
 |---|---|---|---|
-| `program` | cos | the board of programs: every parent row and its children, across the members; relay, roll-up; the board's stale rows and unmerged branches (#433) | accretes nothing; owns no domain |
-| `counsel` | secretary | the Rules, the vocabulary, the model (`dyad/playbooks/countersign-model.md`), the crafts' governance and shape; the Rule-5 sweeps and the self-diagnostic's prose claims (#433) | Rule text and craft shape, never the machine's code |
-| `audit` | secretary | the incident ledger and its hardening (all but the execute step, which the unit owning the fence runs), and the re-test of every shipped fence (#433) | delegates nothing and accretes nothing: the one member whose rows are findings, never fixes (Three Lines) |
-| `engineer` | secretary | the product: the core craft's machine — guards, CLI, stores, trace, board, their tests (`dyad check` is its verb); the standing regression and the self-diagnostic's coded checks (#433) | the machine, never its shipping |
-| `distribute` | secretary | the shipping of every craft: install, port, release, bundle, registry, their tests (`dyad build`, `install`, `export` are its verbs) | the seam `package.py` already draws between `check` and `build/install` |
-| `operate` | secretary | the host: read-before-act, classes, ops scripts the operator runs, run-books, change-log rows, the services behind boards; host documents older than the running kernel and presence past the stale window (#433) | the sysadmin craft's whole practice, delivered by the unit and executed by the operator |
-| `orchestrate` | secretary | the d-work play-book's orchestration layer for every row the home routes: dispatch by inbox relay, collect reports, verify heads and evidence, judge departures and incidents, draft the completion evidence and the Done question for the home to present (#557) | orchestrates, never authors: ledger-only commits to the board and the inbox, read-only over the tree, no branch, PR or merge of its own; accretes nothing |
+| `program` | home | the system's board: every parent row and its children, across the areas; relay, roll-up; the board's stale rows and unmerged branches (#433) | accretes nothing; owns no domain |
+| `counsel` | area | the Rules, the vocabulary, the model (`dyad/playbooks/countersign-model.md`), the crafts' governance and shape; the Rule-5 sweeps and the self-diagnostic's prose claims (#433) | Rule text and craft shape, never the machine's code |
+| `audit` | area | the incident ledger and its hardening (all but the execute step, which the unit owning the fence runs), and the re-test of every shipped fence (#433) | delegates nothing and accretes nothing: the one area whose rows are findings, never fixes (Three Lines) |
+| `engineer` | area | the product: the core craft's machine — guards, CLI, stores, trace, board, their tests (`dyad check` is its verb); the standing regression and the self-diagnostic's coded checks (#433) | the machine, never its shipping |
+| `distribute` | area | the shipping of every craft: install, port, release, bundle, registry, their tests (`dyad build`, `install`, `export` are its verbs) | the seam `package.py` already draws between `check` and `build/install` |
+| `operate` | area | the host: read-before-act, classes, ops scripts the operator runs, run-books, change-log rows, the services behind boards; host documents older than the running kernel and presence past the stale window (#433) | the sysadmin craft's whole practice, delivered by the unit and executed by the operator |
+| `orchestrate` | area | the d-work play-book's orchestration layer for every row the home routes: dispatch by inbox relay, collect reports, verify heads and evidence, judge departures and incidents, draft the completion evidence and the Done question for the home to present (#557) | orchestrates, never authors: ledger-only commits to the board and the inbox, read-only over the tree, no branch, PR or merge of its own; accretes nothing |
 
 `communicate` — the communications domain: the public channels, their registry, policy and joining guide, and every
 post, each drafted for the operator's posting `Y` — is a function `guards/seats_rules.txt` lists beside the seven, an
 system's own to open (attack 63), and `dmc/seat-function.jsonld` names it so a unit holding it is read (steward #30).
-A system adopts them by copying the template, which has a row for each of the eight. It drops one by leaving its row out, and adds or relabels one in the
-operator's own `preferences-corpus/unit_types.txt` (`naming.md` §5), never in this craft's list, which an upgrade replaces
-— the craft ships the default, never the instance.
+A system adopts them by copying the template, which has a row for each of the eight. It drops one by leaving its row
+out, and adds or relabels one in the operator's own `preferences-corpus/unit_types.txt` (`naming.md` §5), never in
+this craft's list, which an upgrade replaces — the craft ships the default, never the instance.
 
 ## 5. The standing conduct of every unit
 What a unit does and never does, as the operator tends it (#285, #306; the process residue — what a row is,
@@ -122,15 +124,15 @@ who disposes — stays the core's):
 - **Relay verbatim.** The operator's words reach a unit as the operator gave them, with the row and date they were
   given on (the core's relayed prompt and the mandate note of Rule-7 property 4); a unit adds its own words beside
   them, never inside them. Verbatim binds that unit-bound direction only: a unit's question reaches the operator
-  through the cos in the form the preference `relay-form` names (the Guide §3), the unit's own question its last line.
-- **Preferences and charters through the cos.** The cos presents a preference value or a charter, each as its own
-  question, and never pushes it; a secretary never asks one itself — the secretary whose row needs it drafts the
-  exact `preferences-corpus/` diff, pushes the branch and opens the PR for the cos to present, a proposal and not
+  through the home in the form the preference `relay-form` names (the Guide §3), the unit's own question its last line.
+- **Preferences and charters through the home.** The home presents a preference value or a charter, each as its own
+  question, and never pushes it; an area never asks one itself — the area whose row needs it drafts the
+  exact `preferences-corpus/` diff, pushes the branch and opens the PR for the home to present, a proposal and not
   the write the never-list below forbids (#427, #432).
 - **Announce, never order.** A unit reports by state — the row on `main`, its presence file, the PR — and by one
   roll-up line; it asks the operator and never another unit; it tells another unit what it found and never what
   to do.
-- **Report by inbox.** A unit's report to the cos, and the cos's relay to a unit, is a message in the addressee's
+- **Report by inbox.** A unit's report to the home, and the home's relay to a unit, is a message in the addressee's
   inbox (the core's inbox store, `dyad inbox post <seat> --row <id> --kind <kind>`), addressed by unit name and read at
   the start of every turn; a chat message to a session is at most a doorbell that one is waiting. A message informs
   and never authorizes: a disposition is read from the row and its record, and the operator's words relayed to a unit
@@ -140,18 +142,18 @@ who disposes — stays the core's):
   form). No unit merges on another unit's reading, and no unit reads silence as consent.
 - **Read your kit, keep your page.** A unit's first act, and that of any session that takes it over, is
   `../scripts/unit_type.py <type>`: its charter as held on `origin/main`, its duties, what to read. A duty the charter
-  does not allow is not done: the unit reports it. Every program unit, solo or paired, creates and manages its own
-  Operation Dashboard, one private page: the home's shows the whole system, a secretary's its own program (`dyad project
-  operation --unit <its name>`). The unit uploads the generated file at the end of a turn in which it recorded a question,
-  an answer or a row's change, at most once a turn, and writes none of it. That it did is conduct, which nothing checks
-  (steward #46).
+  does not allow is not done: the unit reports it. The home and every area, solo or paired, creates and manages its own
+  Operation Dashboard, one private page: the home's shows the whole system, an area's the units and rows of its own
+  domain (`dyad project operation --unit <its name>`). The unit uploads the generated file at the end of a turn in
+  which it recorded a question, an answer or a row's change, at most once a turn, and writes none of it. That it did
+  is conduct, which nothing checks (steward #46).
 - **Execute your own merge, on the record.** A unit merges its own PR itself, clerically (Rule-2), once the
   operator's Done disposition naming that PR at its head is recorded on `main` — given in the unit's own chat or in
-  the cos's — with `dyad merge <pr> --head <sha>`, which acts only on that recorded entry and the PR's live head and
+  the home's — with `dyad merge <pr> --head <sha>`, which acts only on that recorded entry and the PR's live head and
   refuses anything else (dyad-system #532, its exit test passed in #540). It runs the verb from `main`'s code (a
   fresh worktree of `origin/main` when the unit's checkout predates it), never from its own branch's. A unit whose
-  harness refuses the verb stops, reports the refusal word for word, and the cos executes that merge as the
-  fallback, reported to the operator — never a way around the refusal, and never the cos's merge by default.
+  harness refuses the verb stops, reports the refusal word for word, and the home executes that merge as the
+  fallback, reported to the operator — never a way around the refusal, and never the home's merge by default.
   While the operator's repository variable `DYAD_AUTOMATON` is `on`, the automaton executes the merge and the close
   from the recorded entry instead (the d-work play-book's run-book layer, dyad-system #556): no unit merges a row it
   serves, and a refusal it posts to the home's inbox is resolved by the owning unit, never merged around.
@@ -185,13 +187,13 @@ with it.
 ## When
 - A unit is opened, renamed, re-homed or retired: a row of its own, under the operator's disposition; the mandates
   table changes by the operator's preferences-zone PR, before the unit acts under the new row. Which of these a
-  moment calls for, an idle unit, a re-seat (a rename under a new holder), a desk, a new function, a re-home, a
-  retirement or nothing, is `../dmc/unit-lifecycle.jsonld` for opening and keeping, read after `scale-out`; a unit's
-  ending, re-homing its rows and retiring it with the changes that makes, is the unit and session tidy play-book's
-  (`../playbooks/session-tidy.md`), each act decided by `../dmc/session-tidy.jsonld` (#669).
+  moment calls for, an idle unit, a re-seat (a rename under a new holder), a unit under an area, a new function, a
+  re-home, a retirement or nothing, is `../dmc/unit-lifecycle.jsonld` for opening and keeping, read after `scale-out`;
+  a unit's ending, re-homing its rows and retiring it with the changes that makes, is the unit and session tidy
+  play-book's (`../playbooks/session-tidy.md`), each act decided by `../dmc/session-tidy.jsonld` (#669).
 - A function is added or a charter widened: the operator's table change first; a unit never acts on a charter that
   is not yet on `main`.
-- The tree gains a second operator: each member pair's leader is named `program-<operator>-<hp>` (`naming.md`),
+- The tree gains a second operator: each operator's home is named `program-<operator>-<hp>` (`naming.md`),
   its ledgers the same set as the tree's (§2), its charters rows of the same table.
 
 ## Inference, stated

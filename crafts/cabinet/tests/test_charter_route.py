@@ -9,7 +9,7 @@ RECORD = CRAFT / "dmc" / "charter-route.jsonld"
 GUIDE = CRAFT / "docs" / "operating-guide.md"
 OUTCOMES = {"ask": "asks", "desk": "asks", "charter-unit": "settles", "home-inside": "settles",
             "propose-charter": "asks", "one-off": "settles"}
-NAMES = ["a question back", "a desk", "the charter's unit", "the home inside the charter", "a proposed charter",
+NAMES = ["a question back", "a unit under the area", "the charter's unit", "the home inside the charter", "a proposed charter",
          "an ordinary row"]
 
 def record() -> dict:

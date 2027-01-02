@@ -38,7 +38,7 @@ def view(root: Path, now: datetime.datetime) -> str:
     talk = [("direct message", f"{sum(u.host.startswith('cloud') for u in units)} of {len(units)} units are recorded on a host that can take one. No message is recorded, so a lost one cannot be seen here"),
             ("inbox", "late at " + ", ".join(f"{page.link('unit-' + u.name, u.name[:-9])} ({u.late})" for u in slow) if slow else "no late relay or report"),
             ("boxes nobody reads", "<br>".join(f"{page.esc(n)}: {k} late, the newest sent {page.esc(w[:10])}" for n, k, w in lost) or "none"),
-            ("channels", "" if desks is None else ", ".join(page.link("unit-" + d, d) for d in desks) + " speaks for this system" if desks else "no desk of this system posts there")]
+            ("channels", "" if desks is None else ", ".join(page.link("unit-" + d, d) for d in desks) + " speaks for this system" if desks else "no unit of this system posts there")]
     out = [pu.STYLE, f'<p class="lead">{len(units)} units: {", ".join(f"{sum(u.status == x for u in units)} {x}" for x in pu.STATUSES)}. '
                      f'{sum(u.paired for u in units)} are paired with you, the home included.</p>',
            page.drawer("Solos to look at", str(sum(u.status in LOOK and not u.paired for u in units)), solos(units), True, "top"),

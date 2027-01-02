@@ -581,3 +581,23 @@ in any system that added one; no release carried it.
 **Survivor:** `projectors/project_units.py` (`programs`, `view`), the Guide §2 bullet, the tests. `MANIFEST.md` requires the core that
 has the sub-tabs, 1.12.0. `VERSION` 0.14.0 → 0.15.0.
 Disposition: see the steward ledger, d-work #48.
+
+## Amendment — steward d-work #49 (2027-01-02: home, area and unit)
+**Claim (the steward operator's prompt, "Words replaced": cos and leader by home, secretary and program unit by area, desk by unit):** the
+organization reads the same in the core's three words, with no unit, charter, key or file renamed.
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| W1 | `area` replaces every old word for a unit with a board. | **Refuted** | `program unit` held the home too. There the text says "the home and every area". |
+| W2 | `unit` alone replaces `desk`. | **Refuted, scoped** | It is also the whole. Where the kinds are told apart the text says "a unit under" an area. |
+| W3 | An area is what orchestrates its units. | **Refuted** | To track is to keep on one's board. `orchestrate` is an area whose job is to dispatch the work of others, and §5 still says a unit announces and never orders. |
+| W4 | These words belong to this craft, as #560 ruled. | **Confirmed for its others, excepted for one** | The core's home is defined by the areas it tracks, so `area` is the core's (`dmc:term-home`). This craft drops its `cos`, `secretary`, `desk`, `cos-board` and `program unit`. |
+| W5 | `naming.md` §4 already says "area". | **Confirmed and fixed** | It meant what a charter covers, and now says domain. |
+| W6 | The data should follow. | **Refuted** | `seats.kind`, the census classes `live-seat` and `live-desk`, and the records' term codes keep their words. The crosswalk maps them. |
+| W7 | The aggregate desk is a desk. | **Refuted** | It is every unit the operator attends, in every system, and is the core's word. |
+
+**Left open for teams:** a charter is a standing grant, and a unit's is one row of the table, so another kind of holder can have one.
+
+**Survivor:** §1, `naming.md`, the Guide, the records' prose, the Units view's words, the printed sheet. `MANIFEST.md` requires the core that defines
+the terms, 1.13.0. `VERSION` 0.15.0 → 0.16.0.
+Disposition: see the steward ledger, d-work #49.

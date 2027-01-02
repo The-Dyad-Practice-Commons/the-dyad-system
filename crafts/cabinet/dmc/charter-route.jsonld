@@ -13,7 +13,7 @@
   "identifier": "charter-route",
   "name": "Charter route: where new work goes before it is planned",
   "description": "Which home a new piece of work takes when the home receives it, read from the charters' domains (the mandates table) and the work's lifetime before any row is planned, so a recurring stream no charter holds becomes a proposed charter rather than a run of one-off rows, and work a charter holds reaches that charter's unit rather than staying at the home. It informs and decides nothing the operator disposes: every charter written and every unit opened stays the operator's (Guide §5). dmc:executor-unit decides who executes a row once planned, and dmc:unit-lifecycle which session (steward d-work #40).",
-  "dyad:decides": "Where does this new work go: the charter's unit, the home inside that charter, a desk, a proposed charter, an ordinary row, or a question back?",
+  "dyad:decides": "Where does this new work go: the charter's unit, the home inside that charter, a unit under its area, a proposed charter, an ordinary row, or a question back?",
   "dyad:inputs": [
     "the work's matter, as the operator's words state it",
     "each charter's domain, from the mandates table",
@@ -32,9 +32,9 @@
     {
       "@type": "DefinedTerm",
       "termCode": "desk",
-      "name": "a desk",
+      "name": "a unit under the area",
       "dyad:when": "one charter's domain covers a stream of one topic of its own, and that function's unit is open and busy",
-      "dyad:then": "dmc:unit-lifecycle's Open a desk is presented, its own question; meanwhile the stream's first item is relayed to the busy unit",
+      "dyad:then": "dmc:unit-lifecycle's Open a unit under an area is presented, its own question; meanwhile the stream's first item is relayed to the busy unit",
       "dyad:effect": "asks"
     },
     {
@@ -70,7 +70,7 @@
       "dyad:effect": "settles"
     }
   ],
-  "dyad:precedence": "a question back, then a desk, then the charter's unit, then the home inside the charter, then a proposed charter, then an ordinary row: the first that applies. A covering domain comes before any proposal; a stream before one act. A unit's load moves only the choice between a desk and the charter's unit.",
+  "dyad:precedence": "a question back, then a unit under the area, then the charter's unit, then the home inside the charter, then a proposed charter, then an ordinary row: the first that applies. A covering domain comes before any proposal; a stream before one act. A unit's load moves only the choice between a unit under the area and the area itself.",
   "dyad:default": "a question back: work whose charter or lifetime cannot be read is never routed unseen.",
   "dyad:judgedBy": {
     "dyad:kind": "inference",

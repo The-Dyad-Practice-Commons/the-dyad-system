@@ -39,7 +39,7 @@ class Unit:
     function: str
     topic: str
     label: str = ""                  # its plain name, `seats.label`
-    purpose: str = ""                # what the operator goes to it for; a desk shows none, its label names its one topic
+    purpose: str = ""                # what the operator goes to it for; a unit with a topic shows none, its label names it
     seen: str = ""
     host: str = ""
     home: bool = False
@@ -168,12 +168,12 @@ def collect(root: Path, now: datetime.datetime) -> tuple[list[Unit], list[dict[s
 
 
 def channels_line(u: Unit, desks: list[str] | None) -> str:
-    """How this unit reaches a unit of another system: only by a channels desk, never itself unless it is one."""
+    """How this unit reaches a unit of another system: only by a unit that posts on the channels, never itself unless it is one."""
     if desks is None:
         return ""
     if set(u.names) & set(desks):
         return "it speaks for this system on the channels"
-    return "through " + ", ".join(page.link("unit-" + d, d) for d in desks) if desks else "no desk of this system posts there"
+    return "through " + ", ".join(page.link("unit-" + d, d) for d in desks) if desks else "no unit of this system posts there"
 
 
 def reach(u: Unit) -> tuple[str, str]:
@@ -227,9 +227,9 @@ STYLE = """<style>.st{color:var(--s)}.s-silent{--s:var(--silent)}.s-starved{--s:
 
 
 def programs(units: list[Unit]) -> list[tuple[Unit | None, list[Unit]]]:
-    """(program unit, its desks) for the home and each secretary, the home first and the others by label: every unit in
-    one place. A desk is its function's secretary's, the first by name where there are two; with none it is the home's,
-    which works that charter until one opens (the Guide §3). With no home either, the desks left are under None, last."""
+    """(unit, the units it tracks) for the home and each area, the home first and the others by label: every unit in one
+    place. A unit with a topic is under its function's area, the first by name where there are two; with none it is under
+    the home, which works that charter until one opens (the Guide §3). With no home either, those left are under None, last."""
     heads = sorted((u for u in units if u.home or not u.topic), key=lambda u: (not u.home, u.label, u.name))
     lead = heads[0] if heads and heads[0].home else None
     got: dict[str, list[Unit]] = {u.name: [] for u in heads}
@@ -244,7 +244,7 @@ def programs(units: list[Unit]) -> list[tuple[Unit | None, list[Unit]]]:
 
 
 def view(root: Path, now: datetime.datetime, only: frozenset[str] | None = None) -> str:
-    """Units: one sub-tab for the home and each secretary, that unit open and its desks under it (`programs`). What the
+    """Units: one sub-tab for the home and each area, that unit open and the units it tracks under it (`programs`). What the
     records say about the units together is the Notice view's. Cut to the units `only` (#46), most often one part."""
     units = [u for u in collect(root, now)[0] if only is None or only & set(u.names)]
     rows, entries = page.rows_data(root)
@@ -255,9 +255,9 @@ def view(root: Path, now: datetime.datetime, only: frozenset[str] | None = None)
     labels = [head.label for head, _ in cut if head]
     for head, kids in cut:
         kids = sorted(kids, key=lambda u: (STATUSES.index(u.status), u.label, u.name))
-        under = page.drawer("Desks", str(len(kids)), "".join(map(draw, kids)), True, "top") if kids else '<p class="lead">No desk.</p>'
+        under = page.drawer("Units", str(len(kids)), "".join(map(draw, kids)), True, "top") if kids else '<p class="lead">No unit yet.</p>'
         if head is None:
-            got.append(("none", f"No program unit <small>{len(kids)}</small>", under))
+            got.append(("none", f"No area <small>{len(kids)}</small>", under))
             continue
         name = head.label + (f" {head.name[-8:]}" if labels.count(head.label) > 1 else "")          # two of one label are told apart by their holder
         mark = f'<span class="st s-{head.status}" role="img" aria-label="{head.status}" title="{head.status}">{MARK[head.status]}</span>'

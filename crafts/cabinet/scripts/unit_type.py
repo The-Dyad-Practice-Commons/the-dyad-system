@@ -52,7 +52,7 @@ def held(root: Path, stem: str, hp: str = "") -> tuple[dict[str, str] | None, st
 
 
 def proposed(function: str, topic: str, purpose: str) -> dict[str, str]:
-    """The row the craft proposes: the type's own of `templates/mandates.md` for a program unit, else the narrowest."""
+    """The row the craft proposes: the type's own of `templates/mandates.md` for the home or an area, else the narrowest."""
     s = seats()
     if not topic and (row := next((r for r in s.template_rows(s.TEMPLATE) if r["function"] == function), None)):
         return row
@@ -74,13 +74,13 @@ def sheet(root: Path, function: str, topic: str = "") -> list[str]:
     leader = function == s.LEADER
     stem = function + (f"-{topic}" if topic else "")
     kind = s.kind({"function": function, "topic": topic}, functions)
-    program_unit = kind != "desk"
+    tracks = kind != "desk"
     hp = me(function, topic, form)
     name = f"{stem}-{hp or '<hp>'}"
     row, where = held(root, stem, hp)
     pres = s.presence()
     scope = pres.title_scope({"function": function, "topic": topic}, nouns)[0]
-    says = {"leader": "the home, a program unit", "secretary": "a secretary, a program unit", "desk": f"a desk of {s.label(function, nouns=nouns)}, not a program unit"}[kind]
+    says = {"leader": "the home", "secretary": "an area", "desk": f"a unit under {s.label(function, nouns=nouns)}"}[kind]
     out = [f"{s.label(function, topic, nouns)}: {purpose or 'no purpose line'}", f"unit:    {name}, {says}", ""]
     if row:
         out += [f"CHARTER, held ({where})"] + [f"  {k}: {row[k]}" for k in s.MANDATE_COLUMNS]
@@ -89,12 +89,12 @@ def sheet(root: Path, function: str, topic: str = "") -> list[str]:
                 f"  Only the operator gives one, by adding this row to {TABLE} in a preferences PR:",
                 "  | " + " | ".join(proposed(function, topic, purpose).values()) + " |"]
     out += ["", "DUTIES (one the charter does not allow is not done: the unit reports it)"]
-    out += [f"  - {d}" for d in s.kit_lines("duty", function, program_unit, root=root)] or ["  none"]
-    out += ["", "READ FIRST"] + ([f"  - {p}" for p in s.kit_lines("read", function, program_unit, root=root) if not s.absent_craft(p)] or ["  nothing named"])
+    out += [f"  - {d}" for d in s.kit_lines("duty", function, tracks, root=root)] or ["  none"]
+    out += ["", "READ FIRST"] + ([f"  - {p}" for p in s.kit_lines("read", function, tracks, root=root) if not s.absent_craft(p)] or ["  nothing named"])
     flags = f" --function {function}" + (f" --topic {topic}" if topic else "")
     out += ["", "FIRST COMMANDS", f"  title      dyad/bin/dyad session name{flags}", f"  register   DYAD_SESSION={name} dyad/bin/dyad session touch -r <row>",
             f"  board      DYAD_SESSION={name} dyad/bin/dyad board projects"]
-    if program_unit:
+    if tracks:
         out += [f"  dashboard  dyad/bin/dyad project operation --unit {name}",
                 f"             then upload the file it names, unchanged, to the page titled "
                 f'"{pres.system_handle(root)}/{scope} Operation Dashboard", private; with no such tool the file stays on disk']
@@ -123,7 +123,7 @@ def main(a: list[str], root: Path | None = None) -> int:
     if a[0] not in functions:
         print(f"no type {a[0]!r}: {', '.join(functions)}. Add your own in preferences-corpus/{s.OWN} (crafts/cabinet/rules/naming.md §5)", file=sys.stderr); return 1
     if topic and (a[0] == s.LEADER or not s.parse_seat(f"{a[0]}-{topic}-00000000", form)):
-        print(f"refused: {topic!r} is no desk topic of {a[0]!r} (naming.md §1: lower-case letters and digits, hyphenated; the home keeps no desk)", file=sys.stderr); return 1
+        print(f"refused: {topic!r} is no topic for a unit under {a[0]!r} (naming.md §1: lower-case letters and digits, hyphenated; a unit the home tracks takes a function that has no area)", file=sys.stderr); return 1
     print("\n".join(sheet(root, a[0], topic)))
     return 0
 
