@@ -1489,8 +1489,8 @@ class PackageTests(livetest.LiveCase):
         self.require_craft("sysarch")   # with no projector the line names the install instead (test below)
         r = self.run_py("project", "nope")
         self.assertEqual(r.returncode, 2); self.assertIn("no projector for 'nope': registered:", r.stderr)
-    def test_project_takes_another_repository_for_the_operation_page_alone(self):
-        for flag in ("--repo", "--out"):                                           # steward #47
+    def test_project_takes_a_repository_a_file_and_a_unit_for_the_operation_page_alone(self):
+        for flag in ("--repo", "--out", "--unit"):                                 # steward #47, #46
             r = self.run_py("project", "countersign", flag, "x")
             self.assertEqual(r.returncode, 1); self.assertIn(f"refused: dyad project countersign does not take {flag}", r.stderr)
         r = self.run_py("project", "operation", "--repo", "-x")

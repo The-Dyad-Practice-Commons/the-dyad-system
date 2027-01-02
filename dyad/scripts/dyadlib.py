@@ -1207,7 +1207,7 @@ CLI: dict[tuple[str, str | None], CliForm] = {
     ("session", "list"):        CliForm(),
     ("session", "reconcile"):   CliForm(),
     ("project", None):          CliForm("[<surface>]", (("--craft", "<name>"),                 # --craft: the kanban projector's (#22)
-                                                     ("--repo", "<owner/name|URL|path>"), ("--out", "<file>")), ("--list",)),   # the operation page's (steward #47)
+                                                     ("--repo", "<owner/name|URL|path>"), ("--out", "<file>"), ("--unit", "<name>")), ("--list",)),   # the operation page's (steward #47, #46)
     ("runbook", "check"):       CliForm(),
     ("runbook", "list"):        CliForm("<instance>"),
     ("runbook", "run"):         CliForm("<instance> <name>", (("--as", "operator|agent|automaton"),)),

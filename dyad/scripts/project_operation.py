@@ -7,6 +7,7 @@ view is its own projector's.
 A projector offers a view by two names, discovered with no list here:
   VIEW = (<key>, <tab title>, <rank>)      a one-line literal; tabs are ordered by rank, then key
   view(root, now) -> str                   the tab's HTML, every record value escaped (`esc`); "" shows no tab
+  view(root, now, only=None) -> str        a view that can be cut to one unit: `only`, the unit names it then shows (#46)
 Every view is built of one part, `drawer`: a line that says what is inside, and the inside. Anchors are shared: `unit-<name>` and `row-<id>` (`link`); a link whose target no view drew becomes plain text.
 
 `now` is the newest commit's time, never the clock, so one corpus state gives one page byte for byte; the browser alone
@@ -21,12 +22,15 @@ session's own git access cannot read is not read. Every page names its repositor
   project_operation.py --repo <target>     another system's: owner/name on GitHub, an https or ssh address, or a path
                                            (a relative path starts with `./` or `../`); default file
                                            <instance>/projections/operation-<owner>__<name>.html
+  project_operation.py … --unit <name>     the same views cut to one unit, its desks and their rows, in operation-<unit>.html, or
+                                           operation-<owner>__<name>@<unit>.html with `--repo`; the home's is the whole page;
+                                           a view that cannot be cut is left out (steward d-work #46)
   project_operation.py … --out <file>      write there; refused inside any git repository but that folder
 """
 import sys
 if sys.version_info < (3, 12):
     sys.exit("project_operation.py: Python 3.12+ required")
-import contextlib, datetime, hashlib, html, os, re, signal, subprocess, tempfile
+import contextlib, datetime, hashlib, html, inspect, os, re, signal, subprocess, tempfile
 from dataclasses import dataclass
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -109,6 +113,43 @@ def rows_data(root: Path) -> tuple[dict, dict]:
     return {r.id: r for r in dyadlib.read_rows(root)}, {int(n): f for n, f in b.load(root) if not b.is_cos(n)}
 
 
+def unit_names(root: Path, unit: str) -> tuple[str, str, frozenset[str] | None]:
+    """(title scope, `<function>[-<topic>]` or "" for the home, the names the page of `unit` is cut to): the unit under every name its holder has used,
+    and, for a secretary, its function's desks. `unit` is a unit name, or one without its `-<hp>` for every holder. The
+    home's names are None, which cuts nothing. RuntimeError when `unit` is no unit name or the records name no such unit."""
+    b, s = board(), dyadlib.load_guard("agent", "sessions")
+    form = s.seat_form()[0]
+    read = lambda n: s.parse_seat(n, form)
+    bare = read(unit) is None
+    u = read(unit + "-" + "0" * s.HP_LEN if bare else unit)
+    if u is None:
+        raise RuntimeError(f"{unit!r} is not a unit name, <function>[-<topic>]-<hp>, the -<hp> left out or not")
+    key = "-".join(x for x in (u["function"], u["topic"]) if x)
+    scope = s.title_scope(u, s.seat_domains())[0]
+    if u["function"] == s.LEADER_FUNCTION:
+        return scope, "", None
+    known = {p.stem for p in s.sessions_dir(root).glob("*.md")}
+    for n, f in b.load(root):
+        known |= set(b.owners({"owner": f.get("seats", "").replace("\n", ";")} if b.is_cos(n) else f))
+    def mine(n: str) -> bool:
+        got = read(n)
+        if got is None:
+            return False
+        same = got["function"] == u["function"] and got["topic"] == u["topic"] if bare else got["hp"] == u["hp"]
+        return same or (not u["topic"] and got["function"] == u["function"] and bool(got["topic"]))
+    names = frozenset(filter(mine, known))
+    if not (any((g := read(n))["function"] == u["function"] and g["topic"] == u["topic"] for n in names) if bare else unit in names):
+        raise RuntimeError(f"no record names a unit {unit!r}")
+    return scope, key, names
+
+
+def claimed(root: Path, names) -> set[int]:
+    """The rows the presence files of `names` claim."""
+    s = dyadlib.load_guard("agent", "sessions")
+    files = [p for n in names if (p := s.sessions_dir(root) / f"{n}.md").is_file()]
+    return {int(x) for p in files for x in s.parse(p.read_text(errors="ignore")).get("rows", "").split() if x.isdigit()}
+
+
 def refs_html(refs: str, rows: dict) -> str:
     """The row's `refs`, each id that names a row linked to it."""
     return re.sub(r"(?<![\w&#])(#?)(\d+)\b", lambda m: link(f"row-{m[2]}", m[1] + m[2]) if int(m[2]) in rows else m[0], esc(refs))
@@ -154,16 +195,20 @@ def projects(items: list[tuple[int, str]], rows: dict, entries: dict, on: bool, 
     return "".join(out)
 
 
-def view(root: Path, now: datetime.datetime) -> str:
-    """Rows: every row not finished, by project and then in lanes by what it waits on; the finished are one count."""
+def view(root: Path, now: datetime.datetime, only: frozenset[str] | None = None) -> str:
+    """Rows: every row not finished, by project and then in lanes by what it waits on; the finished are one count. Cut to
+    the units `only`: their rows in flight, as the board guard reads a unit's own."""
     rows, entries = rows_data(root)
     on = dyadlib.slugs_on(root)
-    items = [(i, lane(r.state, entries.get(i, {}))) for i, r in sorted(rows.items(), reverse=True) if r.state not in dyadlib.TERMINAL_STATES]
+    own = None if only is None else {i for i, _ in board().unit_rows(only, claimed(root, only), rows, entries)}
+    items = [(i, lane(r.state, entries.get(i, {}))) for i, r in sorted(rows.items(), reverse=True)
+             if r.state not in dyadlib.TERMINAL_STATES and (own is None or i in own)]
 
     def lanes(groups: dict[str, list[int]], nested: bool) -> str:
         return "".join(drawer(esc(title), str(len(groups[k])), "".join(row_drawer(i, rows, entries.get(i, {}), on, now, True) for i in groups[k]),
                               k == "you" if nested else k != "backlog", "" if nested else "top") for k, title in LANES if k in groups)
-    return (f'<p class="lead">{len(items)} rows not finished; {len(rows) - len(items)} finished.</p>'
+    said = f"{len(items)} rows not finished; {len(rows) - len(items)} finished." if own is None else f"{len(items)} rows in flight in this unit's program."
+    return (f'<p class="lead">{said}</p>'
             + projects(items, rows, entries, on, now, LANE_SAYS, lanes, True))
 
 
@@ -370,13 +415,17 @@ def render(name: str, now: datetime.datetime, views: list[tuple[str, str, str]],
             f'answers are given in chat, not here.</p><nav role="tablist">{tabs}</nav>{body}<script>{JS}</script></body></html>\n')
 
 
-def build(root: Path, pkg: Path = dyadlib.PKG, of: Target | None = None) -> tuple[str, list[str], list[str]]:
-    """(page, one line per view, the keys that failed). `of`: what `root` is a copy of, else `root` names itself."""
+def build(root: Path, pkg: Path = dyadlib.PKG, of: Target | None = None, scope: str = "", only: frozenset[str] | None = None) -> tuple[str, list[str], list[str]]:
+    """(page, one line per view, the keys that failed). `of`: what `root` is a copy of, else `root` names itself. `scope`
+    and `only`, of `unit_names`, cut the page to one unit."""
     now, views, lines, failed = as_of(root), [], [], []
     for m in view_modules(pkg):
         key, title, _ = m.VIEW
+        if only is not None and "only" not in inspect.signature(m.view).parameters:
+            lines.append(f"skip [project] operation view {key}: it cannot be cut to one unit")
+            continue
         try:
-            body = m.view(root, now)
+            body = m.view(root, now) if only is None else m.view(root, now, only=only)
         except Exception as e:                       # one craft's view never takes the page, and never fails unseen
             failed.append(key)
             body = f'<p class="failed"><b>This view could not be read.</b> {esc(type(e).__name__)}: {esc(e)}</p>'
@@ -384,7 +433,8 @@ def build(root: Path, pkg: Path = dyadlib.PKG, of: Target | None = None) -> tupl
             continue                                 # a view with nothing to show has no tab (steward #43)
         views.append((key, title, body))
         lines.append(f"{'FAIL' if key in failed else 'ok  '} [project] operation view {key}: {len(body.encode())} bytes")
-    return render(dyadlib.load_guard("agent", "sessions").system_handle(root), now, views,
+    name = dyadlib.load_guard("agent", "sessions").system_handle(root)
+    return render(name if only is None else f"{name}/{scope}", now, views,
                   header(root, *((of.folder, of.repo) if of else (root.name, origin(root))))), lines, failed
 
 
@@ -392,17 +442,26 @@ def main() -> int:
     root = dyadlib.repo_root()
     given = dyadlib.cli_parse(dyadlib.CLI[("project", None)], sys.argv[1:]).values
     flag = lambda name: next(iter(given[name]), "") if name in given else None      # "" when it was given no value
-    repo, to, folder = flag("--repo"), flag("--out"), dyadlib.instance(root) / "projections"
+    repo, to, unit, folder = flag("--repo"), flag("--out"), flag("--unit"), dyadlib.instance(root) / "projections"
+
+    def cut(at: Path) -> tuple[str, dict]:
+        """(the file name's suffix, what `build` takes more) for `--unit`, its records read in `at`."""
+        scope, key, only = ("", "", None) if unit is None else unit_names(at, unit)
+        return key, {} if only is None else {"scope": scope, "only": only}
     try:
-        out = folder / "operation.html" if to is None else out_file(to, root)
+        out = None if to is None else out_file(to, root)
         if repo is None:
-            text, lines, failed = build(root)
+            key, more = cut(root)
+            text, lines, failed = build(root, **more)
+            page = f"operation{'-' if key else ''}{key}.html"
         else:
             t = target(repo)
             with copied(t) as copy:
                 need_rows(copy, t)
-                text, lines, failed = build(copy, of=t)
-            out = folder / t.file if to is None else out
+                key, more = cut(copy)
+                text, lines, failed = build(copy, of=t, **more)
+            page = t.file.removesuffix(".html") + (f"@{key}" if key else "") + ".html"     # no repository's file name holds an @
+        out = out or folder / page
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(text)
     except (RuntimeError, OSError) as e:
