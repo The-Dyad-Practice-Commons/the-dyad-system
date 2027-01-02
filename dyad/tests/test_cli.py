@@ -58,7 +58,7 @@ EXAMPLES = {   # one argv per form, each S1 row's own example; every one passes 
     ("session", "touch"): ["session", "touch", "-r", "592 594", "-f", "a.py"],
     ("session", "list"): ["session", "list"],
     ("session", "reconcile"): ["session", "reconcile"],
-    ("project", None): ["project", "kanban", "--craft", "sysarch"],
+    ("project", None): ["project", "kanban", "--craft", "sysarch", "--repo", "owner/name", "--out", "x.html"],   # the last two the operation page's, steward #47
     ("runbook", "check"): ["runbook", "check"],
     ("runbook", "list"): ["runbook", "list", "self-diagnostic"],
     ("runbook", "run"): ["runbook", "run", "self-diagnostic", "health", "--as", "operator"],

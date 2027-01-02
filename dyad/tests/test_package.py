@@ -1489,6 +1489,12 @@ class PackageTests(livetest.LiveCase):
         self.require_craft("sysarch")   # with no projector the line names the install instead (test below)
         r = self.run_py("project", "nope")
         self.assertEqual(r.returncode, 2); self.assertIn("no projector for 'nope': registered:", r.stderr)
+    def test_project_takes_another_repository_for_the_operation_page_alone(self):
+        for flag in ("--repo", "--out"):                                           # steward #47
+            r = self.run_py("project", "countersign", flag, "x")
+            self.assertEqual(r.returncode, 1); self.assertIn(f"refused: dyad project countersign does not take {flag}", r.stderr)
+        r = self.run_py("project", "operation", "--repo", "-x")
+        self.assertEqual(r.returncode, 1); self.assertIn("FAIL [project] operation: --repo takes owner/name", r.stderr)
     def test_project_on_a_bundled_crafts_only_install_reports_the_registry(self):
         """The minimal install is no longer empty: it is exactly the bundled crafts (Rule-11 p2, d-work #114).
         Asked for a surface no installed craft provides, it still exits 2 and still says what is available --

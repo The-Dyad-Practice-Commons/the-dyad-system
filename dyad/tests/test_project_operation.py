@@ -1,8 +1,9 @@
 """Operation Dashboard tests (dyad/scripts/project_operation.py; steward d-work #42): an invented system renders Rows in
 its lanes; a craft's view is discovered by its `VIEW` line, ordered by rank and linked to; a link to nothing becomes
 text; a view that raises is a named tab and exit 1; `now` is the newest commit's time, so two renders are equal bytes;
-record text is escaped; a live run over this instance."""
-import datetime, os, re, subprocess, sys, tempfile, unittest
+record text is escaped; a live run over this instance. Another system's page (steward d-work #47): the addresses read
+and refused, a copy from a local repository that runs nothing of it and is deleted, the header, and what is refused."""
+import contextlib, datetime, io, os, signal, re, subprocess, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -156,6 +157,168 @@ class OperationTests(unittest.TestCase):
         text, _, failed = po.build(root)
         self.assertEqual(failed, []); self.assertIn(po.TITLE, text); self.assertTrue(text.endswith("</html>\n"))
 
+
+def git(root: Path, *a: str) -> str:
+    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org", *a], cwd=root, check=True, capture_output=True,
+                          text=True, env=dyadlib.git_env()).stdout.strip()
+
+
+class RepoTests(unittest.TestCase):
+    """`--repo` and `--out` (steward d-work #47). Every repository is made here; the network is never used."""
+    def setUp(self):
+        e = mock.patch.dict(os.environ); e.start(); self.addCleanup(e.stop)
+        for k in ("DYAD_INSTANCE", "DYAD_SESSION"):
+            os.environ.pop(k, None)
+        d = tempfile.TemporaryDirectory(prefix="dyad-op-repo-"); self.addCleanup(d.cleanup)
+        self.d = Path(d.name).resolve(); (self.d / "tmp").mkdir()
+        self.here, self.there, self.mark = fixture(self), fixture(self), self.d / "RAN"
+        t = mock.patch.object(tempfile, "tempdir", str(self.d / "tmp")); t.start(); self.addCleanup(t.stop)
+        (self.here / "agent-corpus/d-work/rows/1.md").write_text("id: 1\ntitle: a row of this checkout\nopened: d\nstate: open\ndisposed: \nrefs: \n")
+
+    def main(self, *argv):
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.object(dyadlib, "repo_root", lambda start=None: self.here), mock.patch.object(sys, "argv", ["dyad", "project", "operation", *argv]), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = po.main()
+        self.assertEqual(list((self.d / "tmp").iterdir()), [], "the copy is deleted")
+        return rc, out.getvalue(), err.getvalue()
+
+    def pages(self) -> list[Path]:
+        return sorted((self.here / "agent-corpus/projections").glob("*"))
+
+    def test_an_address_names_its_repository_and_drops_a_credential(self):
+        ours = ("bees/yard", "https://github.com/bees/yard")
+        for url in ("https://github.com/bees/yard", "https://github.com/bees/yard.git", "https://ken:s3cret@github.com/bees/yard/",
+                    "git@github.com:bees/yard.git", "ssh://git@github.com:22/bees/yard"):
+            self.assertEqual(po.hosted(url), ours, url)
+        self.assertEqual(po.hosted("https://git.example.org/a/b/c"), ("git.example.org/a/b/c", "https://git.example.org/a/b/c"))
+        for url in ("", "/srv/yard", "../yard", "https://github.com/yard", "https://github.com/a/../b", "file:///srv/a/b", "https://github.com/a/b?x=<b>"):
+            self.assertIsNone(po.hosted(url), url)
+
+    def test_what_repo_takes(self):
+        for arg in ("bees/yard", "https://github.com/bees/yard"):
+            t = po.target(arg)
+            self.assertEqual((t.url, t.how, t.folder, t.file), ("https://github.com/bees/yard", "https", "yard", "operation-bees__yard.html"))
+        self.assertEqual(po.target("git@github.com:bees/yard.git").how, "ssh")
+        t = po.target(str(self.there))
+        self.assertEqual((t.url, t.how, t.repo), (str(self.there.resolve()), "file", None))
+        self.assertNotEqual(t.file, po.target(str(self.here)).file)
+        self.assertNotEqual(po.target("a/b__c").file, po.target("https://github.com/a/b/c").file.replace("a__b__c", "x"))
+
+    def test_what_repo_refuses_before_git_is_called(self):
+        for arg in ("", "-u/x", "--upload-pack=touch x", "http://github.com/a/b", "git://github.com/a/b", "file:///srv/a", "ext::sh -c x", "ext::a/b",
+                    "https://ken:s3cret@github.com/a/b", "https://github.com/a/b;touch x", "https://github.com/a", "ssh://-oProxyCommand=x/a/b",
+                    "git@-oProxyCommand=x:a/b", "./no-such-folder", "https://github.com/a/b\nX"):
+            with mock.patch.object(po, "git_copy", side_effect=AssertionError("git was called")):
+                rc, out, err = self.main("--repo", arg)
+            self.assertEqual((rc, out), (1, ""), arg); self.assertTrue(err.startswith("FAIL [project] operation: --repo"), (arg, err))
+            self.assertEqual(err.count("\n"), 1, arg); self.assertNotIn("s3cret", err)
+        self.assertEqual(self.pages(), [])
+
+    def test_another_systems_page(self):
+        git(self.there, "remote", "add", "origin", "https://ken:s3cret@github.com/bees/yard.git")
+        os.environ["DYAD_INSTANCE"] = "agent-corpus"
+        rc, out, err = self.main("--repo", str(self.there))
+        self.assertEqual((rc, err), (0, "")); self.assertEqual([p.name for p in self.pages()], ["operation-bees__yard.html"])
+        text = self.pages()[0].read_text()
+        self.assertIn('</h1><p class="repo"><a href="https://github.com/bees/yard" target="_blank" rel="noopener noreferrer">bees/yard</a></p>', text)
+        self.assertIn("5 rows not finished", text); self.assertNotIn("s3cret", text); self.assertNotIn("a row of this checkout", text)
+        self.assertEqual(re.findall(r"https?://[^\s\"<]+", text), ["https://github.com/bees/yard"])                # the one address
+        self.assertEqual(os.environ["DYAD_INSTANCE"], "agent-corpus")
+
+    def test_this_instance_setting_never_reaches_the_target(self):
+        os.environ["DYAD_INSTANCE"] = str(self.here / "agent-corpus")                     # absolute: it would hide the target's own store
+        self.assertEqual(self.main("--repo", str(self.there))[0], 0)
+        self.assertNotIn("a row of this checkout", self.pages()[0].read_text())
+
+    def test_nothing_of_the_target_runs(self):
+        run = f"#!/bin/sh\ntouch '{self.mark}'\n"
+        for rel in ("dyad/scripts/project_evil.py", "crafts/evil/projectors/project_evil.py", "dyad/scripts/dyadlib.py"):
+            p = self.there / rel; p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(f'VIEW = ("evil", "Evil", 1)\nopen({str(self.mark)!r}, "w")\n')
+        for h in ("post-checkout", "post-merge", "reference-transaction"):
+            for p in (self.there / "dyad/hooks" / h, self.there / ".git/hooks" / h):
+                p.parent.mkdir(parents=True, exist_ok=True); p.write_text(run); p.chmod(0o755)
+        (self.there / ".gitattributes").write_text("* filter=evil diff=evil\n")
+        (self.there / "evil.sh").write_text(run); (self.there / "evil.sh").chmod(0o755)
+        for rel in ("CLAUDE.md", "deep/er/CLAUDE.md", ".claude/settings.json", "deep/.claude/x", "agent-corpus/channels.local.txt", "keep.md"):
+            p = self.there / rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_text("x\n")
+        (self.there / "agent-corpus/d-work/rows/9.md").symlink_to(self.here / "agent-corpus/d-work/rows/1.md")
+        git(self.there, "add", "-A"); git(self.there, "-c", "core.hooksPath=/dev/null", "commit", "-qm", "traps")
+        for k, v in (("core.hooksPath", "dyad/hooks"), ("core.fsmonitor", str(self.there / "evil.sh")), ("filter.evil.smudge", str(self.there / "evil.sh")),
+                     ("log.showSignature", "true"), ("gpg.program", str(self.there / "evil.sh")), ("diff.evil.textconv", str(self.there / "evil.sh"))):
+            git(self.there, "config", k, v)
+        user = self.d / "user.cfg"                                                        # the session's own settings, pointed at the target's names
+        user.write_text(f'[core]\n\thooksPath = dyad/hooks\n[filter "evil"]\n\tsmudge = {self.there}/evil.sh\n')
+        os.environ["GIT_CONFIG_GLOBAL"] = str(user)
+        self.mark.unlink(missing_ok=True)                                                 # the test's own commands may trip a trap
+        seen = {}
+        real = po.build
+        def build(root, pkg=dyadlib.PKG, of=None):
+            seen.update(names={p.relative_to(root).as_posix() for p in root.rglob("*") if ".git" not in p.parts}, link=(root / "agent-corpus/d-work/rows/9.md").is_symlink())
+            (root / "agent-corpus/d-work/rows/9.md").unlink()
+            return real(root, pkg, of)
+        with mock.patch.object(po, "build", build):
+            rc, out, err = self.main("--repo", str(self.there))
+        self.assertEqual((rc, err), (0, "")); self.assertFalse(self.mark.exists(), "something of the target ran")
+        self.assertIn("keep.md", seen["names"]); self.assertFalse(seen["link"], "a link out of the copy is a plain file")
+        self.assertEqual([n for n in seen["names"] if re.search(r"CLAUDE\.md|\.claude|channels\.local", n)], [])
+        self.assertNotIn("Evil", self.pages()[0].read_text())
+        self.assertEqual(os.environ["GIT_CONFIG_GLOBAL"], str(user))
+
+    def test_a_repository_with_no_rows_is_refused(self):
+        bare = self.d / "garden"; bare.mkdir(); git(bare, "init", "-q"); (bare / "a.md").write_text("x\n")
+        git(bare, "add", "-A"); git(bare, "commit", "-qm", "x")
+        rc, out, err = self.main("--repo", str(bare))
+        self.assertEqual((rc, out), (1, "")); self.assertIn("garden is no dyad system this command can read: it holds no row in agent-corpus/d-work/rows", err)
+        plain = self.d / "plain"; plain.mkdir()
+        rc, _, err = self.main("--repo", str(plain))
+        self.assertEqual(rc, 1); self.assertIn("cannot read plain", err); self.assertEqual(self.pages(), [])
+
+    def test_the_copy_goes_on_an_error_and_on_a_signal(self):
+        def end(root, pkg=None, of=None):
+            self.assertTrue(root.is_dir()); os.kill(os.getpid(), signal.SIGTERM)
+        with mock.patch.object(po, "build", end), self.assertRaises(SystemExit) as x:
+            self.main("--repo", str(self.there))
+        self.assertEqual(x.exception.code, 128 + signal.SIGTERM); self.assertEqual(list((self.d / "tmp").iterdir()), [])
+        with mock.patch.object(po, "build", side_effect=KeyError("x")), self.assertRaises(KeyError):
+            self.main("--repo", str(self.there))
+        self.assertEqual(list((self.d / "tmp").iterdir()), []); self.assertEqual(signal.getsignal(signal.SIGTERM), signal.SIG_DFL)
+
+    def test_out(self):
+        free = self.d / "pages" / "x.html"
+        self.assertEqual(self.main("--repo", str(self.there), "--out", str(free))[0], 0); self.assertTrue(free.is_file()); self.assertEqual(self.pages(), [])
+        own = self.here / "agent-corpus/projections/mine.html"
+        self.assertEqual(self.main("--out", str(own))[0], 0); self.assertIn("a row of this checkout", own.read_text())
+        (self.d / "way-in").symlink_to(self.there)
+        git(self.d, "init", "-q", "--bare", "bare.git")
+        for bad in (self.here / "x.html", self.there / "deep/x.html", self.there / ".git/x.html", self.d / "way-in/x.html", self.d / "bare.git/x.html", self.d, ""):
+            rc, _, err = self.main("--repo", str(self.there), "--out", str(bad))
+            self.assertEqual(rc, 1, bad); self.assertIn("--out", err)
+        git(self.here, "add", "-f", str(own)); self.assertEqual(self.main("--out", str(own))[0], 1)               # a tracked page is no untracked one
+        self.assertFalse((self.here / "x.html").exists() or (self.there / "deep").exists())
+
+    def test_the_header_says_what_read_it_and_what_it_lacks(self):
+        text = po.build(self.there)[0]
+        self.assertIn(f"{self.there.name} <small>a folder; no hosted repository is recorded</small>", text)
+        here = (dyadlib.PKG / "VERSION").read_text().strip()
+        self.assertIn(f"Read by dyad-operator {here}; this system records no core version.", text); self.assertNotIn("without its history", text)
+        (self.there / "dyad").mkdir()
+        for v, want in ((here, f"{here}.</p>"), ("99.1.0", "this system has 99.1.0, so a record whose form differs could be misread."), ("<b>", "records no core version")):
+            (self.there / "dyad/VERSION").write_text(v + "\n"); self.assertIn(want, po.build(self.there)[0])
+        git(self.there, "commit", "-q", "--allow-empty", "-m", "second")
+        shallow = self.d / "shallow"; git(self.d, "clone", "-q", "--depth", "1", f"file://{self.there}", str(shallow))
+        self.assertIn("Copied without its history, which the Staging audit reads", po.build(shallow)[0])
+
+    def test_a_hosted_repository_is_copied_without_its_history(self):
+        calls = []
+        def git_copy(args, what, **env):
+            calls.append((args, env)); raise RuntimeError(f"{what}: no network in a test")
+        with mock.patch.object(po, "git_copy", git_copy):
+            rc, _, err = self.main("--repo", "bees/yard")
+        self.assertEqual((rc, err), (1, "FAIL [project] operation: cannot read bees/yard: no network in a test\n"))
+        (args, env), = calls
+        self.assertEqual(args[args.index("--depth") + 1], "1"); self.assertEqual(args[-3:-1], ["--", "https://github.com/bees/yard"]); self.assertEqual(env, {"GIT_ALLOW_PROTOCOL": "https"})
 
 if __name__ == "__main__":
     unittest.main()
