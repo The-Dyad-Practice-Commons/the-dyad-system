@@ -139,14 +139,14 @@ files and almost never merge.
   session id, `CLAUDE_CODE_SESSION_ID`, absent when unset): who holds the unit now, where the file's
   name is the **unit** (written seat before #553, `dyad/vocabulary/crosswalk.md`; `agent-corpus/falsification/seat-vs-harness-session.md`, #294, #295).
   That name is the **unit name**, and under `organization: m4` (`preferences-corpus/PREFERENCES.md`; `flat`
-  is one pair and reads no form) it has a form, `<function>[-<topic>]-<hp>`: the installed organization
-  craft's data where one is installed (`crafts/cabinet/guards/seats_rules.txt`, its `seat` guard the check)
-  and the bare form of `sessions.py` otherwise; `touch()` prints one advisory line when a name is outside
-  it, names a function the craft does not list, or carries an `<hp>` that is not the holder's, and
+  is one pair and reads no form) it has a form, `<function>[-<topic>]-<hp>`: the
+  `seat` guard's data (`dyad/guards/agent/seats_rules.txt`), read by `sessions.py` alone, the board's record
+  telling a further operator's home from a unit named `program-<topic>`; `touch()` prints one advisory line when a name is outside
+  it, names a function that is no unit type, or carries an `<hp>` that is not the holder's, and
   `dyad session name` prints the name and the harness session title from the environment, setting
   nothing (#369 C7). What the names describe — the **home**, which tracks every **area** and every unit that has no area, and the board an area
-  keeps over its charter's domain and the units under it — is the organization craft's and its Operating Guide's
-  (`crafts/cabinet/docs/operating-guide.md`), never this Rule's: this Rule keeps the form's existence and its
+  keeps over its charter's domain and the units under it — is the Operating Guide's
+  (`dyad/playbooks/operating-guide.md`), never this Rule's: this Rule keeps the form's existence and its
   advisory reading, as Rule-19 keeps a run-book's existence (#369 revision 4, attack 2).
   Which units an operator sits at is declared by the preference, checked against the records. The operator
   **pairs** a unit by naming it in the `paired-units` preference (`preferences-corpus/PREFERENCES.md`; default `none`;
@@ -278,6 +278,7 @@ amendment #697. Store gains the optional `project` field 2027-01-01 (steward d-w
 gathered them, and `refs: parent #N` already carries a mandate's count; see the same record, amendment steward #45. Store's
 phases gain `staged` 2027-01-01 (steward d-work #43); see `../falsification/rules/rule-3-d-work.md`, amendment steward #43. Presence
 names the home and the area in place of cos, `secretary` and `cos-board` 2027-01-02 (steward d-work #49): the operator asked for three
-words, home, area and unit, and the old ones named a role by a trade; see the same record, amendment steward #49.
+words, home, area and unit, and the old ones named a role by a trade; see the same record, amendment steward #49. Presence names the
+core's own data and its one reader 2027-01-02 (steward d-work #50); see the same record, amendment steward #50.
 
 Set: System Requirements.

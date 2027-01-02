@@ -64,7 +64,7 @@ def find_playbook(root: Path, name: str) -> Path | None:
     core = dyadlib.PKG / "playbooks" / f"{name}.md"
     if core.is_file():
         return core
-    found = sorted((Path(root) / "crafts").glob(f"*/playbooks/{name}.md"))
+    found = sorted(p for p in (Path(root) / "crafts").glob(f"*/playbooks/{name}.md") if p.parents[1].name not in dyadlib.FOLDED)
     return found[0] if found else None
 
 

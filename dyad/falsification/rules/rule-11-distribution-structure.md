@@ -572,3 +572,22 @@ function carries its test; coherent. **11–1, 11–2, 11–4 to 11–7, 11–9,
 unchanged. Coherent and orthogonal.
 
 Disposition: see the steward's ledger #39.
+
+## Amendment — steward d-work #50 (2027-01-02: a folded craft, and retiring a craft)
+Claim (the steward operator's prompt: "simplify the core and fold the cabinet craft into it"): a craft can enter the core without
+breaking a system that has it installed, and that system can then remove it by one command.
+
+| # | attack | result |
+|---|---|---|
+| 1 | An upgraded system breaks until the old tree goes. | **Confirmed without the sentence, refuted with it**: run on a copy of an installed system, the bundle guard fails a craft that declares itself bundled and that no core Rule cites, and every tab shows twice. A folded name is read by nothing, and no guard fails with the tree in place, changed or not. |
+| 2 | The install should remove the old tree itself. | **Refuted**: it may hold the operator's own changes. The install leaves it and says what it is; retiring is the operator's act. |
+| 3 | Retiring can destroy work. | **Refuted**: every refusal comes before any write, and what is deleted is the list of files whose hash equals the registry's. A changed tree, an ignored file, a linked directory, a tree with no row, and a craft a core Rule cites are each refused. |
+| 4 | A name skipped by a list the core keeps hides a system's own craft of that name. | **Survives, scoped**: one printed line says so, and retire refuses what was not installed. |
+| 5 | It narrows "a folder with a VERSION is a craft", so it needs a major. | **Refuted by `dmc:release-break`**: no installing system must change anything; the name is one this project shipped, at major 0. |
+| 6 | Records stored under the old names stop being read. | **Refuted by tests**: events of `cabinet-session-tidy`, a row's `refs` naming the craft and rulings on a retired record still pass; a ruling on a retired record warns. |
+
+**Pairwise (Rule-5).** **11–1**: a retirement is a craft-zone change, unchanged. **11–3, 11–16**: each cites the Operating Guide or
+the unit types at their core path, and nothing else of either moves. **11–20**: a folded craft's name is a skip, as an absent craft's
+is. **11–6**: no term is added; `rule-6-vocabulary.md`, amendment steward #50. The others are unchanged. Coherent, orthogonal.
+
+Disposition: see the steward ledger, d-work #50.

@@ -1,0 +1,59 @@
+{
+  "@context": [
+    "https://schema.org",
+    {
+      "dyad": "urn:dyad:term:"
+    }
+  ],
+  "@id": "urn:dyad:dmc:dyad-operator/seat-name-reading",
+  "@type": [
+    "DefinedTermSet",
+    "dyad:DecisionCriterion"
+  ],
+  "identifier": "seat-name-reading",
+  "name": "Seat name reading",
+  "description": "What a seat is, read from the tokens of its name alone.",
+  "dyad:decides": "What kind of seat does this name name?",
+  "dyad:inputs": [
+    "the presence file's name",
+    "the seat-name form",
+    "the standing functions"
+  ],
+  "hasDefinedTerm": [
+    {
+      "@type": "DefinedTerm",
+      "termCode": "leader",
+      "name": "home",
+      "dyad:when": "program and a holder handle, or program, an operator handle and a holder handle",
+      "dyad:then": "the home: keeps the system's board; sorted first in a seat list"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "secretary",
+      "name": "area",
+      "dyad:when": "any other function and a holder handle",
+      "dyad:then": "an area: tracks the units of that function's domain"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "desk",
+      "name": "unit",
+      "dyad:when": "a function, a topic and a holder handle",
+      "dyad:then": "a unit under that function's area, or under the home where it has none"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "outside",
+      "name": "outside the form",
+      "dyad:when": "the name does not match the form",
+      "dyad:then": "counted in one summary line; history the store keeps, never a failure"
+    }
+  ],
+  "dyad:judgedBy": {
+    "dyad:kind": "mechanical",
+    "dyad:implementation": "guards/agent/seats.py"
+  },
+  "isPartOf": "urn:dyad:craft:dyad-operator",
+  "dyad:home": "playbooks/organization.md",
+  "dyad:owner": "Rule-16"
+}

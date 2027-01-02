@@ -38,6 +38,7 @@ EXAMPLES = {   # one argv per form, each S1 row's own example; every one passes 
     ("craft", "export"): ["craft", "export", "sysadmin", "out.tar.gz"],
     ("craft", "install"): ["craft", "install", "src", "--force", "--dwork", "5", "--craft", "c", "--source", "s"],
     ("craft", "diff"): ["craft", "diff", "sysadmin", "--against", "src", "--patch"],
+    ("craft", "retire"): ["craft", "retire", "sysadmin", "--against", "src"],
     ("ledger", None): ["ledger"],
     ("dwork", "new"): ["dwork", "new", "a title", "#1", "-d", "Y backlog", "--said", "Y", "--backlog", "--slug", "a-title", "--project", "45"],
     ("dwork", "state"): ["dwork", "state", "1", "open", "--said", "-x", "--slug", "one-row", "--project", "none"],

@@ -7,6 +7,7 @@ craft keeps its own number and its own surface, so crafts are out of scope here 
 Each item has a status:
 - `frozen`: removing, renaming or narrowing it needs a major; adding beside it is a minor.
 - `moving (#<row>)`: a 1.0 child row is still changing it.
+- `not surface`: listed because the suite pins the whole section, and no promise: a minor may change or remove it (steward #50).
 - `alias → <new>`: an old spelling still accepted beside the new one. None is left: the #554 aliases warned in
   `dyad-operator-v0.18.0` and were removed by #604 for 1.0.0 (the operator's decision on B3, provenance #573), and a
   stored old form now fails its guard naming the new one. The suite fails on any `alias` mark.
@@ -20,7 +21,10 @@ here fails the suite, and so does an entry here that the code no longer has, or 
 - `LEDGER.md` (rendered, untracked);
 - the suite memo, the `dyad-evidence/` cache and the `dyad-sweep/` report cache (#619);
 - falsification records and audits (history);
-- the cabinet guard's entity `seat`, a craft identifier (`dyad/vocabulary/crosswalk.md`).
+- the guard entity `seat`, an identifier (`dyad/vocabulary/crosswalk.md`);
+- what the cabinet craft brought into the core (steward #50), which a minor may change until it is frozen by name: the shipped unit
+  types and their words, the line keys of `preferences-corpus/unit_types.txt`, the Units and Notice tabs, the sheet
+  `dyad/scripts/unit_type.py` prints, the tidy census, `dyad/playbooks/organization.md` and the Operating Guide.
 
 ## S1 CLI
 
@@ -48,6 +52,7 @@ next word whole, whatever it spells; a word not shaped like a flag (`-`, `- item
 | `dyad bundle check` / `build [<dir>]` | — | frozen |
 | `dyad craft new <name>` / `list` / `check [<craft>]` / `export <craft> [<out>]` / `install <src>` | `--force`, `--dwork <N>`, `--craft <name>`, `--source <text>` | frozen |
 | `dyad craft diff <craft>` | `--against <src>`, `--patch` | frozen |
+| `dyad craft retire <craft>` | `--against <src>` (an installed, unchanged craft's tree and registry row removed; every refusal before any write, steward #50) | frozen |
 | `dyad ledger` | — | frozen |
 | `dyad dwork new <title> [<refs>]` | `--backlog`, `-d`, `-r`, `--prompt`, `--prompt-file`, `--said`, `--said-file`, `--relayed-via`, `--mandate` (refuses past the plan's stated ceiling, #592), `--slug` (refused without it under `dwork-slug: on`, #622), `--project` (the row that is this row's project; not with `--mandate`, steward #45), `--land`, `--mirror` | frozen |
 | `dyad dwork state <id> <state>` | `-d`, `-r`, `--prompt`, `--prompt-file`, `--said`, `--said-file`, `--said-ref`, `--relayed-via`, `--mandate`, `--retired-by` (#574), `--slug` (once, on a row that holds none and is not terminal, #622), `--project` (`<id>` or `none`, until the row is terminal, steward #45), `--decisions` (the decision log, with a `Y done` or a `Y precedent (…)`, #644), `--mandate-preference` (`backlog` → `open` under a mandate preference, #692), `--after-entry` (the record's entry count the caller read: a repeated answer records, a replay or a moved record is refused, #739), `--check`, `--land`, `--mirror` (`planned` prints the plan check, #592) | frozen |
@@ -110,6 +115,7 @@ are each guard's own constant, the source the test reads.
 | inbox message | `d-work/inbox/<unit>/<stamp>-<from>-<n>.md` | `from`, `to`, `row`, `kind`, `sent`, `body`, `writer` | `inbox.FIELDS` | frozen |
 | inbox marker | the message's name + `.read` | `read`, `reader`, `writer` | `inbox.MARK_FIELDS` | frozen |
 | presence | `d-work/sessions/<id>.md` | `session`, `seen`, `root`, `rows`, `files`; optional `writer`, `host`, `holder` | `sessions.FIELDS` | frozen |
+| charter | outside `<instance>`: `preferences-corpus/MANDATES.md`, one row per unit, the operator's (steward #50) | `seat`, `function`, `domain`, `fence`, `ceiling`, `escalations`, `revocation` | `seats.MANDATE_COLUMNS` | frozen |
 | provenance | `d-work/provenance/<id>.md` | title `# Provenance #<id>`; entries `## <n> <kind> <date>[ <note>]`, kind `prompt` or `disposition`, fenced body; the date UTC from dyad-operator 1.0.0 on, earlier entries as written (#592) | `provenance.FIELDS` | frozen |
 | plan file | `d-work/plans/<id>.md` | `Base commit of main:` and `Files touched` as the guards read them | `plans.FIELDS`, `dyadlib.PLAN_PARTS` | frozen |
 | trace | `d-work/traces/<id>.md` | sections `Timeline`, `Buckets`, `Counts`, `Bottleneck`, `Limits`; a stored trace is never a preview (#592) | `trace.SECTIONS` | frozen |
@@ -361,6 +367,19 @@ Every `@id` is `urn:dyad:dmc:dyad-operator/<name>`; `context.jsonld` is the shar
 | y-binding | frozen |
 | zone-classification | frozen |
 | zone-set | frozen |
+| attention-problem | not surface |
+| charter-fence | not surface |
+| charter-route | not surface |
+| executor-unit | not surface |
+| function-scope | not surface |
+| monitor-setup | not surface |
+| question-route | not surface |
+| scale-out | not surface |
+| seat-name-reading | not surface |
+| session-tidy | not surface |
+| takeover | not surface |
+| unit-lifecycle | not surface |
+| unit-status | not surface |
 
 ## S6 Environment and repository variables
 
@@ -411,7 +430,7 @@ so each is listed and pinned like the rest (#612, plan #570 revision 10).
 | craft manifest | `crafts/<craft>/MANIFEST.md` `key: value` lines; `requires: <craft>>=<semver> …` and `seeds: <template>-><dest> …`, a leading `<host>` in a destination the host path (Rule-11 property 2) | `crafts.FIELDS`, `crafts.requires`, `crafts.seeds` | frozen |
 | bundled-craft declaration | `BUNDLED_WITH_CORE = True` in one of the craft's own guard modules, and `PURPOSE = "<one line>"` beside it when no core Rule cites the craft, both read as text (Rule-11 property 2) | `bundle.DECLARED`, `bundle.PURPOSE_LINE` | frozen |
 | instance manifest contribution | `<host-path>/INFRASTRUCTURE.md`, rows of seven cells: `component`, `partition` (`kernel`, `library`, `The World`), `version`, `purpose`, `license`, `replacement`, `profile` (`authoring`, `operating`, `both`) (Rule-14 property 1) | `manifest.FIELDS`, `manifest.PARTITIONS`, `manifest.PROFILES` | frozen |
-| Tended craft layout | `crafts/<craft>/` is a craft when it holds `VERSION`; the runner discovers `guards/` and `tests/` under it, and `vocabulary/CRAFT.md` is its vocabulary (Rule-11 property 1, Rule-6) | `dyadlib.CRAFT_LAYOUT`, read by `dyadlib.craft_dirs`, `dyadlib.guard_files`, `package.test_suites` and `vocabulary.check_craft` | frozen |
+| Tended craft layout | `crafts/<craft>/` is a craft when it holds `VERSION` and its name is not one the core has folded in (`dyadlib.FOLDED`: cabinet, steward #50); the runner discovers `guards/` and `tests/` under it, and `vocabulary/CRAFT.md` is its vocabulary (Rule-11 property 1, Rule-6) | `dyadlib.CRAFT_LAYOUT`, read by `dyadlib.craft_dirs`, `dyadlib.guard_files`, `package.test_suites` and `vocabulary.check_craft` | frozen |
 | installer | `install.sh`, a core Release's asset, its sha256 in the Release's text and in its note as `install_sha256`; its flags `--dir`, `--repo`, `--yes`, `--no-launch`, `--rc-name`, `--tag`, `--release-repo`, `--archive`, `--sha256`, `--attention-clone` (writes `git config dyad.attention.clone`, #728); the variables `DYAD_CLAUDE_FLAGS` and `DYAD_ATTENTION_CLONE`; the launcher `<git common dir>/dyad-launch`, its marker `<git common dir>/dyad-launched`, and the seed prompt its first launch alone ends with, naming `dyad/playbooks/first-boot.md` (d-work #721, #728) | `release.INSTALLER`, `release.STAMPS`, the argument loop of `dyad/scripts/install.sh` | frozen |
 
 The three instance `*.local.txt` lists are in S2 beside `traces_preview_legacy.local.txt`.

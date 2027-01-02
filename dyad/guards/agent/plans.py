@@ -178,22 +178,16 @@ def record_seat(mid: int, root: Path) -> str | None:
     return m.group(1) if m else None
 
 def charter_ceiling(seat: str | None, root: Path) -> int | None:
-    """The `ceiling` cell of the seat's charter row in `preferences-corpus/MANDATES.md` (the cabinet's mandates table),
-    matched by seat name first, then by function — a `<function>-<hp>` row, or a row whose function column is the
-    seat's function, so a seat re-held under a new `<hp>` (or with a topic) still finds its charter; its leading
-    number, else None."""
-    p = root / "preferences-corpus" / "MANDATES.md"
-    if not seat or not p.is_file():
-        return None
-    func = seat.split("-", 1)[0]                     # `<function>[-<topic>]-<hp>` (Rule-16 Presence)
-    rows = [r for r in dyadlib.table_rows(p.read_text(encoding="utf-8")) if len(r) >= 5]
-    exact = [r for r in rows if dyadlib.plain(r[0]).strip() == seat]
-    by_func = [r for r in rows if (lambda name: name.endswith("-<hp>") and name[:-5] == func)(dyadlib.plain(r[0]).strip())
-               or dyadlib.plain(r[1]).strip() == func]
-    for r in exact + by_func:
-        m = re.match(r"\s*(\d+)", dyadlib.plain(r[4]))
-        return int(m.group(1)) if m else None
-    return None
+    """The `ceiling` of the seat's charter, its leading number, else None. The rows are the `seat` guard's (`seats.charters`,
+    the one reader of a charter): the row naming the seat or its function and topic (`seats.charter_of`), then the row of
+    its function, so a seat re-held under a new `<hp>` (or with a topic and no row of its own) still finds its charter."""
+    ss = dyadlib.load_guard("agent", "seats")
+    rows = [{k: dyadlib.plain(v).strip() for k, v in r.items()} for r in ss.charters(root)] if seat else []
+    func = (seat or "").split("-", 1)[0]             # `<function>[-<topic>]-<hp>` (Rule-16 Presence)
+    row = ss.charter_of(seat, rows) if rows else None
+    row = row or next((r for r in rows if r["function"] == func), None)
+    m = re.match(r"\d+", row["ceiling"]) if row else None
+    return int(m[0]) if m else None
 
 def ceiling_check(rows, mid: int, root: Path | None = None) -> tuple[str | None, list[str]]:
     """(refusal, warnings) for one more row under mandate `<mid>` (`dwork new --mandate`): refused when the mandate
@@ -286,7 +280,8 @@ def caller_warnings(name: str, text: str, root: Path) -> list[str]:
     if not named:
         return []
     pkg = _pkg(root)
-    files = [p for base in (pkg, pkg.parent / "crafts") if base.is_dir() for p in sorted(base.rglob("*.py")) if "__pycache__" not in p.parts]
+    files = [p for base in (pkg, pkg.parent / "crafts") if base.is_dir() for p in sorted(base.rglob("*.py")) if "__pycache__" not in p.parts
+             and not (base != pkg and p.relative_to(base).parts[0] in dyadlib.FOLDED)]
     texts = {p: p.read_text(encoding="utf-8", errors="replace") for p in files}
     out = []
     for mod, fn in named:

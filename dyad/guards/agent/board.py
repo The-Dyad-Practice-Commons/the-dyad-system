@@ -245,19 +245,27 @@ def entry_cabinet(f: dict[str, str]) -> str:
 
 
 def cabinet_of(seat: str | None, root: Path | None = None) -> str | None:
-    """The cabinet `seat` leads, or None: under `organization: flat` every seat (and none) is `program`'s; under `m4` a seat whose
-    function is the leader function leads its seat key (`program-<hp>` -> `program`, `program-<operator>-<hp>` ->
-    `program-<operator>`), any other seat none (K4)."""
+    """The cabinet `seat` leads, or None: under `organization: flat` every seat (and none) is `program`'s; under `m4` a home
+    leads its seat key (`program-<hp>` -> `program`, `program-<operator>-<hp>` -> `program-<operator>`), any other seat none
+    (K4). Which names are homes is `sessions.seat_kind`'s reading over the board of `root` (steward #50)."""
     s = sessions()
     if s.organization(root) != "m4":
         return SOLO
     if not seat:
         return None
     parsed = s.parse_seat(seat)
-    if parsed is None or parsed["function"] != s.LEADER_FUNCTION:
+    if parsed is None or s.seat_kind(parsed, None, root) != "leader":
         return None
     key = s._seat_key(seat)
     return key if valid_cabinet(key) else None
+
+
+def founds(name: str, seat: str | None, root: Path) -> str | None:
+    """The cabinet a further operator's home founds by its first write: `_cos-<word>` written by `program-<word>-<hp>`, which
+    until then reads as a unit this system's home tracks (`sessions.seat_kind`, steward #50); None for any other write."""
+    s, cab = sessions(), cos_cabinet(name)
+    parsed = s.parse_seat(seat) if seat and cab and cab != SOLO else None
+    return cab if parsed and s.organization(root) == "m4" and s._seat_key(seat) == cab and valid_cabinet(cab) else None
 
 
 def names_seat(cos: dict[str, str], seat: str | None, exact: bool = False) -> bool:
@@ -603,7 +611,7 @@ def set_builder(name: str, pairs: dict[str, str], drop: bool, inst: str):
     seat = os.environ.get("DYAD_SESSION") or None
     actor = seat or pairs.get("holder") or None           # no DYAD_SESSION: the `holder=<seat>` path names the writer
     def build(wt: Path):
-        mine = cabinet_of(actor, wt)
+        mine = cabinet_of(actor, wt) or founds(name, actor, wt)
         target = cos_name(mine) if name == COS and mine else name   # `board set _cos` is the writer's own cabinet's
         path = wt / inst / BOARD_REL / f"{target}.md"
         rel = path.relative_to(wt).as_posix()
@@ -679,11 +687,13 @@ def cabinet_fence(name: str, old: dict[str, str], pairs: dict[str, str], drop: b
         return
     extra = sorted(set(pairs) - {"queue", "seats"})
     naming, exact = naming_cabinets(seat, {**(coses or {}), cc: old})
+    key = sessions()._seat_key(seat) if seat else ""
+    founder = f"; if {seat} is another operator's home, it writes `{cos_name(key)}` by that name first (steward #50)" if key != SOLO and valid_cabinet(key) else ""
     if drop or extra or cc not in naming or not (exact or naming == [cc]):
         raise Refused(f"board/{name}.md is cabinet {cc}'s and {seat or 'this seat'} leads none: another seat writes only "
                       f"`queue` or `seats` of a `_cos` file whose `seats` names it"
                       + (f" (not {', '.join(extra)})" if extra else "") + " (#594 K6; set DYAD_SESSION to the leader's "
-                      "seat, or with none pass holder=<the leader's seat>)")
+                      "seat, or with none pass holder=<the leader's seat>)" + founder)
 
 
 def cmd_set(a: list[str], repo: Path) -> int:
@@ -881,13 +891,14 @@ def intent_ready(root: Path, got: list[tuple[str, dict[str, str]]] | None = None
 def answered_in(holder: str, reader: str | None, root: Path) -> str | None:
     """#670: the unit whose own chat holds a question, when the operator must look there: `holder` when it is a dyad unit
     (a leader, or one `paired-units` declares, Rule-16) other than `reader`; None for the reader's own question, a solo's
-    (relayed through the home, answered there), the home's own read by the home after a hop (both leaders), or when the
+    (relayed through the home, answered there), the home's own read by the same operator's home after a hop, or when the
     reader is unknown."""
     if not reader or not holder or holder == reader:
         return None
     ss = sessions()
-    if ss.is_leader(holder):                              # the home: after a hop its new holder reads the old one's
-        return None if ss.is_leader(reader) else holder   # questions, which are answered in the home's chat (#670)
+    if ss.is_leader(holder, root=root):                   # a home: after a hop its new holder reads the old one's questions,
+        same = ss.is_leader(reader, root=root) and cabinet_of(reader, root) == cabinet_of(holder, root)   # answered in that
+        return None if same else holder                   # home's chat (#670); another operator's home is another chat (steward #50)
     return holder if ss.declares(ss.declared_seats(root), holder) else None
 
 

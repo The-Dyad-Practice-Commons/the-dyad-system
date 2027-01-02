@@ -91,6 +91,16 @@ integration dyad/tests/test_release.py                     # scratch repos, a ba
 integration dyad/tests/test_runbook.py                     # scratch repos, the run-book runner, bash
 integration dyad/tests/test_trace.py                       # scratch repos
 integration dyad/tests/test_tunables.py                   # git init in a scratch dir; the live repo's DMC store (#590)
+integration dyad/tests/guards/agent/test_seats.py              # unit names, types and charters over fixture stores; reads the live store (#383)
+unit dyad/tests/test_charter_route.py                   # the record's shape and its citations (steward #40)
+unit dyad/tests/test_executor_unit.py                   # the record's shape and its citations (#732)
+integration dyad/tests/test_fold.py                            # scratch repositories, git: a folded craft's tree left in place, and dyad craft retire (steward #50)
+unit dyad/tests/test_monitor_unit.py                    # the play-book and its record (#682)
+integration dyad/tests/test_project_notice.py                  # an invented system on disk (steward #44)
+integration dyad/tests/test_project_units.py                   # an invented system on disk, git (steward #42)
+unit dyad/tests/test_takeover.py                        # the record through the core's guard (#698)
+integration dyad/tests/test_tidy.py                            # fixture stores on disk (#640)
+integration dyad/tests/test_unit_type.py                       # scratch repositories, git (steward #46)
 
 integration crafts/sysadmin/tests/guards/test_changelog.py     # git: locates the live repo (the live change log)
 integration crafts/sysadmin/tests/guards/test_events.py        # scratch repos

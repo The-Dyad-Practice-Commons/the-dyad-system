@@ -201,6 +201,10 @@ class OperationTests(unittest.TestCase):
         self.assertEqual(names("engineer"), {"engineer-0000000a", "engineer-0000000e", "engineer-gate-0000000d"})
         for home in ("program", "program-0000000c"):
             self.assertEqual(po.unit_names(self.root, home), ("home", "", None))
+        self.presence(program_jars_0000000f="")                                                            # steward #50: a unit the home tracks has a page of its own
+        self.assertEqual(po.unit_names(self.root, "program-jars"), ("jars", "program-jars", frozenset({"program-jars-0000000f"})))
+        d = self.root / "agent-corpus" / "d-work" / "board"; d.mkdir(exist_ok=True); (d / "_cos-jars.md").write_text("holder: x\n")
+        self.assertEqual(po.unit_names(self.root, "program-jars"), ("home", "", None)); (d / "_cos-jars.md").unlink()
         for bad in ("", "Engineer!", "counsel", "counsel-0000000a", "engineer-ffffffff"):
             with self.subTest(unit=bad), self.assertRaises(RuntimeError):
                 po.unit_names(self.root, bad)

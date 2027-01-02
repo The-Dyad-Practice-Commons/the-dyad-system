@@ -181,3 +181,11 @@ and the pairing are unchanged. `area` (16): Presence alone, and it cites this fi
 **Pairwise (Rule-5).** Unchanged: words only.
 
 Disposition: see the steward ledger, d-work #49.
+
+## Amendment — steward d-work #50 (2027-01-02: the organization's glossary)
+The cabinet craft's terms do not enter this vocabulary with it: no Agent Rule uses `roll-up`, `topic` or `unit type` as its own term,
+and a term no Rule uses is an orphan. They are the glossary of `dyad/playbooks/organization.md` §12, as the countersign model's are
+its play-book's, and `dmc:term-home`'s second layer says so. The rows `cabinet` and `unit name` name the core's data in place of the
+craft's; Rule-16 reads each correctly. No term is added, removed or redefined.
+
+Disposition: see the steward ledger, d-work #50.

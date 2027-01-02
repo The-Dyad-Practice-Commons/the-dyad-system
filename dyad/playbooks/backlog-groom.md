@@ -5,7 +5,7 @@ decision; its steps are a run-book. This one grooms the backlog whole: it runs, 
 row, the parts that each had a criterion of their own and ran at their own moment — hygiene, retirement, sizing,
 promotion — and adds the one part none of them covered, a **release plan** that looks forward: which groomed rows the
 next release of each craft should hold. It is run by the home, which owns the backlog and promotion (Rule-3 Ledger;
-the cabinet craft's Operating Guide). Its one step is `dyad/runbooks/backlog-groom.md` — `report` — run through
+the Operating Guide). Its one step is `dyad/runbooks/backlog-groom.md` — `report` — run through
 `dyad runbook run backlog-groom report`, the core runner, so each run leaves an event; the other four steps are the
 home's reading of that report, each against the criterion it cites, and redefine none.
 

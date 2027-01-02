@@ -288,7 +288,7 @@ class SeatHopTests(unittest.TestCase):
         a = w.cos(OLD, host("cloud", "a"), "h-a", op_a)
         b = w.cos("program-bob-cccccccc", host("cloud", "b"), "h-b", op_b)
         q_b = "Y/N: B's release of row 8?"
-        b.s.set(W.bd.COS, holder=b.s.seat)                         # `board set _cos` by B's leader: `_cos-bob.md`
+        b.s.set("_cos-bob", holder=b.s.seat)                       # B's home founds its cabinet by name (steward #50)
         a.ask(5, QUESTION); b.ask(8, q_b)
         mark = len(op_a.lines)
         a2 = w.cos(NEW, host("cloud", "a2"), "h-a2", op_a)

@@ -44,6 +44,14 @@ class FormTests(unittest.TestCase):
         self.row(7, "2026-11-01 Y plan")
         self.store = dl.store(self.root); self.store.mkdir(parents=True)
 
+    def test_a_ruling_on_a_retired_record_warns_and_takes_no_new_one(self):   # steward #50
+        old = {**CAND, "record": "span-of-control", "outcome": "within"}
+        dl.append(self.root, 5, [old])
+        (msg,) = dl.check_package(self.root); self.assertTrue(msg.startswith("warning: 5.md block 1: dmc:span-of-control was retired"), msg)
+        self.assertEqual(set(dl.RETIRED_RECORDS) & {p.stem for p in (PKG / "dmc").glob("*.jsonld")}, set())
+        with self.assertRaisesRegex(ValueError, "is retired; no new ruling"):
+            dl.lines_for(self.root, 7, "Y done", [{k: v for k, v in old.items() if k not in ("status", "date")}], "2026-11-08")
+
     def row(self, i, disposed):
         (self.rows / f"{i}.md").write_text(ROW.format(id=i, disposed=disposed))
 

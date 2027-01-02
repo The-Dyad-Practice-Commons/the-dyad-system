@@ -79,6 +79,7 @@ means `dyad/bin/dyad` from the git root (or python3.12 dyad/scripts/package.py).
                                 component it names — dyad build / craft.py export per row, one code path,
                                 no new mechanism — into [dir] (default .), plus a generated BUNDLE.sha256
   dyad craft new <name> | list | check [<craft>] | export <craft> [out.tar.gz] | install <src> [--force] [--dwork N]
+                          | retire <craft> [--against <src>]
                                 Tended crafts (scripts/craft.py, Rule-11 p5): scaffold one (#165), list every crafts/<craft>/
                                 with its version and origin, check one or all (guards/craft/crafts.py),
                                 export one as <craft>-<version>.tar.gz, install one from an archive or
@@ -2010,6 +2011,8 @@ def cmd_install(target, src=None):
         print(f"installed into {target}: {changed} changes" + (f"; bundled: {', '.join(bundled)}" if bundled else "")
               + (f"; from {source}" if src is not None else "")
               + ("; hooks: core.hooksPath dyad/hooks" if hooked else f"; run: git -C {target} config core.hooksPath dyad/hooks"))
+        for l in cc.guard().folded(target):   # a craft an upgrade left behind (Rule-11 p2, steward #50)
+            print(l)
         advice = settings_advice(target)
         if advice:
             print(advice)

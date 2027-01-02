@@ -33,6 +33,8 @@ STORE_REL = "d-work/decisions"
 FIELDS = ("record", "case", "fields", "inputs", "outcome", "row", "status", "source", "date", "y", "precedent")
 REQUIRED = FIELDS[:9]
 STATUSES = ("candidate", "precedent")
+RETIRED_RECORDS = ("seat-topology", "span-of-control", "seat-function")   # records cut when the cabinet craft was folded in (steward #50): a
+                                                                          # ruling stored on one stays readable and warns, never fails
 SOURCES = ("done", "structured", "two-readers")
 PRECEDENT_Y = re.compile(r"\d{4}-\d{2}-\d{2} Y precedent \([^;]*\)")   # `<date> Y precedent (<n> cases: <record>×<k>, …)`
 DONE_Y = re.compile(r"\d{4}-\d{2}-\d{2} Y done\b")
@@ -152,7 +154,9 @@ def line_problems(ln: dict, file_row: int, disposed: str | None, rows: set[int],
     if extra := sorted(keys - set(FIELDS)):
         bad.append(f"carries unknown key(s) {', '.join(extra)}")
     rec, case, outcome = ln.get("record"), ln.get("case"), ln.get("outcome")
-    if isinstance(rec, str) and rec not in codes:
+    if rec in RETIRED_RECORDS and rec not in codes:
+        pass
+    elif isinstance(rec, str) and rec not in codes:
         bad.append(f"names no DMC record {rec!r}")
     elif isinstance(rec, str) and outcome not in codes[rec]:
         bad.append(f"outcome {outcome!r} is no outcome of dmc:{rec} ({', '.join(sorted(c for c in codes[rec] if c))})")
@@ -212,6 +216,8 @@ def check_package(root: Path | None = None, pkg: Path = dyadlib.PKG) -> list[str
             msgs.append(f"{p.name}: {e}"); continue
         for n, ln in enumerate(lines, 1):
             msgs += [f"{p.name} block {n}: {b}" for b in line_problems(ln, fr, rows[fr].disposed, set(rows), codes)]
+            if (rec := ln.get("record")) in RETIRED_RECORDS and rec not in codes:
+                msgs.append(f"warning: {p.name} block {n}: dmc:{rec} was retired with the cabinet craft (steward #50); the ruling stays as history")
     return msgs
 
 
@@ -283,6 +289,8 @@ def lines_for(root: Path, file_row: int, entry: str, given: list[dict], today: s
             ln.pop("y", None)
         ln = {k: ln[k] for k in FIELDS if k in ln}
         bad = line_problems(ln, file_row, disposed, set(rows), codes)
+        if ln.get("record") in RETIRED_RECORDS and ln["record"] not in codes:
+            bad.append(f"dmc:{ln['record']} is retired; no new ruling is stored on it (steward #50)")
         if bad:
             raise ValueError(f"--decisions block {n} ({g.get('record')}/{g.get('case')}): {'; '.join(bad)}")
         out.append(ln)

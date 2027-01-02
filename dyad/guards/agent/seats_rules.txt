@@ -1,0 +1,51 @@
+# seats.py data (`dyad/playbooks/organization.md` §7, §9, §10; the cabinet craft's until steward #50). One `form:` regex — the
+# unit-name form, with the named groups function, topic and hp — and one `function:` line per shipped unit type. `program` is the
+# home's and the core's code names it; the others are examples a system may drop, relabel or replace.
+# One `domain:` line per type, `domain: <function> <noun>` — the scope that type's unit shows in its session title: an area's
+# domain noun as in "Secretary of Engineering", the home's position (`home` for program); chosen by dmc:function-scope.
+# One `purpose:` line per type, `purpose: <function> <text>`: what the operator goes to that unit for, in plain words. Then the
+# type's kit, which `dyad/scripts/unit_type.py` prints when a unit opens: `duty: <function> <text>`, a standing duty, and
+# `read: <function> <path>`, what it reads first; `*` in place of the function means the home and every area. A duty is conduct:
+# nothing checks that it is done, and one its charter does not allow is not done. A system changes a noun or a purpose, or adds a
+# type of its own, by the same lines in `preferences-corpus/unit_types.txt`, never here, which an upgrade replaces; with the line
+# `types: own` that file is the whole list, `program` aside. `#` comments, blank lines ignored.
+form: ^(?P<function>[a-z]+)(?:-(?P<topic>[a-z0-9]+(?:-[a-z0-9]+)*))?-(?P<hp>[0-9a-f]{8})$
+function: program
+function: counsel
+function: audit
+function: engineer
+function: distribute
+function: operate
+function: communicate
+function: orchestrate
+domain: program home
+domain: counsel governance
+domain: audit assurance
+domain: engineer engineering
+domain: distribute distribution
+domain: operate operations
+domain: communicate communications
+domain: orchestrate orchestration
+purpose: program talks with you and keeps the whole board
+purpose: counsel keeps the rules and the words clear
+purpose: audit finds what went wrong and tests that fixes hold
+purpose: engineer builds and repairs the tools
+purpose: distribute packages, releases and installs
+purpose: operate looks after the machines and services
+purpose: communicate watches the channels and drafts what goes out
+purpose: orchestrate moves approved work between units
+duty: * keep its board true: each row it holds names its owner, what it waits on and its project
+duty: * create and manage its own dashboard, one private page: the home's shows the whole system, an area's the units and rows of its own domain; update it at the end of a turn that recorded a question, an answer or a row's change, at most once a turn
+duty: program carry the operator's words to a unit, and a unit's question to the operator, as they were given
+duty: audit re-test the fences already closed, and report a finding without fixing it
+duty: operate read the host's rules before any act there, and leave each service a run-book and a health command
+duty: communicate draft every post for the operator's answer, and post none without it
+duty: orchestrate verify each head and its evidence before the home asks the operator
+read: * dyad/playbooks/operating-guide.md
+read: counsel dyad/rules/RULE-5-coherence.md
+read: audit dyad/playbooks/incident-hardening.md
+read: engineer crafts/syseng/rules/verifiable-code.md
+read: distribute crafts/sysarch/rules/distribution.md
+read: operate crafts/sysadmin/rules/host-mutation.md
+read: communicate crafts/channels/playbooks/channel-post.md
+read: orchestrate dyad/playbooks/d-work.md

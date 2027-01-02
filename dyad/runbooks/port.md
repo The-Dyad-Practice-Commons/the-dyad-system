@@ -1,5 +1,5 @@
 # Run-book: port (install and port between dyad systems) — play-book `dyad/playbooks/port.md`, #353
-# sections: Install, Crafts, Guards, Diff, Patch, Port
+# sections: Install, Crafts, Guards, Retire, Diff, Patch, Port
 
 A core run-book (agent zone): the port play-book's steps as `dyad-cmd` blocks, run by either party through the core
 runner, which prints the native line, records an event in `<runbooks>/events/port.jsonl` and tests the
@@ -18,7 +18,7 @@ The core craft from a release (play-book, forward 1): VERSION, roots and bundled
 name: install
 class: reversible
 role: any
-undo: git -C "${TARGET:-.}" checkout -- dyad crafts/REGISTRY.md && git -C "${TARGET:-.}" clean -fdq dyad
+undo: git -C "${TARGET:-.}" restore --source=HEAD --staged --worktree -- dyad crafts && git -C "${TARGET:-.}" clean -fdq dyad crafts
 postcondition: dyad/bin/dyad craft list | grep -q "dyad-operator"
 scope: <TARGET>/dyad/, bundled crafts/<craft>/, crafts/REGISTRY.md, the core's hooks (Rule-11 p2)
 
@@ -31,7 +31,7 @@ One cited Tended craft the release does not bundle (play-book, forward 2); once 
 name: crafts
 class: reversible
 role: any
-undo: git checkout -- crafts && git clean -fdq crafts
+undo: git restore --source=HEAD --staged --worktree -- crafts && git clean -fdq crafts
 postcondition: dyad/bin/dyad craft list | grep -q "installed"
 scope: crafts/<name>/ and crafts/REGISTRY.md
 
@@ -49,6 +49,19 @@ postcondition: none
 scope: repo (read)
 
 dyad/bin/dyad check --guards
+```
+
+## Retire
+A craft this system no longer needs, its tree and its registry row (play-book, forward 5); a changed one is refused, each path named:
+```dyad-cmd
+name: retire
+class: reversible
+role: any
+undo: git restore --source=HEAD --staged --worktree -- crafts
+postcondition: ! test -d "crafts/${CRAFT}"
+scope: crafts/<CRAFT>/ and crafts/REGISTRY.md
+
+dyad/bin/dyad craft retire "${CRAFT:?a craft name}"
 ```
 
 ## Diff

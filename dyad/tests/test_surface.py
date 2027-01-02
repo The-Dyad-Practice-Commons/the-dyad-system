@@ -130,6 +130,7 @@ class SurfaceTests(unittest.TestCase):
         want = {"row": (*dyadlib.FIELDS, *dyadlib.OPTIONAL_FIELDS), "board entry": board.FIELDS,
                 "board cross-row": board.COS_FIELDS, "inbox message": inbox.FIELDS, "inbox marker": inbox.MARK_FIELDS,
                 "trace": trace.SECTIONS, "event": runbook.EVENT_FIELDS, "run-book command header": runbook.FIELDS}
+        want["charter"] = dyadlib.load_guard("agent", "seats").MANDATE_COLUMNS   # steward #50
         rows = {r[0]: r for r in self.s["S2"]}
         for store, keys in want.items():
             self.assertEqual(set(ticks(rows[store][2])), set(keys), f"S2 {store}")
@@ -295,9 +296,10 @@ class SurfaceTests(unittest.TestCase):
         # 8. the Tended craft layout, which the discovery reads
         layout = ticks(rows["Tended craft layout"][1])
         self.assertEqual(layout[0], "crafts/<craft>/")
-        self.assertEqual(tuple(x.rstrip("/") for x in layout[1:]), dyadlib.CRAFT_LAYOUT)
+        self.assertEqual(tuple(x.rstrip("/") for x in layout[1:] if x != "dyadlib.FOLDED"), dyadlib.CRAFT_LAYOUT)
+        self.assertIn("`dyadlib.FOLDED`: " + ", ".join(dyadlib.FOLDED), rows["Tended craft layout"][1])   # a folded name is no craft (steward #50)
         self.assertEqual([p.name for p in dyadlib.craft_dirs(PKG)],
-                         sorted(p.name for p in (ROOT / "crafts").iterdir() if (p / dyadlib.CRAFT_LAYOUT[0]).is_file()))
+                         sorted(p.name for p in (ROOT / "crafts").iterdir() if (p / dyadlib.CRAFT_LAYOUT[0]).is_file() and p.name not in dyadlib.FOLDED))
         self.assertTrue(all((p / dyadlib.CRAFT_LAYOUT[3]).is_file() for p in dyadlib.craft_dirs(PKG)))
 
     def test_no_alias_mark_is_left(self):

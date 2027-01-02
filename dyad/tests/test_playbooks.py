@@ -206,7 +206,7 @@ class DworkPlaybookTests(unittest.TestCase):
 
 PORT_PLAYBOOK = PKG / "playbooks" / "port.md"
 PORT_RUNBOOK = PKG / "runbooks" / "port.md"
-PORT_STEPS = ("install", "crafts", "guards", "diff", "patch", "port")
+PORT_STEPS = ("install", "crafts", "guards", "retire", "diff", "patch", "port")
 
 class PortPlaybookTests(unittest.TestCase):
     """The port play-book and its run-book (#353): headings, the three procedures, the steps pinned to the run-book's
@@ -220,7 +220,7 @@ class PortPlaybookTests(unittest.TestCase):
         self.assertEqual(heads, ["Parameter", "Trigger", "Steps", "Question", "Evidence"])
         self.assertEqual(set(re.findall(r"dmc:([a-z0-9-]+)", text)), {"port-direction", "port-diff", "port-row"})
         steps = next(t for h, t in dyadlib.tables(text) if h[0] == "direction")
-        self.assertEqual([r[0] for r in steps], ["forward"] * 4 + ["diff", "back", "back"])
+        self.assertEqual([r[0] for r in steps], ["forward"] * 5 + ["diff", "back", "back"])
         self.assertTrue({r[3] for r in steps} <= {"read-only", "reversible", "clerical"}, steps)
         for s in PORT_STEPS:
             self.assertIn(f"`{s}`", text, s)
@@ -235,7 +235,7 @@ class PortPlaybookTests(unittest.TestCase):
         text = PORT_RUNBOOK.read_text()
         cmds = rb.parse_text(text)
         self.assertEqual([c.name for c in cmds], list(PORT_STEPS))
-        self.assertEqual(rb.declared_sections(text), ["Install", "Crafts", "Guards", "Diff", "Patch", "Port"])
+        self.assertEqual(rb.declared_sections(text), ["Install", "Crafts", "Guards", "Retire", "Diff", "Patch", "Port"])
         self.assertEqual({c.section for c in cmds}, set(rb.declared_sections(text)))
         self.assertEqual(rb.prose_blocks(text), [])
         self.assertEqual({c.name for c in cmds if c.cls == "read-only"}, {"guards", "diff", "patch"})

@@ -216,8 +216,8 @@ class DmcGuardTests(unittest.TestCase):
         self.assertEqual(self.t.check(), [])
     def test_tunables_in_a_craft_or_instance_record_fail(self):
         self.template("hygiene-stale-days")
-        c = self.t.craft("cabinet")
-        self.t.put(c, record("cabinet", **{"dyad:tunables": [self.tun()]}))
+        c = self.t.craft("orchard")
+        self.t.put(c, record("orchard", **{"dyad:tunables": [self.tun()]}))
         self.fails("dyad:tunables is the core's only")
 
 

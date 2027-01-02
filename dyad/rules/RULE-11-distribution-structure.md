@@ -53,6 +53,9 @@ dyad system without clashes or hand-editing.
    the same file (`<template>-><instance path>`) names an instance file one of the craft's own
    templates corresponds to; `craft check`/`install` warn when the destination is absent —
    advisory only, never written by install (host-side hooks stay the core craft's only, above).
+   A **folded** craft, one whose content the core now holds (`dyadlib.FOLDED`), is read by nothing: an upgrade leaves its tree,
+   says so, and refuses to install it again. `dyad craft retire <craft>` removes an installed craft with its row, and refuses,
+   naming why, one changed here, one with no row, or one a core Rule cites (steward #50).
    The core's install reads one harness setting the same way: while the target's committed `.claude/settings.json`
    does not allow the session tools a dyad system uses (the doorbell's, a scheduled check-in's), it prints one line naming the seed `dyad/templates/claude-settings.md`, and it
    never writes that file, a harness permission being the receiving operator's to grant (steward #39).
@@ -240,6 +243,7 @@ instance event, season 1's episode 0 (#514); see
 root 2026-12-08 (steward d-work #19): an archive or install of one craft carried no licence text, the 0BSD grant staying
 at a repository root the receiving system never sees; see the same record, amendment steward #19. Property 2 gains
 the harness-settings advisory 2026-12-09 (steward d-work #39): an operator's grant of the doorbell's tool, given on a
-session's card, was lost at each cloud container reset; see the same record, amendment steward #39.
+session's card, was lost at each cloud container reset; see the same record, amendment steward #39. Property 2 gains the folded craft
+and its retirement 2027-01-02 (steward d-work #50): the cabinet craft entered the core; see the same record, amendment steward #50.
 
 Set: System Requirements (kernel; content: crafts/sysarch/rules/distribution.md, crafts/syseng/rules/idempotence.md, crafts/syseng/rules/determinism.md).

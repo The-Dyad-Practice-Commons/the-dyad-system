@@ -602,7 +602,7 @@ class PackageTests(livetest.LiveCase):
         r = subprocess.run(py + ["runbook", "check"], capture_output=True, text=True, env=env())
         self.assertEqual(r.returncode, 0, r.stderr)
         core_rbs = sorted(p_.stem for p_ in (dyadlib.PKG / "runbooks").glob("*.md"))
-        craft_rbs = sorted((d / "crafts").glob("*/runbooks/*.md"))                            # each installed craft's too (#640)
+        craft_rbs = [p_ for p_ in (d / "crafts").glob("*/runbooks/*.md") if p_.parents[1].name not in dyadlib.FOLDED]                            # each installed craft's too (#640)
         self.assertIn(f"ok   [rule-19] {len(core_rbs) + len(craft_rbs)} run-book(s), ", r.stdout)   # every core run-book ships with the package (#165, #137); the count is derived, never pinned (backlog #10)
         for name in core_rbs: self.assertIn(name, subprocess.run(py + ["runbook", "list", name], capture_output=True, text=True, env=env()).stdout + name)
         shutil.rmtree(d, ignore_errors=True)
@@ -1472,7 +1472,7 @@ class PackageTests(livetest.LiveCase):
         pkg = load_package(); reg = pkg.projectors()
         # Registry derived from the tree, not a literal set (#156 I1, the #46/#98 class): any craft may ship
         # a projector. The known surfaces above stay asserted, so one silently dropped still fails.
-        on_disk = {f"{p.parents[1].name}/{p.stem.removeprefix('project_')}" for p in (PKG.parent / "crafts").glob("*/projectors/project_*.py")}
+        on_disk = {f"{p.parents[1].name}/{p.stem.removeprefix('project_')}" for p in (PKG.parent / "crafts").glob("*/projectors/project_*.py") if p.parents[1].name not in dyadlib.FOLDED}
         on_disk |= {f"{dyadlib.CORE_CRAFT}/{p.stem.removeprefix('project_')}" for p in (PKG / "scripts").glob("project_*.py")}   # the core's own (#378)
         self.assertIn(f"{dyadlib.CORE_CRAFT}/countersign", on_disk)
         self.assertRegex(r.stdout, rf"(?m)^{dyadlib.CORE_CRAFT}/countersign\s+dyad/scripts/project_countersign\.py$")
@@ -1732,7 +1732,7 @@ class BundleWarningTests(unittest.TestCase):
     unreleased-craft clause permits) made that fire on every call, so the release path was closed
     by a warning. Both halves now split the messages as `package.py`'s own check paths do."""
     def crafts(self, d: Path) -> list[str]:
-        return sorted(p.name for p in (d / "crafts").iterdir() if p.is_dir()) if (d / "crafts").is_dir() else []
+        return sorted(p.name for p in (d / "crafts").iterdir() if p.is_dir() and p.name not in dyadlib.FOLDED) if (d / "crafts").is_dir() else []
     def bundle_md(self, d: Path, core_version: str | None = None) -> None:
         """A `BUNDLE.md` naming only the core craft, in a repo with no tags: every craft in the tree
         is then unreleased and rowless, which is the #232 shape — warnings and nothing else."""

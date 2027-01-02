@@ -11,6 +11,8 @@ GUARDS = PKG / "guards"
 CORE_LIBRARY = "dyad/scripts"   # surface S9 (#612): the repo path every Tended craft guard puts on sys.path for the core's modules
 CRAFT_LAYOUT = ("VERSION", "guards", "tests", "vocabulary/CRAFT.md")   # surface S9 (#612): what makes crafts/<craft>/ a craft, its
                                                                      # guards and tests roots, and its vocabulary
+FOLDED = ("cabinet",)   # crafts whose content the core holds (Rule-11 property 2, steward #50): a tree of that name, left by an
+                        # upgrade, is no craft and is read by nothing until `dyad craft retire` removes it. The one list
 
 # ---- guards (crafts/sysarch/rules/guards.md): dyad/guards/<corpus>/<entity>.py (core) and crafts/<craft>/guards/<entity>.py (a
 # Tended craft's, #155), one module per entity kind, loaded by path
@@ -19,9 +21,9 @@ def crafts_dir(pkg: Path = PKG) -> Path:
     return pkg.parent / "crafts"
 
 def craft_glob(pattern: str, pkg: Path = PKG) -> list[Path]:
-    """Every `crafts/<craft>/<pattern>` that exists, sorted; empty when no craft is installed."""
+    """Every `crafts/<craft>/<pattern>` that exists, sorted, a folded craft's aside (`FOLDED`); empty when no craft is installed."""
     d = crafts_dir(pkg)
-    return sorted(d.glob(f"*/{pattern}")) if d.is_dir() else []
+    return sorted(p for p in d.glob(f"*/{pattern}") if p.relative_to(d).parts[0] not in FOLDED) if d.is_dir() else []
 
 def guard_files(pkg: Path = PKG) -> list[Path]:
     """Every guard module: the core root sorted by corpus then entity, then every craft root sorted by
@@ -226,9 +228,9 @@ def parse_kv(text: str) -> dict[str, str]:
     return out
 
 def craft_dirs(pkg: Path = PKG) -> list[Path]:
-    """Every Tended craft root `crafts/<craft>/` (a directory holding a VERSION), sorted by name."""
+    """Every Tended craft root `crafts/<craft>/` (a directory holding a VERSION, its name not one of `FOLDED`), sorted by name."""
     d = crafts_dir(pkg)
-    return sorted(p for p in d.iterdir() if p.is_dir() and (p / CRAFT_LAYOUT[0]).exists()) if d.is_dir() else []
+    return sorted(p for p in d.iterdir() if p.is_dir() and p.name not in FOLDED and (p / CRAFT_LAYOUT[0]).exists()) if d.is_dir() else []
 
 # One version grammar (Rule-11 property 4), shared by every craft, core included: strict
 # MAJOR.MINOR.PATCH, with an optional `+build` suffix for a locally-derived, unreleased tree — the
@@ -904,10 +906,10 @@ CHECK_INPUTS: dict[str, tuple[str, ...]] = {
     "agent/board": (LEDGER,), "agent/decision_log": (CODE, LEDGER), "agent/dmc": (CODE,), "agent/frame": (CODE,), "agent/inbox": (LEDGER,),
     "agent/merges": (CODE, LEDGER), "agent/plans": (CODE, LEDGER), "agent/provenance": (LEDGER,), "agent/prs": (CODE,),
     "agent/records": (CODE,), "agent/references": (CODE, LEDGER), "agent/rows": (LEDGER,), "agent/rules": (CODE,),
-    "agent/sessions": (LEDGER,), "agent/traces": (LEDGER,), "agent/vocabulary": (CODE,), "craft/crafts": (CODE,),
+    "agent/seats": (CODE, LEDGER), "agent/sessions": (LEDGER,), "agent/traces": (LEDGER,), "agent/vocabulary": (CODE,), "craft/crafts": (CODE,),
     "infra/bundle": (CODE,), "infra/containment": (CODE,), "infra/manifest": (CODE,), "preferences/preferences": (CODE,),
     # craft guards (ignored while their craft is absent, Q3)
-    "cabinet/seats": (CODE, LEDGER), "channels/posts": (WORLD,), "chronicle/episodes": (CODE, LEDGER), "specs/specs": (CODE, LEDGER),
+    "channels/posts": (WORLD,), "chronicle/episodes": (CODE, LEDGER), "specs/specs": (CODE, LEDGER),
     "sysadmin/changelog": (CODE,),
     "sysadmin/events": (EVENTS,), "sysadmin/ops_scripts": (CODE,), "sysadmin/runbooks": (CODE,), "sysarch/registry": (CODE,),
     "syseng/invariants": (CODE,), "syseng/naming": (CODE,), "syseng/tests": (CODE,),
@@ -1179,6 +1181,7 @@ CLI: dict[tuple[str, str | None], CliForm] = {
     ("craft", "export"):        CliForm("<craft> [<out>]"),
     ("craft", "install"):       CliForm("<src>", (("--dwork", "<N>"), ("--craft", "<name>"), ("--source", "<text>")), ("--force",)),
     ("craft", "diff"):          CliForm("<craft>", (("--against", "<src>"),), ("--patch",)),
+    ("craft", "retire"):        CliForm("<craft>", (("--against", "<src>"),)),
     ("ledger", None):           CliForm(),
     ("dwork", "new"):           CliForm("<title> [<refs>]", (_SAID[0], ("-r", "<refs>"), ("--prompt", "<words>"), ("--prompt-file", "<file>"),
                                                              *_SAID[1:], ("--relayed-via", "<seat>"), ("--mandate", "<id>"), ("--slug", "<slug>"),

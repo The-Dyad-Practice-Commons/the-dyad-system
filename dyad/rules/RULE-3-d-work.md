@@ -392,7 +392,7 @@ slug is presentation: a question binds the rows it names by their numbers, and e
 - At session start the agent reports the rows not `done`, the `merge-disposition` value and the sentinel
   (`dyad/CLAUDE.md`), or, with the frame absent, says so and stops (E1). Under `organization: flat` it reads the whole
   ledger; under `organization: m4` it reads its unit's board, the unit name saying which (Rule-16 Presence; the
-  organization craft's `crafts/cabinet/docs/operating-guide.md`, never a Rule; #369 C7). It touches its own presence
+  Operating Guide, `dyad/playbooks/operating-guide.md`, never a Rule; #369 C7). It touches its own presence
   file and reads every other session's (Rule-16), reporting an overlap that bears on the prompt at hand. The home
   reads `dyad board resume` at session start and at each operator prompt: it prints, from the ledger alone, what waits
   on time rather than on activity — heads not landed, a code push not corroborated, a sweep not delivered (#619), a
@@ -573,6 +573,7 @@ PR 2): the order inside each outcome was the order asked, which nothing the oper
 `../falsification/rules/rule-3-d-work.md`, amendment #709. Batch disposition's Coming part names the attention calendar's next window 2026-11-16 (d-work #740): attention was tracked and never managed against when the operator is available; see `../falsification/rules/rule-3-d-work.md`, amendment #740. Answer grammar gains the quoted answer 2026-11-16 (d-work #737): the operator answers by quoting the question above the `Y`, a friction that guards against an accidental `Y`, and a quote read as text would have made every such `Y` a prompt; see `../falsification/rules/rule-3-d-work.md`, amendment #737. Incidents gains the upstream report 2026-11-17 (d-work #747): an installed system recorded an incident in its own `INCIDENTS.md` only, and nothing carried one whose fix lay in an installed craft to the channels where upstream reads, and a system with no membership hands its drafted post to the operator; see `../falsification/rules/rule-3-d-work.md`, amendment #747. Scope names the mandate preference `calendar-mandate` 2026-11-17 (d-work #749); see `../falsification/rules/rule-2-no-self-ratify.md`, amendment #749. Plan gains the upstream assessment of every play-book a plan adds or changes, and the bar on carrying a contribution, 2026-12-09 (steward d-work #40): the steward operator's standing rule that every play-book be assessed for general contribution upstream and cleared with the operator before it is contributed; see `../falsification/rules/rule-3-d-work.md`, amendment steward #40. Mechanisms' plan gate gains its third skip 2026-11-21 (d-work #5, the-dyad-system-steward): on a checkout whose base holds no d-work store the gate could resolve no citation and refused every branch, so no contributor could push to the reference distribution at all; see `../falsification/rules/rule-3-d-work.md`, amendment #5. Scope, What a
 `Y` binds, Plan and Batch disposition gain the mandate preference `plan-mandate`, staging and the
 urgency tier 2027-01-01 (steward d-work #43); see
-`../falsification/rules/rule-3-d-work.md`, amendment steward #43.
+`../falsification/rules/rule-3-d-work.md`, amendment steward #43. Ledger cites the Guide in the core 2027-01-02 (steward d-work #50); see
+`../falsification/rules/rule-11-distribution-structure.md`, amendment steward #50.
 
 Set: System Requirements.

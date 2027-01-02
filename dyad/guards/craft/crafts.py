@@ -456,18 +456,33 @@ def crafts(root: Path) -> list[Path]:
     """Every `crafts/<name>/` directory of `root` holding a file git carries (a VERSION or not: such a directory
     beside REGISTRY.md is a craft, and a missing VERSION fails it). A directory holding only ignored files — a
     renamed craft's leftover `__pycache__/` — is no craft (#483, incident row 214). Outside a git work tree
-    (`carried_crafts` None) every directory counts, as before."""
+    (`carried_crafts` None) every directory counts, as before. A craft the core has folded in is none (`dyadlib.FOLDED`)."""
     c = Path(root) / "crafts"
     if not c.is_dir():
         return []
     names = carried_crafts(root)
-    return sorted(p for p in c.iterdir() if p.is_dir() and (names is None or p.name in names))
+    return sorted(p for p in c.iterdir() if p.is_dir() and p.name not in dyadlib.FOLDED and (names is None or p.name in names))
+
+def folded(root: Path) -> list[str]:
+    """One line per tree of a folded craft still under `crafts/` (Rule-11 property 2, steward #50): what it is, whether it was
+    changed here since it was installed, and what removes it."""
+    cli, out = dyadlib.load_module(dyadlib.PKG / "scripts" / "craft.py", "craft"), []
+    for name in dyadlib.FOLDED:
+        if not (Path(root) / "crafts" / name).is_dir():
+            continue
+        row = cli.registry_rows(root).get(name)
+        here = ("it was written here, not installed, so a craft-zone PR deletes it" if row is None else
+                f"`dyad craft retire {name}` removes it" if cli.unmodified(root, name) else
+                f"it was CHANGED here since it was installed, and those changes are no longer read: `dyad craft retire {name}` names them")
+        out.append(f"crafts/{name} is folded into the core and read by nothing; {here}")
+    return out
 
 def check_package(root: Path | None = None, pkg: Path = dyadlib.PKG) -> list[str]:
     root = Path(root or dyadlib.repo_root())
     all_ = crafts(root)
     with FloorCache() as fc:
-        return [m for d in all_ for m in check_craft(root, d, pkg, others=[o for o in all_ if o != d], floor_cache=fc) + seed_status(root, d)]
+        return [f"warning: {l}" for l in folded(root)] + [
+            m for d in all_ for m in check_craft(root, d, pkg, others=[o for o in all_ if o != d], floor_cache=fc) + seed_status(root, d)]
 
 def summary(root: Path | None = None, pkg: Path = dyadlib.PKG) -> str:
     return f"{len(crafts(Path(root or dyadlib.repo_root())))} craft(s)"
