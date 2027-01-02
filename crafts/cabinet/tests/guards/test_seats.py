@@ -5,6 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "dyad" / "scripts"))
 import dyadlib
 seats = dyadlib.load_guard_file(Path(__file__).resolve().parents[2] / "guards" / "seats.py")
+CRAFT = Path(__file__).resolve().parents[2]                     # a root with no preferences: the craft's own list, whatever this system adds
 TEMPLATE = Path(__file__).resolve().parents[2] / "templates" / "mandates.md"
 
 def fixture(names: list[str], mandates: str | None = None) -> Path:
@@ -18,7 +19,7 @@ def fixture(names: list[str], mandates: str | None = None) -> Path:
 
 class SeatForm(unittest.TestCase):
     def setUp(self):
-        self.form, self.functions = seats.rules()
+        self.form, self.functions = seats.rules(root=CRAFT)
     def test_rules_file_declares_the_seven_functions(self):
         self.assertEqual(self.functions, ["program", "counsel", "audit", "engineer", "distribute", "operate", "communicate", "orchestrate"])
     def test_reading_rule(self):
@@ -35,18 +36,18 @@ class SeatForm(unittest.TestCase):
 
 class Advisory(unittest.TestCase):
     def test_names_are_counted_never_failed(self):
-        msgs = seats.check_names(["cab-2", "counsel-0032b4c0", "unnamed-x", "zed-0032b4c0"], *seats.rules())
+        msgs = seats.check_names(["cab-2", "counsel-0032b4c0", "unnamed-x", "zed-0032b4c0"], *seats.rules(root=CRAFT))
         self.assertEqual(len(msgs), 2)
         self.assertTrue(msgs[0].startswith("warning: 2 of 4 presence file(s) are outside the unit-name form"), msgs[0]); self.assertIn("cab-2, unnamed-x", msgs[0])
         self.assertTrue(msgs[1].startswith("warning: 1 presence file(s) name a function outside"), msgs[1]); self.assertIn("first: zed-0032b4c0", msgs[1])
-        self.assertEqual(seats.check_names(["counsel-0032b4c0"], *seats.rules()), [])
+        self.assertEqual(seats.check_names(["counsel-0032b4c0"], *seats.rules(root=CRAFT)), [])
     def test_two_live_leaders_of_one_operator_warn(self):
-        form, functions = seats.rules()
+        form, functions = seats.rules(root=CRAFT)
         never, always = (lambda seen: False), (lambda seen: True)
         rec = lambda n: {"_path": f"{n}.md", "seen": "x"}
         two = [rec("program-59cec502"), rec("program-0032b4c0"), rec("counsel-0032b4c0")]
         msgs = seats.check_leaders(two, form, functions, never)
-        self.assertEqual(len(msgs), 1); self.assertIn("2 live program units for one Operator", msgs[0])
+        self.assertEqual(len(msgs), 1); self.assertIn("2 live homes for one Operator", msgs[0])
         self.assertIn("program-0032b4c0, program-59cec502", msgs[0])
         self.assertEqual(seats.check_leaders(two, form, functions, always), [])          # a stale seat is off the board (d-work #531)
         operators = [rec("program-alice-59cec502"), rec("program-bob-0032b4c0"), rec("program-1537d8fb")]
@@ -63,9 +64,9 @@ class Advisory(unittest.TestCase):
         for n in ("program-59cec502", "program-0032b4c0"):
             (d / f"{n}.md").write_text(f"session: {n}\nseen: {now}\nroot: /r\nrows: \nfiles: \n")
         msgs = seats.check_package(root)
-        self.assertEqual(len(msgs), 1); self.assertTrue(msgs[0].startswith("warning: 2 live program units"), msgs)
+        self.assertEqual(len(msgs), 1); self.assertTrue(msgs[0].startswith("warning: 2 live homes"), msgs)
     def test_mandates_table_against_the_template(self):
-        _, functions = seats.rules()
+        _, functions = seats.rules(root=CRAFT)
         self.assertEqual(seats.check_mandates(TEMPLATE.read_text(), functions, "templates/mandates.md"), [])   # the template seeds a passing table
         bad = "| seat | function | domain |\n|---|---|---|\n| x | counsel | d |\n"
         self.assertEqual(len(seats.check_mandates(bad, functions)), 1); self.assertIn("columns", seats.check_mandates(bad, functions)[0])
@@ -89,13 +90,13 @@ class Domains(unittest.TestCase):
     """steward d-work #29: the `domain:` lines (a function's scope, naming.md §4) and their S5 warnings."""
     FNS = ["program", "counsel", "audit", "engineer"]
     def test_rules_file_gives_every_function_its_noun_and_warns_nothing(self):
-        _, functions = seats.rules()
-        self.assertEqual(seats.domains(), {"program": "home", "counsel": "governance", "audit": "assurance", "engineer": "engineering",
+        _, functions = seats.rules(root=CRAFT)
+        self.assertEqual(seats.domains(root=CRAFT), {"program": "home", "counsel": "governance", "audit": "assurance", "engineer": "engineering",
                                            "distribute": "distribution", "operate": "operations", "communicate": "communications",
                                            "orchestrate": "orchestration"})
-        self.assertEqual(seats.check_domains(seats.domain_lines(), functions), [])
+        self.assertEqual(seats.check_domains(seats.domain_lines(root=CRAFT), functions), [])
     def test_rules_still_returns_the_form_and_functions_alone(self):   # the core's seat_form reads a two-tuple
-        self.assertEqual(len(seats.rules()), 2)
+        self.assertEqual(len(seats.rules(root=CRAFT)), 2)
     def one(self, lines, topics=()):
         msgs = seats.check_domains(lines, self.FNS, list(topics))
         self.assertEqual(len(msgs), 1, msgs); self.assertTrue(msgs[0].startswith("warning:"), msgs)
@@ -113,12 +114,56 @@ class Domains(unittest.TestCase):
         self.assertIn("second domain line", self.one(ok + [("audit", "oversight")]))
         self.assertIn("no `function:` line names", self.one(ok + [("ghost", "ghosts")]))
     def test_desk_topics_skip_a_leaders_operator_handle(self):
-        form, functions = seats.rules()
+        form, functions = seats.rules(root=CRAFT)
         self.assertEqual(seats.desk_topics(["program-home-59cec502", "engineer-ledgerd-1537d8fb", "counsel-0032b4c0", "cab-2"], form, functions), ["ledgerd"])
     def test_check_package_warns_on_a_desk_topic_equal_to_a_scope(self):
         root = fixture(["engineer-assurance-1537d8fb"], TEMPLATE.read_text()); self.addCleanup(shutil.rmtree, root, ignore_errors=True)
         msgs = seats.check_package(root)
         self.assertEqual(len(msgs), 1, msgs); self.assertIn("desk topic 'assurance' equals the scope of audit", msgs[0])
+
+class Types(unittest.TestCase):
+    """steward d-work #46: a type's label and purpose, and the operator's own file, one list with the craft's."""
+    OWN = ("# ours\nfunction: garden\ndomain: garden garden\npurpose: garden plans the beds\n"
+           "domain: counsel rulebook\npurpose: counsel keeps our house rules\n")
+    def root(self, own: str | None = None, names=("counsel-0032b4c0", "garden-1537d8fb")) -> Path:
+        root = fixture(list(names), TEMPLATE.read_text()); self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        if own is not None:
+            (root / "preferences-corpus" / seats.OWN).write_text(own)
+        return root
+    def test_every_shipped_type_has_a_label_and_a_purpose(self):
+        _, functions = seats.rules(root=CRAFT)
+        said, nouns = seats.purposes(root=CRAFT), seats.domains(root=CRAFT)
+        self.assertEqual(set(said), set(functions)); self.assertTrue(all(said.values())); self.assertEqual(seats.check_types(functions, CRAFT), [])
+        self.assertEqual([seats.label(f, nouns=nouns) for f in ("program", "counsel", "engineer")], ["Home", "Governance", "Engineering"])
+        self.assertEqual(seats.label("communicate", "channels", nouns), "Communications · channels")
+        self.assertEqual(seats.label("zed", nouns=nouns), "zed")                         # no label: the word
+    def test_an_own_type_and_own_words(self):
+        root = self.root(self.OWN)
+        form, functions = seats.rules(root=root)
+        self.assertEqual(functions, seats.rules(root=CRAFT)[1] + ["garden"]); self.assertEqual(seats.kind(seats.parse_seat("garden-1537d8fb", form), functions), "secretary")
+        nouns = seats.domains(root=root)
+        self.assertEqual((seats.label("garden", nouns=nouns), seats.label("counsel", nouns=nouns), seats.label("audit", nouns=nouns)), ("Garden", "Rulebook", "Assurance"))
+        self.assertEqual(seats.purposes(root=root)["counsel"], "keeps our house rules"); self.assertEqual(seats.purposes(root=root)["audit"], seats.purposes(root=CRAFT)["audit"])
+        self.assertEqual(seats.check_package(root), [])
+        self.assertTrue(any("'garden-1537d8fb'" in m or "garden-1537d8fb" in m for m in seats.check_package(self.root())))   # without the file: unknown, as before
+    def test_a_charter_row_of_an_own_type_passes(self):
+        row = "| garden-<hp> | garden | d | f | 0 | e | r |\n"
+        self.assertEqual(seats.check_mandates(TEMPLATE.read_text() + row, seats.rules(root=self.root(self.OWN))[1]), [])
+        self.assertEqual(len(seats.check_mandates(TEMPLATE.read_text() + row, seats.rules(root=CRAFT)[1])), 1)
+    def test_each_bad_line_warns(self):
+        for own, says in (("function: garden\ndomain: garden garden\n", "'garden' has no `purpose:`"), ("purpose: ghost haunts\n", "purpose line for 'ghost'"),
+                          ("function: my-garden\n", "'my-garden' is not one lower-case word"), ("form: ^x$\n", "line `form:`"), ("colour: red\n", "line `colour:`")):
+            msgs = seats.check_package(self.root(own, ["counsel-0032b4c0"]))
+            self.assertEqual(len(msgs), 1, msgs); self.assertTrue(msgs[0].startswith("warning:")); self.assertIn(says, msgs[0])
+    def test_the_form_is_the_crafts_alone(self):
+        self.assertEqual(seats.rules(root=self.root("form: ^x$\nfunction: my-garden\n"))[0], seats.rules(root=CRAFT)[0])
+    def test_the_core_reads_both_lists(self):
+        from unittest import mock
+        root = self.root(self.OWN)
+        sessions = seats.presence()
+        with mock.patch.object(dyadlib, "repo_root", lambda start=None: root):
+            self.assertIn("garden", seats.rules()[1]); self.assertEqual(seats.domains()["garden"], "garden")
+            self.assertEqual(sessions.title_scope(sessions.parse_seat("garden-1537d8fb"), seats.domains()), ("garden", "secretary"))
 
 if __name__ == "__main__":
     unittest.main()

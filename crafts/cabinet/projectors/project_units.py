@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Units view of the Operation Dashboard (crafts/sysarch/rules/projection.md; steward d-work #42). Kernel: Python 3.12+.
 One node per current unit: its status (`dmc:unit-status`), how it is reached, and, opened, its charter, rows and mail.
-Parsers consumed, never restated: presence, board and inbox (core guards), rows (`dyadlib`), names and charters
-(`guards/seats.py`). A unit is one holder: a renamed unit's names share its `<hp>` and make one node under the name
+Parsers consumed, never restated: presence, board and inbox (core guards), rows (`dyadlib`), names, labels, purposes
+and charters (`guards/seats.py`). A unit is one holder: a renamed unit's names share its `<hp>` and make one node under the name
 seen last. Shown: a holder in a cabinet's unit table, or seen within `attendance-window`; the rest are a count.
   project_units.py            write this view alone to <instance>/projections/units.html
 """
@@ -38,6 +38,8 @@ class Unit:
     names: list[str]                 # every name its holder has used, this one included
     function: str
     topic: str
+    label: str = ""                  # its plain name, `seats.label`
+    purpose: str = ""                # what the operator goes to it for; a desk shows none, its label names its one topic
     seen: str = ""
     host: str = ""
     home: bool = False
@@ -114,7 +116,8 @@ def collect(root: Path, now: datetime.datetime) -> tuple[list[Unit], list[dict[s
     many presence files have a name outside the unit-name form and so no holder to read)."""
     s, b = seats(), page.board()
     pres, mail = s.presence(), dyadlib.load_guard("agent", "inbox")
-    form, _ = s.rules()
+    form, functions = s.rules(root=root)
+    nouns, said = s.domains(root=root), s.purposes(root=root)
     by: dict[str, list[tuple[str, dict]]] = {}                    # hp -> [(name, presence fields)]
     odd = 0
     for f in pres.read_all(root):
@@ -142,7 +145,8 @@ def collect(root: Path, now: datetime.datetime) -> tuple[list[Unit], list[dict[s
         if hp not in table and (seen is None or now - seen > window):
             continue
         got = s.parse_seat(name, form)
-        u = Unit(name, sorted({n for n, _ in files} | {name}), got["function"], got["topic"], f.get("seen", ""),
+        u = Unit(name, sorted({n for n, _ in files} | {name}), got["function"], got["topic"], s.label(got["function"], got["topic"], nouns),
+                 "" if s.kind(got, functions) == "desk" else said.get(got["function"], ""), f.get("seen", ""),
                  f.get("host", ""), hp in homes, hp in homes or pres.declares(paired, name))
         u.charter = next((c for c in table_rows if c["seat"] == name), None) or next(
             (c for c in table_rows if re.sub(r"-(<hp>|[0-9a-f]{8})$", "", c["seat"]) == name[:-9]), None)
@@ -194,7 +198,7 @@ def work(u: Unit, rows: dict, entries: dict, on: bool, now: datetime.datetime) -
 
 
 def node(u: Unit, rows: dict, entries: dict, on: bool, now: datetime.datetime, desks: list[str] | None) -> str:
-    """One unit as a drawer: its closed line says its status, why and what it holds; inside, four drawers."""
+    """One unit as a drawer: its closed line says its status, its plain label and purpose, why and what it holds; inside, four drawers."""
     you, direct = reach(u)
     inner, counts = work(u, rows, entries, on, now)
     short = {"silent": f"no ledger entry for {since(u.seen, now)}" if u.seen else "no presence file",
@@ -215,7 +219,8 @@ def node(u: Unit, rows: dict, entries: dict, on: bool, now: datetime.datetime, d
             + (page.drawer("Open work", counts, inner, True) if u.rows or u.projects else '<p class="lead">No open work in the ledger.</p>'))
     marks = "".join(f'<i id="unit-{e(n)}"></i>' for n in u.names)
     hint = " · ".join(x for x in ("home" if u.home else "", e(short), counts, f"{u.late} late message(s)" if u.late else "") if x)
-    return page.drawer(f'{marks}<span class="st">{MARK[u.status]} {u.status}</span> {e(u.name[:-9])}', hint, body, cls="unit s-" + u.status)
+    plain = f'{e(u.purpose)}{" " if u.purpose else ""}<small>{e(u.name[:-9])}</small> · '        # the address after the plain words
+    return page.drawer(f'{marks}<span class="st">{MARK[u.status]} {u.status}</span> {e(u.label)}', plain + hint, body, cls="unit s-" + u.status)
 
 
 STYLE = """<style>.st{color:var(--s)}.s-silent{--s:var(--silent)}.s-starved{--s:var(--starved)}.s-idle{--s:var(--idle)}.s-working{--s:var(--working)}</style>"""

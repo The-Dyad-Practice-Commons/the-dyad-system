@@ -36,6 +36,9 @@ capacity, without a second disposer anywhere.
   its presence file, announces and never orders, and asks nothing of the home: every question is the operator's.
 - **A desk** holds one topic of a member's function under that member's charter (a narrower fence, never
   a wider one); it sits on the member's board. The tree is as deep as the fences nest and never deeper.
+- **Program unit**: the home or a secretary, a unit that keeps a board over work of its own, its *program*. The home's is
+  the whole system, a secretary's its charter's domain. A desk is not one. The function word `program` is the home's
+  alone; a secretary is a program unit under its own word (steward #46).
 - **Span of control.** The operator's span is the dyad units, the home and every unit `paired-units` names: **at
   most seven dyad units**, the units the operator attends (Rule-16 Presence, #412; dyad-system #620). A solo,
   secretary or desk, is **never counted**: how many run is bounded by the host's capacity and each charter's
@@ -108,8 +111,9 @@ operator watches on its board — verbs for flows, a noun for the portfolio:
 `communicate` — the communications domain: the public channels, their registry, policy and joining guide, and every
 post, each drafted for the operator's posting `Y` — is a function `guards/seats_rules.txt` lists beside the seven, an
 instance's own (attack 63), and `dmc/seat-function.jsonld` names it so a unit holding it is read (steward #30).
-A system adopts the seven by copying the template; it renames, drops or adds a function by editing its own table —
-the craft ships the default, never the instance.
+A system adopts the seven by copying the template. It drops one by leaving its row out, and adds or relabels one in the
+operator's own `preferences-corpus/UNIT_TYPES.txt` (`naming.md` §5), never in this craft's list, which an upgrade replaces
+— the craft ships the default, never the instance.
 
 ## 5. The standing conduct of every unit
 What a unit does and never does, as the operator tends it (#285, #306; the process residue — what a row is,

@@ -526,3 +526,18 @@ read by code, is enough to show a unit's work by project and then by whose move.
 **Survivor:** `projectors/project_units.py`, `dmc/unit-status.jsonld`, the Guide §2 bullet, the tests. `MANIFEST.md` requires the core
 that has the field, 1.8.0. `VERSION` 0.11.1 → 0.12.0.
 Disposition: see the steward ledger, d-work #45.
+
+## Amendment — steward d-work #46 (2027-01-02: program unit, and labels on the Units view)
+**Claim (the steward operator's prompt, "secretary are program units as well as home"):** the home and every secretary are
+one kind, a unit with a board over work of its own, and the craft can say so with one term and no rename.
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| H1 | The Guide already uses "program unit". | **Confirmed against the text** | Six times, for the home alone. Those, and the guard's line on two live homes, now say "home". |
+| H2 | The home's function word must then change. | **Refuted** | It is in live names, board keys, inbox addresses, charter rows and history, in the core and here. Both words would have to be read for good. |
+| H3 | `cos-board` already says it. | **Refuted, scoped** | It names the board. The term names the units that keep one. |
+| H4 | A desk keeps work too. | **Survives, scoped** | It holds one topic of a secretary's program, on that secretary's board (§1). |
+| H5 | A closed line with a label, a purpose and a status is too long. | **Survives, scoped** | It wraps on a phone. Status stays first, and a desk shows no purpose. |
+
+**Survivor:** §1's bullet, two vocabulary rows, the Guide's §8 and §3, `projectors/project_units.py`.
+Disposition: see the steward ledger, d-work #46.

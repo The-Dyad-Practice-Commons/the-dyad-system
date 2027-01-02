@@ -7,6 +7,9 @@
 # Read by guards/seats.py and by the core's `dyad session name` when this craft is installed (dyad-operator,
 # #369 C7; the domain nouns since steward #29); absent craft, the core prints the bare form, the function word as a
 # unit's scope, and checks nothing. `#` comments, blank lines ignored.
+# One `purpose:` line per function, `purpose: <function> <text>`: what the operator goes to that unit for, in plain words
+# (rules/naming.md §5; steward d-work #46). A system changes a noun or a purpose, or adds a type of its own, by the same
+# lines in `preferences-corpus/UNIT_TYPES.txt`, never here: an installed craft stays as it was shipped.
 form: ^(?P<function>[a-z]+)(?:-(?P<topic>[a-z0-9]+(?:-[a-z0-9]+)*))?-(?P<hp>[0-9a-f]{8})$
 function: program
 function: counsel
@@ -24,3 +27,11 @@ domain: distribute distribution
 domain: operate operations
 domain: communicate communications
 domain: orchestrate orchestration
+purpose: program talks with you and keeps the whole board
+purpose: counsel keeps the rules and the words clear
+purpose: audit finds what went wrong and tests that fixes hold
+purpose: engineer builds and repairs the tools
+purpose: distribute packages, releases and installs
+purpose: operate looks after the machines and services
+purpose: communicate watches the channels and drafts what goes out
+purpose: orchestrate moves approved work between units

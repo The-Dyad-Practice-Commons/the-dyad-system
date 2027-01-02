@@ -148,6 +148,16 @@ class UnitsTests(unittest.TestCase):
         self.assertEqual([c["seat"] for c in free], ["communicate-fair-<hp>"])
         self.assertIn("no charter row", self.node(HIVES)); self.assertIn("<dt>domain</dt><dd>tools</dd>", self.node(OPS))
 
+    def test_a_plain_label_and_purpose_before_the_name(self):
+        said = pu.seats().purposes(root=CRAFT)
+        line = lambda n: re.search(r'</span> ([^<]*)</b> <em>(.*?)</em></summary>', self.node(n)).groups()
+        self.assertEqual(line(ENG)[0], "Engineering"); self.assertTrue(line(ENG)[1].startswith(f"{said['engineer']} <small>engineer</small> · "), line(ENG))
+        self.assertEqual(line(HOME)[0], "Home"); self.assertTrue(line(HOME)[1].startswith(f"{said['program']} <small>program</small> · home"))
+        self.assertEqual(line(HIVES)[0], "Engineering · hives"); self.assertTrue(line(HIVES)[1].startswith("<small>engineer-hives</small> · "))   # a desk: its topic, no purpose
+        (self.root / "preferences-corpus" / "UNIT_TYPES.txt").write_text("domain: engineer joinery\npurpose: engineer makes & mends <hives>\n")
+        self.assertEqual(line(ENG)[0], "Joinery"); self.assertIn("makes &amp; mends &lt;hives&gt; <small>", line(ENG)[1])
+        self.assertIn(f"<dt>unit name</dt><dd>{ENG}</dd>", self.node(ENG))
+
     def test_no_table_no_charter(self):
         (self.root / "preferences-corpus" / "MANDATES.md").unlink()
         self.assertEqual(pu.collect(self.root, NOW)[1], []); self.assertIn("no charter row", self.node(OPS))
