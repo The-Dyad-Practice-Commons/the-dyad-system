@@ -1,0 +1,26 @@
+# A presence file: what a session says it is working on. Advisory, never a lock.
+id = "presence"
+type = "record-type"
+title = "Presence"
+status = "active"
+area = "who"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "d-work/sessions/<name>.md"
+form = "key-value"
+change = "the agent, by `dyad session touch`"
+entity = "presence"                     # the guard whose parser reads it
+stores = ["presence"]
+
+[fields]
+session = { kind = "text", label = "Unit" }
+seen = { kind = "text", label = "Last seen" }
+root = { kind = "text", label = "Working tree" }
+rows = { kind = "list", label = "Rows", to = "row" }
+files = { kind = "list", label = "Files its plans touch" }
+writer = { kind = "text", label = "Written by" }
+host = { kind = "text", label = "Host" }
+holder = { kind = "text", label = "Session that holds it" }

@@ -116,6 +116,23 @@ files and almost never merge.
   guard, `dyad/guards/agent/decision_log.py`, checks shape, append-only, that each record is an existing decision
   record and each outcome one of its names, and that a `precedent` block names an existing `Y precedent` entry of its
   row (#644).
+- Outside the d-work store, and in the same pattern, the **record store**: `<instance>/records/<type>/<type>-<n>.toml`, one
+  file per **typed record**, its type a **record type**. Each is TOML; a long text is a Markdown file beside its record, which
+  names it. A type is itself a typed record, `<instance>/records/record-type/<name>.toml`, and holds no code: its statuses and
+  their moves, its fields, and the fields a status needs. It adds to the core and can drop or weaken none of it, and may extend
+  one other type, adding alone. A **record view**, `<instance>/records/record-view/<name>.toml`, is one too: it says which
+  records and fields a page shows, and narrows a type and never widens it. The id of these **schemas** is their name; a schema
+  is `draft`, used by nothing, then `active`, then `retired`, and a change to one not a draft is refused while a record under it
+  would fail. The core ships the schemas of both, and those of the system's own records (`dyad/schemas/`), which say where such
+  a record is stored and that it is read only; a craft ships its own.
+  The core fields are `id`, `type`, `title`, `status`, `area`, `created`, `updated`, `by` (who changed it last: `agent` or `operator`)
+  and `source`, and optional `project` and `refs`. The core rules hold for every record: an id is given once; a record is
+  archived, never deleted; a status moves only as its type allows; a required field is filled; a link names something that
+  exists; no credential is stored. `dyad record new|set` writes one record in the checkout, its id allocated one past every
+  id of its type this clone knows of. The store lies outside `<instance>/d-work/`, so no commit to it is ledger-only
+  (Rule-3) and every one reaches `main` by a pull request. One library, `dyad/scripts/typed_records.py`, holds the checks,
+  and the guard `dyad/guards/agent/typed_records.py` runs them at each push. Rows, plans, the board, the inbox and the other
+  d-work records keep their own forms and are never typed records (steward d-work #53).
 
 ## Presence
 - A session announces what it is working so another reads it *before* opening related work,
@@ -279,6 +296,8 @@ gathered them, and `refs: parent #N` already carries a mandate's count; see the 
 phases gain `staged` 2027-01-01 (steward d-work #43); see `../falsification/rules/rule-3-d-work.md`, amendment steward #43. Presence
 names the home and the area in place of cos, `secretary` and `cos-board` 2027-01-02 (steward d-work #49): the operator asked for three
 words, home, area and unit, and the old ones named a role by a trade; see the same record, amendment steward #49. Presence names the
-core's own data and its one reader 2027-01-02 (steward d-work #50); see the same record, amendment steward #50.
+core's own data and its one reader 2027-01-02 (steward d-work #50); see the same record, amendment steward #50. Store gains the
+record store 2027-01-02 (steward d-work #53): each new kind of record had taken a parser, a guard and tests of its own; see the same
+record, amendment steward #53.
 
 Set: System Requirements.

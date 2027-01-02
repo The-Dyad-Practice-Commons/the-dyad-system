@@ -1,0 +1,28 @@
+# A ruling: how one case was decided under a decision record, a candidate until you admit it as a precedent.
+id = "ruling"
+type = "record-type"
+title = "Ruling"
+status = "active"
+area = "work"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "d-work/decisions/<row>.md"
+form = "key-value"
+change = "the agent, which only adds"
+entity = "decision"                     # the guard whose parser reads it
+
+[fields]
+record = { kind = "text", label = "Decision record" }
+case = { kind = "text", label = "Case" }
+fields = { kind = "table", label = "What was given" }
+inputs = { kind = "note", label = "The case in words" }
+outcome = { kind = "text", label = "Outcome" }
+row = { kind = "link", label = "Row", to = "row" }
+status = { kind = "text", label = "Candidate or precedent" }
+source = { kind = "text", label = "Came from" }
+date = { kind = "text", label = "Date" }
+y = { kind = "text", label = "Your answer that admitted it" }
+precedent = { kind = "text", label = "The precedents it followed" }

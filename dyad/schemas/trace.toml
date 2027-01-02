@@ -1,0 +1,24 @@
+# A trace: where a row's time went.
+id = "trace"
+type = "record-type"
+title = "Trace"
+status = "active"
+area = "work"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "d-work/traces/<id>.md"
+form = "text"
+change = "the agent, by `dyad dwork trace`"
+entity = "trace"                     # the guard whose parser reads it
+stores = ["trace", "trace preview legacy"]
+
+[fields]
+row = { kind = "link", label = "Row", to = "row" }
+timeline = { kind = "note", label = "Timeline" }
+buckets = { kind = "note", label = "Where the time went" }
+counts = { kind = "note", label = "Counts" }
+bottleneck = { kind = "note", label = "Bottleneck" }
+limits = { kind = "note", label = "Limits" }

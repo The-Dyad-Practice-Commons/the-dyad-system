@@ -1,0 +1,29 @@
+# The home: the unit that tracks the areas, and every unit that has none, and holds the board.
+id = "home"
+type = "record-type"
+title = "Home"
+status = "active"
+area = "who"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+extends = "unit"
+
+[stored]                              # kept in a form of its own, and read only
+path = "d-work/board/_cos.md"
+form = "put together"
+change = "the home, by `dyad board`"
+entity = "seat"                     # the guard whose parser reads it
+stores = ["board cross-row", "board `cabinet` value"]
+[stored.from]                         # which field comes from where
+areas = "their names"
+units = "their names"
+board = "the board's own file"
+question = "the board's own file"
+
+[fields]
+areas = { kind = "list", label = "Areas it tracks", to = "area" }
+units = { kind = "list", label = "Units with no area", to = "unit" }
+question = { kind = "note", label = "Last question asked" }
+board = { kind = "table", label = "The board's own file" }

@@ -548,3 +548,26 @@ Claim: one function reads a unit's name, and the board's record decides what the
 orthogonal.
 
 Disposition: see the steward ledger, d-work #50.
+
+## Amendment — steward d-work #53 (2027-01-02: the record store)
+Claim: one library and one guard hold every new kind of record, and a kind is a data file.
+
+| # | attack | result |
+|---|---|---|
+| 1 | The existing stores should move into it. | **Refuted**: rows, plans, the board and the inbox are frozen surface with rules of their own, and gain no check by moving. |
+| 2 | A type, or a view, can switch off a core rule. | **Refuted**: a type is a record with six fields of its own, and none names a core rule. A view that opens what its type closes is refused. A field named as a core one, or any other key, refuses the type. |
+| 3 | TOML needs a package. | **Narrowed**: Python reads it by itself, so reading, the rules and the guard need none. Writing takes `tomlkit`, pinned in the manifest, and without it a write is refused. |
+| 4 | A save rewrites the file and loses the operator's comments. | **Refuted**: only the lines whose value changed are written, by test, and the result is read back before it is kept. |
+| 5 | A change to a record is clerical, as a ledger-only commit is, so it may go straight to `main`. | **Confirmed against it**: the store is not under `<instance>/d-work/`, so the main fence refuses it, and the plan gate asks the commit for an authorized row. The fence is not widened here; whether an operator's own edit needs the pull request is the operator's to decide. |
+| 6 | The guard needs pydantic, so a host without it cannot push. | **Refuted**: the core rules and the kinds need the standard library alone. Without pydantic lengths and choices are not checked, which one warning says, and every write is refused. |
+| 7 | A schema is no record, since a record needs a schema. | **Narrowed**: the chain ends in the core, which ships the schema of `record-type`, itself written as a `record-type` record and read by its own rules, by test. |
+| 8 | One saved schema makes a hundred records wrong at once. | **Confirmed and fixed**: a change to a schema in use first checks each record under it and each view of it, and is refused with the list. |
+| 9 | The shipped schemas of rows, plans and units restate the guards and drift. | **Narrowed**: their readers call the guards' parsers, a test compares the field names, and another names every guard and store with no schema. |
+| 10 | An id given on a branch that was dropped is given again. | **Survives, scoped**: the next id is past every id any branch this clone has fetched ever added. Two clones that have not pushed can give the same id; git then reports the conflict, and the guard names a record that takes an id already on the base. |
+
+**Rule-6.** Four terms enter, `record store`, `record type`, `record view` and `typed record`, each used by Rule-16 alone. `record` keeps its senses in
+the provenance and falsification terms. **Pairwise (Rule-5).** **16–3**: what may go straight to `main` stays Rule-3's, cited. **16–7**:
+the credential shapes stay that guard's, imported. **16–14**: pydantic is the kernel's, now imported, and tomlkit a library row. **16–20**: two reference kinds,
+resolved by this guard. The others are unchanged. Coherent, orthogonal.
+
+Disposition: see the steward ledger, d-work #53.

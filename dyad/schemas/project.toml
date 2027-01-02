@@ -1,0 +1,22 @@
+# A project: a row that other rows name as theirs.
+id = "project"
+type = "record-type"
+title = "Project"
+status = "active"
+area = "work"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+extends = "row"
+
+[stored]                              # kept in a form of its own, and read only
+path = "d-work/rows/<id>.md"
+form = "key-value"
+change = "the agent, by `dyad dwork`"
+entity = "row"                     # the guard whose parser reads it
+[stored.from]                         # which field comes from where
+rows = "the rows that name it"
+
+[fields]
+rows = { kind = "list", label = "Rows in it", to = "row" }

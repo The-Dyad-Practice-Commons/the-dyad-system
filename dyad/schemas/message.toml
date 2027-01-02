@@ -1,0 +1,30 @@
+# A message in a unit's inbox: information, never an answer.
+id = "message"
+type = "record-type"
+title = "Message"
+status = "active"
+area = "work"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "d-work/inbox/<unit>/<stamp>-<from>-<n>.md"
+form = "key-value"
+change = "the agent, by `dyad inbox post`"
+entity = "message"                     # the guard whose parser reads it
+stores = ["inbox message", "inbox marker"]
+[stored.from]                         # which field comes from where
+read = "the .read file beside it"
+reader = "the .read file beside it"
+
+[fields]
+from = { kind = "text", label = "From" }
+to = { kind = "text", label = "To" }
+row = { kind = "link", label = "Row", to = "row" }
+kind = { kind = "text", label = "Kind" }
+sent = { kind = "text", label = "Sent" }
+body = { kind = "note", label = "Message" }
+writer = { kind = "text", label = "Written by" }
+read = { kind = "text", label = "Read at" }
+reader = { kind = "text", label = "Read by" }

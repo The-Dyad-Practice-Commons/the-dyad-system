@@ -463,6 +463,8 @@ REFERENCES = [
     ("decision.row->row",         "decision",   "row",           None,              "row",        "guard:agent/decision_log.py"), # #644: a ruling's covering row, and its file's
     ("decision.record->dmc",      "decision",   "record",        None,              "dmc",        "guard:agent/decision_log.py"), # #644: the record it applies
     ("row.project->row",          "row",        "project",       rows_project,      "row",        row_exists),                    # steward #45: the row that is its project
+    ("typed_record.refs->row",    "typed_record", "project, refs", None,            "row",        "guard:agent/typed_records.py"),   # steward #53
+    ("typed_record.link->typed_record", "typed_record", "project, refs, link", None, "typed_record", "guard:agent/typed_records.py"),   # steward #53
 ]
 
 def craft_references_contrib(pkg: Path = dyadlib.PKG) -> list[tuple[str, tuple]]:

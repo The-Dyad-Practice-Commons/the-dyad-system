@@ -1,0 +1,37 @@
+# A board entry: what is in flight on a row, and the question it owes.
+id = "board-entry"
+type = "record-type"
+title = "Board entry"
+status = "active"
+area = "work"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "d-work/board/<id>.md"
+form = "key-value"
+change = "the agent, by `dyad board`"
+entity = "board"                     # the guard whose parser reads it
+stores = ["board entry", "board `waiting-on` value"]
+
+[fields]
+row = { kind = "link", label = "Row", to = "row" }
+holder = { kind = "text", label = "Holder" }
+cabinet = { kind = "text", label = "Cabinet" }
+phase = { kind = "text", label = "Phase" }
+owner = { kind = "text", label = "Unit that works it" }
+waiting-on = { kind = "text", label = "Waits on" }
+next = { kind = "note", label = "Next act" }
+since = { kind = "text", label = "Since" }
+question = { kind = "note", label = "Question" }
+promised = { kind = "note", label = "Promised" }
+note = { kind = "note", label = "Note" }
+what = { kind = "note", label = "What" }
+why = { kind = "note", label = "Why" }
+how = { kind = "note", label = "How" }
+counter = { kind = "note", label = "Strongest counter" }
+reconcile = { kind = "note", label = "Reconciliation" }
+present = { kind = "text", label = "How it is presented" }
+gates = { kind = "text", label = "Rows it waits for" }
+writer = { kind = "text", label = "Written by" }

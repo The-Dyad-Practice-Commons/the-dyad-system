@@ -1,0 +1,19 @@
+# An audit: a review the agent wrote for you to answer.
+id = "audit"
+type = "record-type"
+title = "Audit"
+status = "active"
+area = "work"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "audits/<date>-<slug>.md"
+form = "text"
+change = "a pull request"
+
+[fields]
+name = { kind = "text", label = "Name" }
+title = { kind = "text", label = "Title" }
+text = { kind = "note", label = "Text" }

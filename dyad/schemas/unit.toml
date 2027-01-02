@@ -1,0 +1,58 @@
+# A unit: a position a session holds. It has no file of its own; its record is put together when it is read.
+id = "unit"
+type = "record-type"
+title = "Unit"
+status = "active"
+area = "who"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "d-work/sessions/<name>.md"
+form = "put together"
+change = "its session; a charter or a pairing by a pull request"
+entity = "seat"                     # the guard whose parser reads it
+[stored.from]                         # which field comes from where
+name = "the presence file's name"
+names = "every presence file its holder has used"
+function = "its name"
+topic = "its name"
+label = "the unit types"
+purpose = "the unit types"
+seen = "its presence file"
+host = "its presence file"
+home = "the board's own file"
+paired = "preference paired-units"
+charter = "its charter's row"
+rows = "the board's entries and its presence file"
+projects = "the same, for the rows that are projects"
+unread = "its inbox"
+late = "its inbox"
+oldest = "its inbox"
+read = "the marks of its inbox"
+quiet = "its presence file"
+status = "its rows and its inbox"
+tracked-by = "its name"
+
+[fields]
+name = { kind = "text", label = "Name" }
+names = { kind = "list", label = "Every name its holder has used" }
+function = { kind = "text", label = "Function" }
+topic = { kind = "text", label = "Topic" }
+label = { kind = "text", label = "Plain name" }
+purpose = { kind = "text", label = "What you go to it for" }
+charter = { kind = "link", label = "Charter", to = "charter" }
+tracked-by = { kind = "link", label = "Tracked by", to = "unit" }
+paired = { kind = "yes/no", label = "Paired with you" }
+home = { kind = "yes/no", label = "Is the home" }
+rows = { kind = "list", label = "Rows it holds", to = "row" }
+projects = { kind = "list", label = "Projects it holds", to = "project" }
+seen = { kind = "text", label = "Last seen" }
+host = { kind = "text", label = "Host" }
+quiet = { kind = "yes/no", label = "No ledger entry for a while" }
+unread = { kind = "number", label = "Unread messages" }
+late = { kind = "number", label = "Late messages" }
+oldest = { kind = "text", label = "Oldest late message" }
+read = { kind = "text", label = "Last read its inbox" }
+status = { kind = "text", label = "Status" }

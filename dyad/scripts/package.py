@@ -290,6 +290,10 @@ means `dyad/bin/dyad` from the git root (or python3.12 dyad/scripts/package.py).
                                 <sha> and <sha> is not yet on main; then `git merge --no-ff <sha>` onto origin/main in
                                 the land worktree and one push to main through the pre-push gate (Rule-14 property 3);
                                 one line naming the authorizing entry, or `refused: <reason>`
+  dyad record types | list [<type>] | new <type> key=value… | set <id> key=value… | type-from <file>
+                                the typed records of <instance>/records/, TOML (scripts/typed_records.py, steward #53): a type is
+                                a file there and adds no code; `new` and `set` write this checkout, and a change reaches
+                                main by a pull request
   dyad playbook profile <name>  one play-book's profile (scripts/playbook_profile.py, #642): each step's words and the
                                 dmc ids and commands it cites, each cited record's words and kind, the run total, and
                                 the median inference and mechanical seconds of the traces of rows whose plan names it
@@ -2960,6 +2964,8 @@ if __name__ == "__main__":
         sys.exit(cmd_board(a[1:]))
     if a and a[0] == "inbox":
         sys.exit(cmd_inbox(a[1:]))
+    if a and a[0] == "record":   # steward #53: the typed records (scripts/typed_records.py)
+        sys.exit(dyadlib.load_module(PKG / "scripts" / "typed_records.py", "dyad_typed_records").main(a[1:], REPO))
     if a and a[0] == "ledger":
         sys.exit(cmd_ledger())
     if a and a[0] == "dwork":

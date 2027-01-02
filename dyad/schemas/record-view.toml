@@ -1,0 +1,58 @@
+# The schema of a view: which records a page shows, which of their fields, and which of those are open there.
+id = "record-view"
+type = "record-type"
+title = "Record view"
+status = "active"
+area = "schemas"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+start = "draft"
+
+[statuses]
+draft = ["active"]
+active = ["retired"]
+retired = ["active"]
+
+[fields.types]
+kind = "list"
+label = "The types it covers"
+to = "record-type"
+required = true
+edit = true
+
+[fields.only]
+kind = "table"                        # status = ["planted", "resting"]
+label = "Only the records where each field holds one of these"
+edit = true
+
+[fields.show]
+kind = "list"
+label = "The fields shown, in this order"
+edit = true
+
+[fields.edit]
+kind = "list"
+label = "Of those, the ones open to edits"
+edit = true
+
+[fields.read-only]
+kind = "yes/no"
+label = "Nothing is open to edits"
+edit = true
+
+[fields.line]
+kind = "list"
+label = "The fields of the line that sums up a record"
+edit = true
+
+[fields.order]
+kind = "list"
+label = "The order, a field after - last first"
+edit = true
+
+[fields.group]
+kind = "text"
+label = "One heading for each value of this field"
+edit = true

@@ -2,7 +2,7 @@ import contextlib, importlib.util, inspect, io, json, os, shutil, subprocess, sy
 from pathlib import Path
 PKG = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PKG / "scripts")); import dyadlib, livetest
-CORE = ["agent/board", "agent/decision_log", "agent/dmc", "agent/frame", "agent/inbox", "agent/merges", "agent/plans", "agent/provenance", "agent/prs", "agent/records", "agent/references", "agent/rows", "agent/rules", "agent/seats", "agent/sessions", "agent/traces", "agent/vocabulary",
+CORE = ["agent/board", "agent/decision_log", "agent/dmc", "agent/frame", "agent/inbox", "agent/merges", "agent/plans", "agent/provenance", "agent/prs", "agent/records", "agent/references", "agent/rows", "agent/rules", "agent/seats", "agent/sessions", "agent/traces", "agent/typed_records", "agent/vocabulary",
         "craft/crafts", "infra/bundle", "infra/containment", "infra/manifest", "preferences/preferences"]   # craft/crafts: the craft guard (#156); infra/bundle: Rule-11 p7 (#196)
 KNOWN_CRAFTS = {"sysadmin": ["changelog", "events", "ops_scripts", "runbooks"], "sysarch": ["registry"], "syseng": ["invariants", "naming", "tests"], "lan-git": ["image"]}   # #155, #160, #162, #181
 def craft_guards(name: str, pkg: Path = PKG) -> list[str]:
@@ -107,7 +107,7 @@ class PackageTests(livetest.LiveCase):
             self.assertIsInstance(mod.ENTITY, str); self.assertTrue(mod.FIELDS); self.assertTrue(callable(mod.check_package))
             self.assertEqual(tx, mod.TRANSACTION); self.assertEqual(tx, hasattr(mod, "check_transaction") and tx)
             self.assertTrue(callable(mod.describe), f"{rel}: no describe()")
-        self.assertEqual({e[1] for e in reg if e[3]}, {"containment", "rows", "prs", "provenance", "merges", "inbox", "decision_log"} | ({"events"} if "sysadmin" in CRAFTS else set()))   # events: the sysadmin craft's (#171); provenance: #191; merges: #541; inbox: #536; decision_log: #644
+        self.assertEqual({e[1] for e in reg if e[3]}, {"containment", "rows", "prs", "provenance", "merges", "inbox", "decision_log", "typed_records"} | ({"events"} if "sysadmin" in CRAFTS else set()))   # events: the sysadmin craft's (#171); provenance: #191; merges: #541; inbox: #536; decision_log: #644
         self.assertEqual(pkg.CONTRACT, dyadlib.CONTRACT)   # one contract definition, shared with the craft guard (#156)
         self.assertEqual(len({mod.ENTITY for *_, mod, _ in reg}), len(reg), "one ENTITY per guard")
     def test_list_prints_registry(self):
