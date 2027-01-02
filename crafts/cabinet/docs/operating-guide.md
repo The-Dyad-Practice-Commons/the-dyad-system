@@ -35,14 +35,14 @@ cannot check.
 - **Every unit and every open row on one page** (steward d-work #42). `dyad project operation` writes the Operation
   Dashboard, one file with three tabs: Units, Rows and Notice. Units is a tree of drawers: how you reach a unit, the unit,
   its charter, status, reach and open work, whose move each row is (yours, its own, another's), then the row. A closed
-  line says what is inside, and opening a unit opens the rows that wait on you (#44). Each unit reads one of four
-  statuses (`dmc:unit-status`): **silent**, a row of its own or late mail waits on it and it has made no ledger entry for
-  more than six hours; **working**, a row of its own waits on it, or late mail alone does, and it made one within them;
-  **starved**, every row it has waits on someone else; **idle**, no row in flight and no late mail. Each unit also
-  shows the three routes other units have to it: a direct message, its inbox, and the channels for another system. The
-  Notice tab holds what the records say about the units together: the solos to look at, late mail and the boxes nobody
-  reads. The home publishes the page from the file, as a private page. It reads the ledger alone, it does not refresh itself, and
-  it holds no `Y`: you answer in chat.
+  line says what is inside, a unit's its plain label and purpose first (#46), and opening a unit opens the rows that
+  wait on you (#44). Each unit reads one of four statuses (`dmc:unit-status`): **silent**, a row of its own or late
+  mail waits on it and it has made no ledger entry for more than six hours; **working**, a row of its own waits on it,
+  or late mail alone does, and it made one within them; **starved**, every row it has waits on someone else; **idle**,
+  no row in flight and no late mail. Each unit also shows the three routes other units have to it: a direct message,
+  its inbox, and the channels for another system. The Notice tab holds what the records say about the units together:
+  the solos to look at, late mail and the boxes nobody reads. The home publishes the page from the file, as a private
+  page. It reads the ledger alone, it does not refresh itself, and it holds no `Y`: you answer in chat.
 - **Work by project** (steward d-work #45). A row may name its project: another row, by number (`dyad dwork new …
   --project <id>`, changed with `dyad dwork state <id> <state> --project <id>|none` until the row is finished). The page
   then groups Rows, and each unit's open work, by project first, those with something on you at the top, and *Ungrouped*
@@ -135,7 +135,10 @@ own PR as before. Every unit, the home included, runs the run-book's steps by na
 row.
 
 ## 3. Opening a unit
-1. **Name it before it exists.** Pick the function (a row of your mandates table) and, for a desk, the topic.
+1. **Name it before it exists.** Pick the function, which is the unit's type, and, for a desk, the topic. The type gives
+   its plain label and its purpose: **Engineering**, *builds and repairs the tools*. To change those words, or to add a
+   type of your own (a household's, a hobby's, a trade's), write the lines in `preferences-corpus/UNIT_TYPES.txt`
+   (`../rules/naming.md` §5, steward #46). A type gives a unit no authority; your charter row does (§4).
    The unit's holder handle (`<hp>`) is the first eight hex characters of the harness session you are about to
    create, so the full name is known only once the session exists.
 2. **Create the session** (a cloud or terminal session of your harness with the repository attached) and **title
@@ -255,21 +258,21 @@ craft is absent, and checks nothing).
 ## 8. The three modes of attendance, and where a question is asked
 You are not at every unit at once. The organization has three **modes**, read from the units you declare you
 attend and checked against what you did (#388, #412; the rule's own sentence: `../rules/organization.md` §6):
-- **pure M3** — only the program unit is paired: every member unit's question comes to you through the
+- **pure M3** — only the home is paired: every member unit's question comes to you through the
   home;
 - **pure M4** — every live unit is paired: each unit asks you in its own chat;
-- **hybrid** — the program unit and some of the others are paired: the paired ones ask you directly, the
+- **hybrid** — the home and some of the others are paired: the paired ones ask you directly, the
   rest through the home.
 
 **One span, and a channel.** Your span is the units you attend — sit at, read, answer in their own chat: the dyad
 units, at most seven, the home among them. The home's roll-up is not a span: it is the channel you read, folded to
 seven lines (§2). Neither is how many units run: solos scale with the host's capacity (§11, dyad-system #620). A hundred units are one span for you while you
-attend only the program unit and it orchestrates the rest through its members; what you would feel is a second
+attend only the home and it orchestrates the rest through its members; what you would feel is a second
 or a third unit you have to watch, never the hundredth you do not (#412).
 
-**Attendance is declared, and the records check it.** The units you attend beside the program unit are the
+**Attendance is declared, and the records check it.** The units you attend beside the home are the
 preference `paired-units`, yours to set: unit names, or unit names without their `-<hp>` (`counsel` covers every
-holder of the counsel unit), or `none`. Its default is `none`: only the program unit is paired, and every
+holder of the counsel unit), or `none`. Its default is `none`: only the home is paired, and every
 other unit's question reaches you through the home. Pairing a unit — or unpairing it — is a preferences-zone PR you dispose, like
 any preference; nothing a unit writes about itself makes it paired (#295: a holder is what the process says).
 The records are the check, read over the **attendance window** (the preference `attendance-window`, default 7
@@ -277,7 +280,7 @@ days): a disposition you gave in a live unit's own chat — not a mandate's inhe
 the preference does not declare prints `undeclared`, because you answered where you said you were not — the
 home reports it to you once, and no member unit reports it as an incident of its own; a declared
 unit with no disposition of yours within the window prints `warn`, because you said you were there and have not
-been. The mode is read over the live units (presence files within the stale window): only the program unit
+been. The mode is read over the live units (presence files within the stale window): only the home
 paired → M3, the default; every live unit → M4; otherwise hybrid. `dyad session list` prints the declared set,
 the mode, each unit's kind (`dyad` or `solo`) and route (`chat` or `relayed`), and the two check lines.
 The check is only as true as the notes a unit writes, so a unit records the two dispositions that are not its

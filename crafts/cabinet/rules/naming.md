@@ -85,7 +85,19 @@ guard's, as warnings (`../guards/seats.py`): a function with no `domain:` line, 
 sharing one scope, `home` on a function other than `program`, a desk topic equal to a scope. S1–S4 and the ranks are
 inference, stated in the record.
 
-## 5. The names history keeps
+## 5. A unit's type: its label and its purpose
+A function word is a **unit type**: with it go the plain words the operator reads. Its **label** is its scope noun (§4)
+with a capital, `Engineering`, and a desk's is that and its topic, `Communications · channels`. Its **purpose** is one
+plain line, a `purpose:` line in `../guards/seats_rules.txt`, saying what the operator goes to that unit for. The
+Operation Dashboard shows the two before the unit name, which stays: messages, charters and commands use it.
+- **The operator's own types and words** are in `preferences-corpus/UNIT_TYPES.txt`, optional, the operator's by a
+  preferences-zone PR, in the same lines: `function: garden`, `domain: garden garden`, `purpose: garden plans the beds and
+  keeps the planting dates`. Code reads the two lists as one. An own `domain:` or `purpose:` line stands in place of the
+  craft's, so a shipped type is relabelled without editing an installed craft. The form (§1) is never read from it.
+- **A type gives no authority.** It is words and a name. What a unit may do is its charter alone (`organization.md` §3).
+- The guard warns on a type with no purpose, a line that names no type, and an own type that is not one word `[a-z]+`.
+
+## 6. The names history keeps
 A presence file is never deleted or renamed (Rule-16): `cos.md`, `cos-1.md`, `cos-59cec502.md`, `cab-2-8c27a6fd.md`,
 `unnamed-<hex>.md` and the rest stay as the record of who sat where. `seats.py` counts them as outside the form,
 in one line, and fails nothing; a holder that takes a new unit writes a new file and leaves the old one. An
@@ -94,7 +106,7 @@ before it writes anything (#561), so no new one appears, and those already writt
 this form exists to make visible, not an error of the store.
 
 ## When
-- A function is added to the mandates table: its `function:` line is added to `seats_rules.txt` in the same
-  craft-zone change, so the guard and `dyad session name` read the same list the operator wrote, with its `domain:` line chosen by
-  §4.
+- A system adds a function: its `function:`, `domain:` (chosen by §4) and `purpose:` lines go in the operator's own
+  `UNIT_TYPES.txt` (§5), and its charter, when a unit is to open, in the mandates table. The craft adds one to every
+  system: the same lines in `seats_rules.txt`, by a craft-zone change.
 - The form changes: `seats_rules.txt`, this rule, the guard's test and the craft's `VERSION` change together.

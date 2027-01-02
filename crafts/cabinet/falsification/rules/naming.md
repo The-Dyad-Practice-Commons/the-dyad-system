@@ -62,3 +62,21 @@ nouns (its own PR; `dyad/falsification/rules/rule-16-concurrent-sessions.md`, am
 
 `VERSION` 0.9.1 → 0.9.2.
 Disposition: see the steward ledger, d-work #29.
+
+## Amendment — steward d-work #46 (2027-01-02: a unit's type, its label and its purpose)
+**Claim (the steward operator's prompt, ""communicate", "counsel", "distribute", "engineer" aren't very useful label. all
+units can be instantiated of any type"):** a noun already chosen for the title, shown with a capital and one plain line,
+tells a reader what a unit is for, and a system can change either or add a type with no edit to the craft.
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| V1 | The label replaces the unit name. | **Refuted** | Messages, charters and commands address the name, and two holders of one type share a label. It is shown first, the name after it. |
+| V2 | The nouns are no plainer: "Governance" is vague too. | **Survives, scoped** | Hence the purpose beside it, and the operator's own line in place of either. |
+| V3 | Labels need a list of their own. | **Refuted** | The `domain:` noun is one already, chosen by `dmc:function-scope`. |
+| V4 | A system adds a function by editing its own table. | **Confirmed against the text** | The guard then warned that the craft lists no such function, and an installed craft that is edited is refused at its next upgrade unless forced. The operator's own file closes both. |
+| V5 | The core must learn of that file. | **Refuted** | It reads types through this guard's `rules()` and `domains()`, which read both lists. |
+| V6 | An own line could change what a name is. | **Refuted** | `form:` is read from the craft's data alone, and a type word no name could hold is not read. |
+| V7 | A type gives authority. | **Refuted** | No reader takes a permission from it. The charter is the operator's row. |
+
+**Survivor:** §5 and its data, `seats.py` (`type_lines`, `purposes`, `label`, `check_types`), their tests. `VERSION` 0.12.0 → 0.13.0.
+Disposition: see the steward ledger, d-work #46.
