@@ -40,7 +40,9 @@ FIELDS = ("seat", "function", "topic", "hp")                    # what `parse_se
 DATA = Path(__file__).resolve().with_name("seats_rules.txt")
 OWN = "UNIT_TYPES.txt"                                          # under the preferences corpus, optional: the operator's own types and words (#46)
 SOURCES = f"{DATA.name}, {OWN}"                                 # how a warning names the two together
-KEYS = ("function", "domain", "purpose")                        # the line keys of a unit type; `form:` is the craft's alone
+KEYS = ("function", "domain", "purpose", "duty", "read")        # the line keys of a unit type; `form:` is the craft's alone
+EVERY = "*"                                                     # in a duty or read line: every program unit
+TEMPLATE = Path(__file__).resolve().parents[1] / "templates" / "mandates.md"     # the charters the craft proposes, never one a unit holds
 MANDATES = "MANDATES.md"                                        # under the preferences corpus; the template's seed
 MANDATE_COLUMNS = ("seat", "function", "domain", "fence", "ceiling", "escalations", "revocation")
 LEADER = "program"                                              # the function whose bare seat is the leader (plan #369 revision 10)
@@ -110,17 +112,44 @@ def purposes(data: Path = DATA, root: Path | None = None) -> dict[str, str]:
     """{function: what the operator goes to its unit for}."""
     return first(type_lines("purpose", data, root))
 
+def kit_lines(key: str, function: str, program_unit: bool = True, data: Path = DATA, root: Path | None = None) -> list[str]:
+    """The `duty` or `read` texts of a type, those of every program unit first: the craft's, then the operator's own, which add."""
+    lines = [v.partition(" ") for k, v in read_lines(data) + own_lines(root) if k == key]
+    return [t.strip() for who in ([EVERY] if program_unit else []) + [function] for f, _, t in lines if f == who and t.strip()]
+
+def template_rows(path: Path) -> list[dict[str, str]]:
+    """The rows of a charter template, or of any mandates table, by column name."""
+    return charter_rows(path.read_text())
+
+def charter_rows(text: str) -> list[dict[str, str]]:
+    head = dyadlib.table_header(text)
+    return [dict(zip(head, r)) for r in dyadlib.table_rows(text) if len(r) == len(head)] if tuple(head) == MANDATE_COLUMNS else []
+
 def label(function: str, topic: str = "", nouns: dict[str, str] | None = None) -> str:
     """The plain label of a unit: its type's noun with a capital, a desk's topic after it; the function word with no noun."""
     noun = (nouns or {}).get(function, "")
     return (noun[:1].upper() + noun[1:] or function) + (f" · {topic}" if topic else "")
 
+def absent_craft(path: str) -> bool:
+    """A file of a craft this system has not installed: nothing to read, and nothing to warn of."""
+    parts = Path(path).parts
+    return parts[:1] == ("crafts",) and len(parts) > 2 and not (dyadlib.PKG.parent / "crafts" / parts[1]).is_dir()
+
 def check_types(functions: list[str], root: Path | None = None) -> list[str]:
     """The unit types, as warnings: a type with no purpose, a purpose that names no type, and in the operator's own file a
-    type word no unit name could hold or a line no reader knows."""
+    type word no unit name could hold or a line no reader knows; a kit line of no type or naming no file; a shipped type
+    with no charter to propose."""
     said = purposes(root=root)
     msgs = [f"warning: {SOURCES}: type {f!r} has no `purpose:` line (naming.md §5)" for f in functions if not said.get(f)]
     msgs += [f"warning: {SOURCES}: purpose line for {f!r}, which no `function:` line names" for f in said if f not in functions]
+    for key, val in read_lines(DATA) + own_lines(root):
+        who, _, text = val.partition(" ")
+        if key in ("duty", "read") and who not in [EVERY, *functions]:
+            msgs.append(f"warning: {SOURCES}: {key} line for {who!r}, which no `function:` line names")
+        elif key == "read" and not any((b / text.strip()).is_file() for b in (dyadlib.PKG.parent, root or dyadlib.PKG.parent)) and not absent_craft(text.strip()):
+            msgs.append(f"warning: {SOURCES}: read line of {who!r}: no file {text.strip()!r}")
+    shipped = {r["function"] for r in template_rows(TEMPLATE)}
+    msgs += [f"warning: {TEMPLATE.name}: no charter row for the craft's type {v!r}" for k, v in read_lines(DATA) if k == "function" and v not in shipped]
     for key, val in own_lines(root):
         if key not in KEYS:
             msgs.append(f"warning: {OWN}: line `{key}:` is not one of {', '.join(k + ':' for k in KEYS)}, and is not read")

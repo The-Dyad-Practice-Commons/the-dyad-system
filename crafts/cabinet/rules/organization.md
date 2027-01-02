@@ -92,7 +92,8 @@ The columns: `seat` (the name, or the name's form for a unit not yet opened), `f
 in the words the operator watches), `fence` (the paths and act kinds its rows may touch), `ceiling` (how many rows
 one plan of that unit may accrete), `escalations` (what returns to the operator as an explicit question whatever
 the plan says), `revocation` (the change that ends the charter). `guards/seats.py` reads the table's shape and the
-function column; what a charter *permits* is the operator's reading, never a guard's.
+function column; `../scripts/unit_type.py` prints a charter as held from `origin/main` alone, and otherwise a proposed
+row that says the unit has none; what a charter *permits* is the operator's reading, never a guard's.
 
 ## 4. The default organization
 Seven functions, one leader and six members (plan #369 revisions 8–10, falsified there; `orchestrate` added by dyad-system #557), each named by what the
@@ -110,8 +111,8 @@ operator watches on its board — verbs for flows, a noun for the portfolio:
 
 `communicate` — the communications domain: the public channels, their registry, policy and joining guide, and every
 post, each drafted for the operator's posting `Y` — is a function `guards/seats_rules.txt` lists beside the seven, an
-instance's own (attack 63), and `dmc/seat-function.jsonld` names it so a unit holding it is read (steward #30).
-A system adopts the seven by copying the template. It drops one by leaving its row out, and adds or relabels one in the
+system's own to open (attack 63), and `dmc/seat-function.jsonld` names it so a unit holding it is read (steward #30).
+A system adopts them by copying the template, which has a row for each of the eight. It drops one by leaving its row out, and adds or relabels one in the
 operator's own `preferences-corpus/UNIT_TYPES.txt` (`naming.md` §5), never in this craft's list, which an upgrade replaces
 — the craft ships the default, never the instance.
 
@@ -137,6 +138,13 @@ who disposes — stays the core's):
 - **Hold the question.** The home relays each unit's completion evidence into the parent's own completion reply;
   the operator disposes once, over the set the evidence lists (Rule-3's Completion clause, the mandate
   form). No unit merges on another unit's reading, and no unit reads silence as consent.
+- **Read your kit, keep your page.** A unit's first act, and that of any session that takes it over, is
+  `../scripts/unit_type.py <type>`: its charter as held on `origin/main`, its duties, what to read. A duty the charter
+  does not allow is not done: the unit reports it. Every program unit, solo or paired, creates and manages its own
+  Operation Dashboard, one private page: the home's shows the whole system, a secretary's its own program (`dyad project
+  operation --unit <its name>`). The unit uploads the generated file at the end of a turn in which it recorded a question,
+  an answer or a row's change, at most once a turn, and writes none of it. That it did is conduct, which nothing checks
+  (steward #46).
 - **Execute your own merge, on the record.** A unit merges its own PR itself, clerically (Rule-2), once the
   operator's Done disposition naming that PR at its head is recorded on `main` — given in the unit's own chat or in
   the cos's — with `dyad merge <pr> --head <sha>`, which acts only on that recorded entry and the PR's live head and

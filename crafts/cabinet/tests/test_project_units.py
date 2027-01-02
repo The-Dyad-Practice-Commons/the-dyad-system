@@ -158,6 +158,20 @@ class UnitsTests(unittest.TestCase):
         self.assertEqual(line(ENG)[0], "Joinery"); self.assertIn("makes &amp; mends &lt;hives&gt; <small>", line(ENG)[1])
         self.assertIn(f"<dt>unit name</dt><dd>{ENG}</dd>", self.node(ENG))
 
+    def test_the_view_cut_to_one_unit(self):
+        mods = [pu, page]
+        with mock.patch.object(page, "view_modules", lambda pkg=None: mods):
+            scope, suffix, only = page.unit_names(self.root, ENG)
+            text, _, failed = page.build(self.root, scope=scope, only=only)
+            self.assertEqual(text, page.build(self.root, scope=scope, only=only)[0])
+        self.assertEqual((failed, suffix, only), ([], "engineer", {ENG, HIVES}))
+        self.assertEqual({n for n in re.findall(r'id="unit-([^"]+)"', text)}, {ENG, HIVES, HIVES_WAS})                    # it and its desk, every name of each
+        self.assertEqual(sorted(re.findall(r' id="row-(\d+)"', text)), ["2", "8", "9"]); self.assertNotIn("the yard", text)
+        self.assertRegex(text, rf'<details class="d unit s-working" open><summary><b><i id="unit-{ENG}">')               # its own drawer opens
+        self.assertRegex(text, rf'<details class="d unit s-idle"><summary><b><i id="unit-{HIVES}">')
+        self.assertLess(text.index(f'id="unit-{ENG}"'), text.index(f'id="unit-{HIVES}"'))                                 # itself first, then its desks
+        ids = re.findall(r' id="([^"]+)"', text); self.assertTrue(set(re.findall(r'href="#([^"]+)"', text)) <= set(ids))
+
     def test_no_table_no_charter(self):
         (self.root / "preferences-corpus" / "MANDATES.md").unlink()
         self.assertEqual(pu.collect(self.root, NOW)[1], []); self.assertIn("no charter row", self.node(OPS))
