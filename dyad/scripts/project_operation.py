@@ -12,12 +12,22 @@ Every view is built of one part, `drawer`: a line that says what is inside, and 
 `now` is the newest commit's time, never the clock, so one corpus state gives one page byte for byte; the browser alone
 says how old the records are. A view that raises is a tab naming the failure, and the command exits 1. Read-only: it
 writes <instance>/projections/operation.html, generated and never tracked, and holds no `Y`.
-  project_operation.py        write the page and print one line per view
+
+Another dyad system's page (steward d-work #47): `--repo` copies that repository to a temporary place, without its
+`CLAUDE.md` files and `.claude`, reads the copy with this core's code and deletes it, on an error too (a killed process,
+SIGKILL, is the one exception). Nothing of the target runs: not its scripts, its hooks or its git settings. What the
+session's own git access cannot read is not read. Every page names its repository under the title, from `origin`.
+  project_operation.py                     write this system's page and print one line per view
+  project_operation.py --repo <target>     another system's: owner/name on GitHub, an https or ssh address, or a path
+                                           (a relative path starts with `./` or `../`); default file
+                                           <instance>/projections/operation-<owner>__<name>.html
+  project_operation.py … --out <file>      write there; refused inside any git repository but that folder
 """
 import sys
 if sys.version_info < (3, 12):
     sys.exit("project_operation.py: Python 3.12+ required")
-import datetime, html, re, subprocess
+import contextlib, datetime, hashlib, html, os, re, signal, subprocess, tempfile
+from dataclasses import dataclass
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dyadlib
@@ -31,6 +41,12 @@ MISSING = '<span class="missing">not recorded</span>'
 LANES = (("you", "Waiting on you"), ("unit", "Waiting on a unit"), ("outside", "Waiting on something else"),
          ("none", "No wait recorded"), ("backlog", "Backlog, not started"))
 LANE_SAYS = {"you": "on you", "unit": "on a unit", "outside": "on something else", "none": "with no wait recorded", "backlog": "in backlog"}
+SAFE = re.A
+HTTPS = re.compile(r"https://([a-z0-9][\w.-]*(?::\d+)?)/([\w.~/-]+)", SAFE | re.I)
+SSH = (re.compile(r"ssh://(?:[\w.-]+@)?([a-z0-9][\w.-]*)(?::\d+)?/([\w.~/-]+)", SAFE | re.I), re.compile(r"[\w.-]+@([a-z0-9][\w.-]*):([\w.~/-]+)", SAFE | re.I))
+OWNER_NAME = re.compile(r"([a-z0-9][\w-]*)/([\w.-]+)", SAFE | re.I)
+NOT_COPIED = ("CLAUDE.md", ".claude", "channels.local.txt")       # at any depth; the last names a place on another machine
+GIT_TIMEOUT = 300                                                # seconds for the copy's fetch
 INVARIANTS = [("every-lane-has-its-words", lambda: list(LANE_SAYS) == [k for k, _ in LANES]),
               ("lanes-distinct", lambda: len({k for k, _ in LANES}) == len(LANES)),        # crafts/syseng/rules/invariants.md
               ("view-key-is-a-word", lambda: VIEW[0].isalpha() and VIEW[0].islower())]
@@ -164,7 +180,7 @@ CSS = """
 --starved:light-dark(#9a5b00,#f2b35c);--idle:light-dark(#5b6670,#9aa6af);--working:light-dark(#1b7040,#6fd19a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box}body{margin:0 auto;max-width:1100px;padding:16px;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
-h1{font-size:1.35rem;margin:0}h2{font-size:1.02rem;margin:0;display:inline}h2 small{color:var(--dim);font-weight:400}p{margin:6px 0}
+h1{font-size:1.35rem;margin:0}.repo{font-size:1.1rem;font-weight:600;overflow-wrap:anywhere}.repo small{font-weight:400}h2{font-size:1.02rem;margin:0;display:inline}h2 small{color:var(--dim);font-weight:400}p{margin:6px 0}
 .lead,.asof,small,em{color:var(--dim)}em{font-style:normal;font-size:.85rem}a{color:var(--link)}
 nav{display:flex;gap:6px;margin:14px 0;border-bottom:1px solid var(--line)}
 nav button{font:inherit;color:var(--dim);background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer}
@@ -196,18 +212,166 @@ def settle(body: str) -> str:
     return re.sub(r'<a class="x" href="#([^"]*)">(.*?)</a>', lambda m: m[0] if m[1] in ids else m[2], body)
 
 
-def render(name: str, now: datetime.datetime, views: list[tuple[str, str, str]]) -> str:
-    """The page from (key, title, HTML) per view: the same views and time give the same bytes."""
+def hosted(url: str) -> tuple[str, str] | None:
+    """(name, https address) of a hosted repository's git address, None for any other: `owner/name` on GitHub, with the
+    host before it elsewhere. A user name or token in the address is dropped, never shown."""
+    url = re.sub(r"^(https://)[^/@]*@", r"\1", url.strip())
+    m = HTTPS.fullmatch(url) or SSH[0].fullmatch(url) or SSH[1].fullmatch(url)
+    if not m:
+        return None
+    host, path = m[1].lower(), m[2].strip("/").removesuffix(".git").strip("/")
+    if len(parts := path.split("/")) < 2 or any(p in ("", ".", "..") for p in parts):
+        return None
+    return (path if host == "github.com" else f"{host}/{path}"), f"https://{host}/{path}"
+
+
+def origin(root: Path) -> tuple[str, str] | None:
+    """`hosted` of the `origin` a checkout records; reading a setting runs nothing of the repository."""
+    r = subprocess.run(["git", "config", "--get", "remote.origin.url"], cwd=root, capture_output=True, text=True, env=dyadlib.git_env())
+    return hosted(r.stdout) if r.returncode == 0 else None
+
+
+@dataclass(frozen=True)
+class Target:
+    """A repository `--repo` names: what git is given, how git may reach it, its folder's name, its hosted name."""
+    url: str
+    how: str                                                     # the one transport git is allowed: https, ssh or file
+    folder: str
+    repo: tuple[str, str] | None
+
+    @property
+    def file(self) -> str:
+        """The page's default file name, one per repository."""
+        name = self.repo[0].replace("/", "__") if self.repo else f"{self.folder}-{hashlib.sha256(self.url.encode()).hexdigest()[:8]}"
+        return "operation-" + re.sub(r"[^\w.-]", "-", name) + ".html"
+
+
+def target(arg: str) -> Target:
+    """The repository `arg` names, or RuntimeError: a flag, a credential and any transport but https, ssh and a local path
+    are refused before git is called."""
+    shown = esc_line(re.sub(r"//[^/@]*@", "//…@", arg))
+    if not arg or arg.startswith("-"):
+        raise RuntimeError(f"--repo takes owner/name, an https or ssh address, or a path, not {shown!r}")
+    url = f"https://github.com/{arg}" if OWNER_NAME.fullmatch(arg) else arg
+    if "://" in url or "::" in url or SSH[1].fullmatch(url):
+        how = "https" if HTTPS.fullmatch(url) else "ssh" if SSH[0].fullmatch(url) or SSH[1].fullmatch(url) else None
+        if how is None:
+            raise RuntimeError(f"--repo {shown!r}: only a plain https or ssh address with no credential in it, or a local path, is read")
+        if (repo := hosted(url)) is None:
+            raise RuntimeError(f"--repo {shown!r} names no repository on its host")
+        return Target(url, how, repo[0].split("/")[-1], repo)
+    path = Path(arg).expanduser().resolve()
+    if not path.is_dir():
+        raise RuntimeError(f"--repo {shown!r}: no such folder (a GitHub repository is owner/name)")
+    return Target(str(path), "file", path.name or "repository", origin(path))
+
+
+def esc_line(s: str) -> str:
+    """One printable line of at most 200 characters, for a message."""
+    return re.sub(r"[^ -~…]", "?", s)[:200]
+
+
+def git_copy(args: list[str], what: str, **env: str) -> None:
+    """One git call of the copy, or RuntimeError with git's last line; `env` beside the session's own."""
+    try:
+        r = subprocess.run(["git", *args], capture_output=True, text=True, timeout=GIT_TIMEOUT, stdin=subprocess.DEVNULL,
+                           env={**dyadlib.git_env(), "GIT_TERMINAL_PROMPT": "0", "GIT_LFS_SKIP_SMUDGE": "1", **env})
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"{what}: git gave no answer in {GIT_TIMEOUT} s") from None
+    if r.returncode:
+        raise RuntimeError(f"{what}: {esc_line((r.stderr.strip().splitlines() or ['git failed'])[-1])}")
+
+
+@contextlib.contextmanager
+def copied(t: Target):
+    """A checkout of `t` in a temporary folder, deleted on every way out, a termination signal included. A hosted
+    repository is copied without its history. Hooks are off and links are written as plain files; after the fetch no
+    setting but the copy's own is read, and this system's DYAD_INSTANCE does not reach the target."""
+    def stop(num, _):
+        sys.exit(128 + num)
+    was = {}
+    with contextlib.suppress(ValueError):                         # off the main thread no handler can be set
+        for s in (signal.SIGTERM, signal.SIGHUP):
+            was[s] = signal.signal(s, stop)
+    env = dict(os.environ)
+    try:
+        with tempfile.TemporaryDirectory(prefix="dyad-operation-") as d:
+            root = Path(d) / t.folder
+            off = ["-c", "core.hooksPath=/dev/null", "-c", "core.symlinks=false"]
+            git_copy([*off, "clone", "-q", *off, "--template=", "--no-checkout", "--no-recurse-submodules", "--no-tags",
+                      *([] if t.how == "file" else ["--depth", "1"]), "--", t.url, str(root)],
+                     f"cannot read {t.repo[0] if t.repo else t.folder}", GIT_ALLOW_PROTOCOL=t.how)
+            os.environ.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+            os.environ.pop("DYAD_INSTANCE", None)
+            at = ["-C", str(root)]
+            git_copy([*at, "sparse-checkout", "set", "--no-cone", "/*", *(f"!{x}" for x in NOT_COPIED)], "cannot prepare the copy")
+            git_copy([*at, "checkout", "-q"], "cannot write the copy")
+            yield root
+    finally:
+        os.environ.clear(); os.environ.update(env)
+        for s, h in was.items():
+            signal.signal(s, h)
+
+
+def need_rows(root: Path, t: Target) -> None:
+    """RuntimeError when the copy holds no row store: it is no dyad system, and an empty page would read as a quiet one."""
+    d = dyadlib.rows_dir(root)
+    if not any(p.stem.isdigit() for p in d.glob("*.md")):
+        raise RuntimeError(f"{t.repo[0] if t.repo else t.folder} is no dyad system this command can read: it holds no row in {d.relative_to(root)}")
+
+
+def out_file(arg: str, root: Path) -> Path:
+    """Where `--out` writes, or RuntimeError when that is a folder or lies in a git repository, this checkout's
+    untracked projections folder excepted: a page holds a system's private records."""
+    if not arg:
+        raise RuntimeError("--out takes a file")
+    p, own = Path(arg).expanduser().resolve(), (dyadlib.instance(root) / "projections").resolve()
+    if p.is_dir():
+        raise RuntimeError(f"--out {esc_line(arg)!r} is a folder; name a file")
+    if own in p.parents:
+        r = subprocess.run(["git", "ls-files", "--error-unmatch", "--", str(p)], cwd=root, capture_output=True, env=dyadlib.git_env())
+        if r.returncode:
+            return p
+    for d in p.parents:
+        if os.path.lexists(d / ".git") or ((d / "HEAD").is_file() and (d / "objects").is_dir()):
+            raise RuntimeError(f"--out {esc_line(arg)!r} lies in the git repository {esc_line(str(d))}, where a system's records could be committed")
+    return p
+
+
+def version(tree: Path) -> str | None:
+    """The core version in `tree`'s VERSION file, None when there is none to read."""
+    with contextlib.suppress(OSError, UnicodeDecodeError):
+        v = (tree / "VERSION").read_text().strip()
+        return v if re.fullmatch(r"[\w.+-]{1,40}", v, SAFE) else None
+    return None
+
+
+def header(root: Path, folder: str, repo: tuple[str, str] | None) -> str:
+    """Which repository the page shows, its address the one link out of the page, and what read it."""
+    name = (f'<a href="{html.escape(repo[1], quote=True)}" target="_blank" rel="noopener noreferrer">{esc(repo[0])}</a>' if repo
+            else f"{esc(folder)} <small>a folder; no hosted repository is recorded</small>")
+    here, there = version(dyadlib.PKG), version(root / "dyad")
+    read = f"Read by dyad-operator {esc(here or 'of no recorded version')}"
+    if there != here:
+        read += f"; this system has {esc(there)}, so a record whose form differs could be misread" if there else "; this system records no core version"
+    r = subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=root, capture_output=True, text=True, env=dyadlib.git_env())
+    if r.stdout.strip() == "true":
+        read += ". Copied without its history, which the Staging audit reads: a staging, start or return before the newest commit is not shown"
+    return f'<p class="repo">{name}</p><p class="asof">{read}.</p>'
+
+
+def render(name: str, now: datetime.datetime, views: list[tuple[str, str, str]], about: str = "") -> str:
+    """The page from (key, title, HTML) per view: the same views, time and `about` (`header`) give the same bytes."""
     tabs = "".join(f'<button type="button" role="tab" data-k="{k}" aria-controls="view-{k}">{esc(t)}</button>' for k, t, _ in views)
     body = settle("".join(f'<section class="view" id="view-{k}" role="tabpanel">{h}</section>' for k, _, h in views))
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<title>{TITLE}</title><meta name="claude:search" content="{ABOUT}"><style>{CSS}</style></head><body><h1>{TITLE}</h1><p class="asof">{esc(name)} · records as of '
+            f'<title>{TITLE}</title><meta name="claude:search" content="{ABOUT}"><style>{CSS}</style></head><body><h1>{TITLE}</h1>{about}<p class="asof">{esc(name)} · records as of '
             f'<time datetime="{now.isoformat()}">{now:%Y-%m-%d %H:%M} UTC</time><span id="old"></span>. Read from the records by code; '
             f'answers are given in chat, not here.</p><nav role="tablist">{tabs}</nav>{body}<script>{JS}</script></body></html>\n')
 
 
-def build(root: Path, pkg: Path = dyadlib.PKG) -> tuple[str, list[str], list[str]]:
-    """(page, one line per view, the keys that failed)."""
+def build(root: Path, pkg: Path = dyadlib.PKG, of: Target | None = None) -> tuple[str, list[str], list[str]]:
+    """(page, one line per view, the keys that failed). `of`: what `root` is a copy of, else `root` names itself."""
     now, views, lines, failed = as_of(root), [], [], []
     for m in view_modules(pkg):
         key, title, _ = m.VIEW
@@ -220,19 +384,30 @@ def build(root: Path, pkg: Path = dyadlib.PKG) -> tuple[str, list[str], list[str
             continue                                 # a view with nothing to show has no tab (steward #43)
         views.append((key, title, body))
         lines.append(f"{'FAIL' if key in failed else 'ok  '} [project] operation view {key}: {len(body.encode())} bytes")
-    return render(dyadlib.load_guard("agent", "sessions").system_handle(root), now, views), lines, failed
+    return render(dyadlib.load_guard("agent", "sessions").system_handle(root), now, views,
+                  header(root, *((of.folder, of.repo) if of else (root.name, origin(root))))), lines, failed
 
 
 def main() -> int:
     root = dyadlib.repo_root()
+    given = dyadlib.cli_parse(dyadlib.CLI[("project", None)], sys.argv[1:]).values
+    flag = lambda name: next(iter(given[name]), "") if name in given else None      # "" when it was given no value
+    repo, to, folder = flag("--repo"), flag("--out"), dyadlib.instance(root) / "projections"
     try:
-        text, lines, failed = build(root)
-    except RuntimeError as e:
+        out = folder / "operation.html" if to is None else out_file(to, root)
+        if repo is None:
+            text, lines, failed = build(root)
+        else:
+            t = target(repo)
+            with copied(t) as copy:
+                need_rows(copy, t)
+                text, lines, failed = build(copy, of=t)
+            out = folder / t.file if to is None else out
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text)
+    except (RuntimeError, OSError) as e:
         print(f"FAIL [project] operation: {e}", file=sys.stderr)
         return 1
-    out = dyadlib.instance(root) / "projections" / "operation.html"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(text)
     print("\n".join(lines))
     print(f"ok   [project] operation: {len(text.encode())} bytes -> {out}")
     return 1 if failed else 0
