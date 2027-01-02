@@ -3,7 +3,7 @@
 Kernel: Python 3.12+, git. Read-only: it prints one sheet and writes nothing.
 
 The label, the purpose and the kind; the charter, *held* or *proposed*; the duties; what to read first; the commands for
-the title, registration, board and dashboard; a first prompt to paste. The words come from the shipped data and the
+the title, registration, board and dashboard, the home's sheet naming the operator's Navigator before the dashboard; a first prompt to paste. The words come from the shipped data and the
 operator's own types (`dyad/guards/agent/seats.py`); the name's kind from the presence guard.
 A charter is **held** only as a row of the mandates table on `origin/main` as this checkout last fetched it. A branch, a
 local edit or a proposal is never read as held, and with no `origin/main` nothing is. A type gives no authority.
@@ -92,10 +92,13 @@ def sheet(root: Path, function: str, topic: str = "") -> list[str]:
     flags = f" --function {function}" + (f" --topic {topic}" if topic else "")
     out += ["", "FIRST COMMANDS", f"  title      dyad/bin/dyad session name{flags}", f"  register   DYAD_SESSION={name} dyad/bin/dyad session touch -r <row>",
             f"  board      DYAD_SESSION={name} dyad/bin/dyad board projects"]
+    if kind == "leader":
+        out += ["  navigator  ./dyad/bin/dyad navigator",
+                "             for the operator to run, in a clone on their computer: every record, live. Never start it yourself"]
     if tracks:
         out += [f"  dashboard  dyad/bin/dyad project operation --unit {name}",
                 f"             then upload the file it names, unchanged, to the page titled "
-                f'"{pres.system_handle(root)}/{scope} Operation Dashboard", private; with no such tool the file stays on disk']
+                f'"{pres.system_handle(root)}/{scope} Operation Dashboard", private: the copy for a phone; with no such tool the file stays on disk']
     again = f"{ME} {function}" + (f" --topic {topic}" if topic else "")
     out += ["", "FIRST PROMPT, to paste", f"  You are the unit {name}. Run `{again}` first, and again whenever you take this unit over, and follow it.",
             "  Your charter is the row it prints as held. With none, read and propose, and change nothing."]
