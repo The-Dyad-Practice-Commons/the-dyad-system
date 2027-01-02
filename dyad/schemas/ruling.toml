@@ -15,7 +15,7 @@ change = "the agent, which only adds"
 entity = "decision"                     # the guard whose parser reads it
 
 [fields]
-record = { kind = "text", label = "Decision record" }
+record = { kind = "link", label = "Decision record", to = "decision-record" }
 case = { kind = "text", label = "Case" }
 fields = { kind = "table", label = "What was given" }
 inputs = { kind = "note", label = "The case in words" }

@@ -1,0 +1,24 @@
+# A craft: one part of the system, the core among them, as this clone holds it.
+id = "craft"
+type = "record-type"
+title = "Craft"
+status = "active"
+area = "how it is built"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "crafts/<name>/"
+form = "put together"
+change = "a pull request"
+entity = "craft"
+
+[fields]
+name = { kind = "text", label = "Name" }
+version = { kind = "text", label = "Number" }
+requires = { kind = "list", label = "Needs" }
+seeds = { kind = "list", label = "Files it seeds" }
+holds = { kind = "list", label = "What it holds" }
+release = { kind = "link", label = "Release of this number", to = "release" }
+installed = { kind = "link", label = "Installed as", to = "installation" }

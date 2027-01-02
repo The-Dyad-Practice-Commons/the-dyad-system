@@ -295,9 +295,13 @@ means `dyad/bin/dyad` from the git root (or python3.12 dyad/scripts/package.py).
                                 a file there and adds no code; `new`, `set` and `reconcile`, which accepts the operator's
                                 own edits since the last one, each land one records-only commit
   dyad navigator [--port <N>] [--repo <path>] [--phone] | --once --out <file>
-                                every record of this clone as one live page on this computer, read only (scripts/navigator.py):
+                                every record of this clone as one live page on this computer (scripts/navigator.py), where the
+                                system's own typed records are edited through the record library, and sent by one button:
                                 each load reads the files as they are now; `--repo` another clone; `--phone` answers the home
                                 network too, with a key; `--once --out` writes the first page to a file
+  dyad navigator customize <name>
+                                copy a shipped surface, or the example type or view, into the system's own folder, where it is
+                                used in the shipped one's place (scripts/customize.py); with no such name, what there is
   dyad playbook profile <name>  one play-book's profile (scripts/playbook_profile.py, #642): each step's words and the
                                 dmc ids and commands it cites, each cited record's words and kind, the run total, and
                                 the median inference and mechanical seconds of the traces of rows whose plan names it
@@ -2022,6 +2026,8 @@ def cmd_install(target, src=None):
         print(f"installed into {target}: {changed} changes" + (f"; bundled: {', '.join(bundled)}" if bundled else "")
               + (f"; from {source}" if src is not None else "")
               + ("; hooks: core.hooksPath dyad/hooks" if hooked else f"; run: git -C {target} config core.hooksPath dyad/hooks"))
+        for path, words in dyadlib.load_module(PKG / "scripts" / "customize.py", "dyad_customize").notices(Path(target), Path(target) / "dyad").items():
+            print(f"{path}: {words}; yours was not touched")
         for l in cc.guard().folded(target):   # a craft an upgrade left behind (Rule-11 p2, steward #50)
             print(l)
         advice = settings_advice(target)
@@ -2973,7 +2979,9 @@ if __name__ == "__main__":
         sys.exit(cmd_inbox(a[1:]))
     if a and a[0] == "record":   # steward #53: the typed records (scripts/typed_records.py)
         sys.exit(dyadlib.load_module(PKG / "scripts" / "typed_records.py", "dyad_typed_records").main(a[1:], REPO))
-    if a and a[0] == "navigator":   # the records of a clone as one live page, read only (scripts/navigator.py)
+    if a[:2] == ["navigator", "customize"]:   # a shipped surface, view or type copied into the system's own folder
+        sys.exit(dyadlib.load_module(PKG / "scripts" / "customize.py", "dyad_customize").main(a[2:], REPO))
+    if a and a[0] == "navigator":   # the records of a clone as one live page (scripts/navigator.py)
         sys.exit(dyadlib.load_module(PKG / "scripts" / "navigator.py", "dyad_navigator").main(a[1:], REPO))
     if a and a[0] == "ledger":
         sys.exit(cmd_ledger())

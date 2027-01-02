@@ -403,5 +403,30 @@ class SaveTests(Beds):
         self.assertEqual(lib.save(self.root, "garden-plot-1", {"soil": "sand", "status": "empty"}, self.version()).how, "saved"); self.assertEqual(self.waiting(), {})
 
 
+
+@NEEDS
+class MakeTests(Base):
+    def test_a_new_record_is_one_commit_by_the_operator(self):
+        head = self.head(); got = lib.make(self.root, "garden-plot", {"title": "Bed two", "area": "garden", "source": "edit here", "soil": "clay", "tools": ["a, b", "c"]})
+        self.assertEqual((got.how, got.version), ("saved", "garden-plot-1"), got); self.assertEqual(git(self.root, "rev-list", "--count", f"{head}..HEAD"), "1"); self.assertTrue(dyadlib.records_commit(self.root, "HEAD"))
+        f = lib.load(self.root)[1]["garden-plot-1"].fields; self.assertEqual((f["by"], f["status"], f["tools"]), ("operator", "empty", ["a, b", "c"])); self.assertEqual(lib.pending(self.root).waiting, {}); self.assertEqual(self.bad(), "")
+    def test_what_is_refused_leaves_nothing(self):
+        good = {"title": "x", "area": "a", "source": "edit", "soil": "clay"}; head = self.head()
+        for kind, given in (("garden-plot", {**good, "soil": "mud"}), ("garden-plot", {}), ("garden-plot", {**good, "id": "garden-plot-7"}), ("garden-plot", {**good, "by": "agent"}), ("garden-plot", {**good, "created": "2020-01-01"}), ("garden-plot", {**good, 3: 4}),
+                            ("row", good), ("record-type", {**good, "id": "x"}), ("nope", good), ("../x", good), (None, good), ("garden-plot", None)):
+            got = lib.make(self.root, kind, given); self.assertEqual((got.how, self.head(), git(self.root, "status", "--porcelain")), ("refused", head, ""), (kind, given)); self.assertTrue(got.why)
+        hooks = self.root / ".git" / "hooks"; hooks.mkdir(exist_ok=True); (hooks / "pre-commit").write_text("#!/bin/sh\necho no >&2\nexit 1\n"); (hooks / "pre-commit").chmod(0o755)
+        self.assertIn("git did not take the commit: no", lib.make(self.root, "garden-plot", good).why); self.assertEqual((self.head(), git(self.root, "status", "--porcelain")), (head, ""))
+        (hooks / "pre-commit").unlink(); git(self.root, "checkout", "-qb", "side"); self.assertIn("not on main", lib.make(self.root, "garden-plot", good).why[0])
+    def test_an_example_is_taken_as_a_draft_with_its_comments(self):
+        text = (EXAMPLE / "record-type" / "garden-plot.toml").read_text()
+        with self.assertRaises(lib.Refused):
+            lib.take(self.root, text, TODAY)                          # the name was given here already
+        p = lib.take(self.root, text.replace("garden-plot", "herb-bed"), TODAY); got = lib.load(self.root)[1]["herb-bed"].fields
+        self.assertEqual((got["status"], got["by"]), ("draft", "operator")); self.assertIn("# One table for each field", p.read_text()); self.assertEqual(self.bad(), "")
+        with self.assertRaises(lib.Refused):
+            lib.take(self.root, 'id = "garden-plot-1"\ntype = "garden-plot"\n', TODAY)
+
+
 if __name__ == "__main__":
     unittest.main()

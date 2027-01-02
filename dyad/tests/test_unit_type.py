@@ -98,6 +98,8 @@ class UnitTypeTests(unittest.TestCase):
         own = seats.kit_lines("duty", "audit", False, root=PKG); self.assertTrue(own); self.assertIn(own[0], sec); self.assertIn(own[0], desk)
         self.assertIn(", an area\n", sec); self.assertIn(", a unit under Assurance\n", desk); self.assertIn(", the home\n", home)
         self.assertIn("project operation --unit audit-<hp>", sec); self.assertIn('"ws/assurance Operation Dashboard", private', sec); self.assertNotIn("dashboard", desk)
+        self.assertIn("  navigator  ./dyad/bin/dyad navigator\n", home); self.assertNotIn("dyad navigator", sec + desk)   # steward #54
+        self.assertLess(home.index("  navigator  "), home.index("  dashboard  ")); self.assertIn("the copy for a phone", home)
         self.assertIn('"ws/home Operation Dashboard"', home); self.assertIn("dyad/playbooks/incident-hardening.md", sec)
 
     def test_an_operators_own_type(self):

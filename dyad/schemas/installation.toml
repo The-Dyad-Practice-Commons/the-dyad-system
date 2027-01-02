@@ -1,0 +1,28 @@
+# An installation: one part this system runs but did not write, from its craft registry.
+id = "installation"
+type = "record-type"
+title = "Installation"
+status = "active"
+area = "how it is built"
+created = 2027-01-02
+updated = 2027-01-02
+by = "agent"
+source = "prompt of steward d-work #53"
+[stored]                              # kept in a form of its own, and read only
+path = "crafts/REGISTRY.md"
+form = "table"
+change = "`dyad install` or `dyad craft install`, in a pull request"
+[stored.from]
+since = "the newest commit that changed its registry line"
+commit = "that commit"
+
+[fields]
+system = { kind = "text", label = "System" }
+craft = { kind = "link", label = "Part", to = "craft" }
+version = { kind = "text", label = "Number" }
+source = { kind = "text", label = "Came from" }
+sha256 = { kind = "text", label = "Its tree's sha256" }
+d-work = { kind = "list", label = "Row", to = "row" }
+since = { kind = "text", label = "Since" }
+commit = { kind = "text", label = "Commit here" }
+release = { kind = "link", label = "Release", to = "release" }
