@@ -944,6 +944,48 @@ def save(root: Path, rid: str, changes: dict, version_seen: str) -> Saved:
         return Saved("refused", newest, values, tuple(str(e).split("; ")))
 
 
+def make(root: Path, kind: str, given: dict) -> Saved:
+    """Make one record from a form as one commit in the clone at `root`, by the operator, not pushed: `save`'s twin, with its
+    checks, its lock and its promise to raise nothing. `version` of a `saved` one is the new record's id. A schema is never made here."""
+    values, lands = dict(given) if isinstance(given, dict) else {}, lander()
+    try:
+        need_packages()
+        if not isinstance(given, dict) or not isinstance(kind, str) or kind in SCHEMAS or "by" in values or not all(isinstance(k, str) for k in values):
+            raise Refused("a new record names its type and its fields, and a schema is copied from an example")
+        with lands.locked(Path(git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip())):
+            if git(root, "symbolic-ref", "-q", "--short", "HEAD").stdout.strip() != "main":
+                raise Refused("this clone is not on main")
+            p, said = new(root, kind, {**values, "by": WRITERS[1]}, dyadlib.utc_date())
+            r = git(root, "add", "--", str(p))
+            r = r if r.returncode else git(root, "commit", "-q", "-m", f"records: {said}\n\n{TRAILER}: new", "--", str(p))
+            if r.returncode:
+                git(root, "reset", "-q", "--", str(p))
+                p.unlink(missing_ok=True)
+                raise Refused("git did not take the commit: " + (r.stderr.strip().splitlines() or ["no reason given"])[-1][:200])
+            return Saved("saved", p.stem, values)
+    except (Refused, lands.Refused) as e:
+        return Saved("refused", "", values, tuple(str(e).split("; ")))
+
+
+def take(root: Path, text: str, today: str) -> Path:
+    """Write a shipped example of a type or a view into this checkout as a draft of the system's own, its comments kept; Refused
+    when its name was ever given here or it does not hold. Nothing is committed: a draft is used by nothing."""
+    need_packages()
+    rec, day, (types, records, _) = parse_record(text), datetime.date.fromisoformat(today), load(root)
+    kind = rec.get("type")
+    if kind not in SCHEMAS:
+        raise Refused("the example is no schema")
+    name = next_id(root, types[kind], records, rec.get("id", ""))
+    fields = rec | {"status": DRAFT, "created": day, "updated": day, "by": WRITERS[1]}
+    if bad := rule_problems(types[kind], Record(name, kind, fields, {}, ""), ids_of(types, records), row_ids(root)) + (
+            breaks(types, records, Record(name, kind, fields, {}, ""), row_ids(root)) if kind == SCHEMAS[0] else []):
+        raise Refused("; ".join(bad))
+    p = store(root) / kind / f"{name}.toml"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(rewritten(text, fields).encode())
+    return p
+
+
 def proposed(root: Path, p: Path, data: bytes, said: str) -> str:
     """One commit on a new branch from HEAD that makes the file at `p` hold `data`; the branch's name. The checkout, its index and
     `main` stay as they are."""

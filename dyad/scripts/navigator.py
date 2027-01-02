@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Dyad System Navigator: every record of a clone as one live page, read only. Kernel: Python 3.12+ and git, nothing else.
-It reads the files of a clone as they are at each load and writes nothing there. A record has its own address, so links, the
+"""Dyad System Navigator: every record of a clone as one live page. Kernel: Python 3.12+ and git; to save, the record library's packages.
+It reads the files of a clone as they are at each load. A record has its own address, so links, the
 browser's back button and bookmarks work, with no script on the page too.
   /                         the work not finished, what waits on the operator first; `?q=&state=&area=&type=&project=` narrows it
   /tab/<key>                a surface: the Operation Dashboard's views, live, the system's own among them (project_operation.py)
@@ -9,12 +9,17 @@ browser's back button and bookmarks work, with no script on the page too.
   /schema, /schema/<name>   every schema, the shipped ones and the system's own: its fields, links, records and views
   /record/<id>              a typed record, and /<kind>/<key> any other record, whole, with what it points to and what points to it (the reference register, Rule-20)
   /default/...              the same pages by the shipped surfaces alone
+  /edit/<id>?view=<view>    a typed record as a form; /new and /new/<type> a new one; /send what is saved here and not yet sent
+**What is written.** Typed records alone, and by the record library alone: `typed_records.save` and `make`, each one commit in the clone by the
+operator. The system's own records are read only. A schema in use becomes a branch for a pull request. Nothing is deleted. `/send` pushes with the
+operator's own git sign-in, shows git's words and never forces. Another clone's records (`--repo`) are read only.
 **What a surface may do.** It returns any HTML and style. A script runs only when it stands word for word in the surface's own file, so no
 text of a record can become one; what it needs of the records goes in the page's elements. Nothing is loaded from another
 site. Every value from a record is escaped here, and links to a row, a record or a unit are the shared `link`.
 **Who may ask.** This computer alone, by its own name in the request. With `--phone` the home network too, on the address the
-command prints: its key is new at each start and then kept in a cookie. That page is not encrypted, so a network others
-share is refused where it can be told. Only GET is answered.
+command prints. That page is not encrypted, so a network others share is refused where it can be told. The printed address holds a key, new
+at each start and then kept in a cookie: the home network sees nothing without it, and nobody writes without it, this computer's own
+browser too. A write is a POST that also carries the page's own mark, comes from this page and no other site, and is small.
   navigator.py [--port <N>] [--repo <path>] [--phone]      serve; another clone's own surfaces are never run
   navigator.py --once --out <file> [--repo <path>]         write the first page to a file
 """
@@ -28,10 +33,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlencode, urlsplit
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import customize
 import dyadlib
 import native_records as native
 import project_operation as page
 import project_records
+import record_forms as forms
 import typed_records as lib
 
 NAME = "Dyad System Navigator"
@@ -44,6 +51,8 @@ OF = {"incident": "incident", "typed_record": "record",          # the register'
 ADDRESS = re.compile(r"[a-z][a-z-]*")
 FILTERS = ("q", "state", "area", "type", "project")
 STATES = (("you", "Waiting on you"), ("unfinished", "Not finished"), ("finished", "Finished"))
+BODY_MAX = 256_000                                               # bytes of a form
+SEND_TIMEOUT = 900                                               # seconds: a push runs the clone's own checks first
 MANY = 300                                                       # how many records a list shows before it asks
 SNIPPET = 70                                                     # characters shown on each side of what was found
 KEY_LETTERS, KEY_LENGTH = "abcdefghjkmnpqrstuvwxyz23456789", 12  # no letter that reads as another: a phone's owner may type it
@@ -58,7 +67,7 @@ UNITS = ("home", "area", "unit")                                  # one thing in
 NOUNS = {"plan": "Plan", "provenance": "Your words", "board-entry": "Board entry", "ruling": "Rulings", "trace": "Trace"}      # the files named by their row, in the order a row shows them
 INVARIANTS = [   # crafts/syseng/rules/invariants.md
     ("nouns-are-the-files-named-by-their-row", lambda: set(NOUNS) == {n for n, t in SHIPPED.items() if re.fullmatch(r"d-work/[a-z-]+/<(?:id|row)>\.md", t.store) and n not in ("row", "project")}),
-    ("no-address-names-two-things", lambda: not set(SHIPPED) & {"tab", "stores", "schema", "default", "record"} and all(map(ADDRESS.fullmatch, SHIPPED))),
+    ("no-address-names-two-things", lambda: not set(SHIPPED) & {"tab", "stores", "schema", "default", "record", "edit", "new", "send"} and all(map(ADDRESS.fullmatch, SHIPPED))),
     ("key-is-long-enough", lambda: len(set(KEY_LETTERS)) ** KEY_LENGTH > 2 ** 56),
 ]
 dyadlib.enforce(INVARIANTS, __name__)
@@ -140,8 +149,8 @@ def prose(text: str) -> str:
 
 class Clone:
     """One reading of a clone, made anew for each request; what a page does not need is not read."""
-    def __init__(self, root: Path, own: bool, base: str = ""):
-        self.root, self.own, self.base, self.wrong = root, own, base, []
+    def __init__(self, root: Path, own: bool, base: str = "", mark: str = ""):
+        self.root, self.own, self.base, self.wrong, self.mark = root, own, base, [], mark      # `mark`: what a form of this page carries, "" where nothing may be written
         self.rows, self.entries = self._rows()
         self.on = dyadlib.slugs_on(root)
         try:
@@ -337,12 +346,22 @@ class Clone:
             kind, _, key = html.unescape(m[1]).partition("-")
             if kind in ("row", "record"):
                 return f'<a class="x" href="{e(self.url(kind, key))}">{m[2]}</a>' if self.has(kind, key) else m[2]
+            if kind == "edit":
+                return self.edit_link(key, words=m[2]) or m[2]
             return m[0] if m[1] in ids else f'<a class="x" href="{e(self.url("unit", key))}">{m[2]}</a>' if kind == "unit" else m[2]
         text = re.sub(r'<a class="x" href="#([^"]*)">(.*?)</a>', one, text)
         text = re.sub(r'<details class="d unit[^>]*><summary><b>(?:<i id="unit-([^"]+)"></i>)+.*?<div class="in">',
                       lambda m: f'{m[0]}<p class="kin"><a href="{e(self.url("unit", html.unescape(m[1])))}">Whole, with where each part comes from</a></p>', text, flags=re.S)
         text = re.sub(r'(<details class="d r(\d+)"[^>]*><summary><b>)(.*?)(</b>.*?</dl>)', lambda m: f"{m[1]}{self.whole('row', m[2], m[3])}{m[4]}{self.kin(int(m[2]))}", text, flags=re.S)
-        return re.sub(r'(<details class="d t-([a-z0-9-]+)"[^>]*><summary><b>)(.*?)</b>', lambda m: f"{m[1]}{self.whole('record', m[2], m[3])}</b>", text, flags=re.S)
+        return re.sub(r'(<details class="d t-([a-z0-9-]+)(?: v-([a-z0-9-]+))?"[^>]*><summary><b>)(.*?)(</b>.*?<div class="in">)',
+                      lambda m: f"{m[1]}{self.whole('record', m[2], m[4])}{m[5]}" + (f'<p class="kin">{x}</p>' if (x := self.edit_link(m[2], m[3] or "")) else ""), text, flags=re.S)
+
+    def edit_link(self, key: str, view: str = "", words: str = "Edit") -> str:
+        """A link to a record's form, in words that are HTML already; "" where this page may not write it."""
+        r = self.typed[1].get(key)
+        if not self.mark or r is None or r.fields.get("status") == lib.ARCHIVED:
+            return ""
+        return f'<a href="{e(f"{self.base}/edit/{quote(key)}" + (f"?view={quote(view)}" if view in self.views else ""))}">{words}</a>'
 
     def whole(self, entity: str, key: str, words: str) -> str:
         return f'<a href="{e(self.url(entity, key))}">{words}</a>' if self.has(entity, key) else words
@@ -509,15 +528,17 @@ class Site:
     def __init__(self, root: Path, own: bool = True):
         self.root, self.own = root, own
 
-    def answer(self, target: str) -> Reply:
+    def answer(self, target: str, mark: str = "", sent: dict[str, str] | None = None) -> Reply:
+        """`mark`: what a form of this page carries, given only to who may write. `sent`: a form's fields, for a POST that brought the mark."""
         at = urlsplit(target)
         steps = [unquote(x) for x in at.path.split("/") if x]
         got = {k: v[0].strip() for k, v in parse_qs(at.query, max_num_fields=20).items()}
         base = "/default" if steps[:1] == ["default"] else ""
         c = None
         try:
-            c = Clone(self.root, self.own and not base, base)
-            return self.route(c, steps[1:] if base else steps, got)
+            c = Clone(self.root, self.own and not base, base, mark if self.own else "")
+            steps = steps[1:] if base else steps
+            return self.route(c, steps, got) if sent is None else self.write(c, steps, sent)
         except Missing:
             return self.shell(c, "Not here", "", head([f'<a href="{base}/">Work</a>'], "Nothing has this address", "A record may have moved, or this clone may be older than the link."), status=404)
         except Exception as x:
@@ -529,6 +550,11 @@ class Site:
             return self.work(c, got)
         if steps == ["stores"]:
             return self.stores(c)
+        if steps[0] in ("edit", "new") and len(steps) < 3 or steps == ["send"]:
+            if not c.mark:
+                return self.shell(c, "Not open to edits", "", head([f'<a href="{c.base}/">Work</a>'], "This page is read only", "It reads another system's clone. Start the Navigator in that clone to edit there." if not self.own
+                                                                   else "To edit, open the whole address the computer printed when it was started. Its key is new at each start."), status=403)
+            return self.sending(c) if steps == ["send"] else self.making(c, steps[1:]) if steps[0] == "new" else self.editing(c, steps[1:], got.get("view", ""))
         if steps[0] == "tab" and len(steps) == 2:
             return self.tab(c, steps[1])
         if steps[0] in UNITS and len(steps) == 2:
@@ -541,9 +567,9 @@ class Site:
         if steps[0] == "project" and len(steps) == 2:
             return Reply(303, where=c.url("row", steps[1]))
         if steps[0] == "schema" and len(steps) < 3:
-            return self.schemas(c) if len(steps) == 1 else self.schema(c, steps[1])
+            return self.schemas(c) if len(steps) == 1 else self.schema(c, steps[1], got.get("done", ""))
         if steps[0] == "record" and len(steps) == 2 and steps[1] not in c.types and c.has("record", steps[1]) or steps[0] in SHIPPED and SHIPPED[steps[0]].read_only:
-            return self.listing(c, steps[0], got) if len(steps) == 1 else self.record(c, steps[0], "/".join(steps[1:]))
+            return self.listing(c, steps[0], got) if len(steps) == 1 else self.record(c, steps[0], "/".join(steps[1:]), got.get("done", ""))
         raise Missing
 
     # ---- the pages
@@ -582,7 +608,9 @@ class Site:
         s = next((s for s in page.surfaces(c.root, c.own) if s.key == key), None)
         if s is None:
             raise Missing
-        return self.shell(c, s.title, key, c.wired(page.draw(s, c.root, c.now)[0]) or '<p class="lead">Nothing to show here yet.</p>', own=s)
+        top = f'<p class="chips"><a href="{c.base}/new">New record</a></p>' if key == "records" and c.mark else ""
+        top += f'<p class="asof">This is your own copy, and {e(x)}.</p>' if s.own and (x := customize.notices(c.root).get(f"{dyadlib.instance_rel(c.root)}/surfaces/{key}.py")) else ""
+        return self.shell(c, s.title, key, top + (c.wired(page.draw(s, c.root, c.now)[0]) or '<p class="lead">Nothing to show here yet.</p>'), own=s)
 
     def stores(self, c: Clone) -> Reply:
         mine = [t for t in c.types.values() if not t.read_only and t.name not in lib.SCHEMAS]
@@ -602,12 +630,12 @@ class Site:
                 + group("The system's own records", [line(t, fields(t)) for t in c.types.values() if t.home and t.read_only]) + group("Schemas themselves", [line(c.types[n], fields(c.types[n])) for n in lib.SCHEMAS]))
         return self.shell(c, "Schemas", "stores", head([f'<a href="{c.base}/stores">All records</a>'], "Schemas", "What each kind of record holds, where it is kept and what it links to. The shipped ones are the same in every dyad system; a type or a view of your own is a file.") + body)
 
-    def schema(self, c: Clone, name: str) -> Reply:
+    def schema(self, c: Clone, name: str, done: str = "") -> Reply:
         """One schema as a record: its parts, and links to its records, its views, and the schemas it points to and is pointed to by."""
         crumbs, part = [f'<a href="{c.base}/stores">All records</a>', f'<a href="{e(c.url("schema"))}">Schemas</a>'], lambda words, items: f'<h3>{words} <small>{len(items)}</small></h3><ul class="list">{"".join(f"<li>{x}</li>" for x in items)}</ul>' if items else ""
         to = lambda x: f'<a href="{e(c.url("schema", x))}">{e((c.types.get(x) or c.views[x]).title)}</a>' if x in c.types or x in c.views else e(x)
         rec = c.typed[1].get(name)
-        own = self.own_fields(c, rec) if rec else ""
+        own = self.done(c, done) + (f'<p class="kin">{c.edit_link(name)}</p>' if c.edit_link(name) else "") + self.own_fields(c, rec) if rec else ""
         if name in c.views:
             v = c.views[name]
             body = part("The types it covers", [to(t) for t in v.types]) + f'<p><a href="{e(c.url("tab", "records"))}#records-view-{e(name)}">See its records</a></p>'
@@ -631,6 +659,11 @@ class Site:
         body += f'<section class="rel"><h2>Points to</h2>{part("Kinds", ahead) or none}</section><section class="rel"><h2>Pointed to by</h2>{part("Kinds", back) or none}</section>'
         ships = f"Shipped by {t.home}; the same in every system that has it." if t.home else "This system's own."
         return self.shell(c, f"Schema: {t.title}", "stores", head(crumbs, e(t.title), f"Record type · {e(t.status)} · {to(lib.SCHEMAS[0])}") + body + f'<p class="asof">{e(ships)}</p>')
+
+    def done(self, c: Clone, how: str) -> str:
+        """One line after a save, by a word of this list alone."""
+        say = {"saved": "Saved in this clone.", "new": "Made, and saved in this clone.", "same": "Nothing was changed, so nothing was saved."}.get(how, "")
+        return f'<p class="done">{say}{f" <a href={chr(34)}{c.base}/send{chr(34)}>Send it</a> when you are ready." if how in ("saved", "new") and c.mark else ""}</p>' if say else ""
 
     def own_fields(self, c: Clone, rec) -> str:
         """What a system's own schema has as a record: who changed it, when and why, and what it is linked to."""
@@ -675,7 +708,7 @@ class Site:
         more = f'<p><a href="?{e(urlencode({**got, "all": "1"}))}">Show all {len(keys)}</a></p>' if len(shown) < len(keys) else ""
         return self.shell(c, t.title, "stores", head([f'<a href="{c.base}/stores">All records</a>'], e(t.title), f'{said}{len(keys)} here. Changed by {e(t.stored["change"])}. <a href="{e(c.url("schema", kind))}">Its schema</a>') + f'<ul class="list">{"".join(map(item, shown))}</ul>{more}')
 
-    def record(self, c: Clone, kind: str, key: str) -> Reply:
+    def record(self, c: Clone, kind: str, key: str, done: str = "") -> Reply:
         if not c.has(kind, key):
             raise Missing
         (name, hint), body = c.named(kind, key), ""
@@ -704,17 +737,166 @@ class Site:
             r = c.typed[1][key]
             t = c.types[r.type]
             crumbs.append(f'<a href="{e(c.url("schema", t.name))}">{e(t.title)}</a>')
-            body = c.wired(project_records.record_facts(t, r, c.typed[3].get(key))) + "".join(f'<h3>{e(n)}</h3><div class="text">{prose(x)}</div>' for n, x in r.documents.items())
+            by = [c.edit_link(key), *(c.edit_link(key, v.name, f"Edit by {e(v.title)}") for v in c.views.values() if r.type in v.types)]
+            body = self.done(c, done) + (f'<p class="kin">{" · ".join(filter(None, by))}</p>' if any(by) else "") + c.wired(project_records.record_facts(t, r, c.typed[3].get(key))) + "".join(f'<h3>{e(n)}</h3><div class="text">{prose(x)}</div>' for n, x in r.documents.items())
         else:
             body = f'<div class="text">{c.whole_text(kind, key)}</div>'
         p = lib.path_of(self.root, c.typed[1][key]) if kind == "record" else c.files(kind).get(key) or next(iter(c.files(kind).values()), None)
         foot = f'<p class="asof">{f"{e(c.corpus.rel(p))}. " if p else ""}Changed by {e(t.stored.get("change", "you, in any editor of the repository, or the agent by `dyad record`"))}. <a href="{e(c.url("schema", t.name))}">Its schema</a></p>'
         return self.shell(c, clip(name, 60), "stores" if kind not in ("row", *NOUNS) else "", head(crumbs, e(name), e(hint)) + body + c.relations(kind, key) + foot)
 
+    # ---- forms, and what becomes of them
+    def write(self, c: Clone, steps: list[str], sent: dict[str, str]) -> Reply:
+        """One POST: `/edit/<id>` a save, `/new/<type>` a new record, `/send` a push."""
+        if not c.mark:
+            raise Missing
+        if steps[:1] == ["edit"] and len(steps) == 2:
+            return self.save(c, steps[1], sent)
+        if steps[:1] == ["new"] and len(steps) == 2:
+            return self.make(c, steps[1], sent)
+        raise Missing
+
+    def lists(self, c: Clone, fields) -> tuple[str, dict[str, str]]:
+        """(the lists of what links may name, {field: the id of its list})."""
+        out, at = {}, {}
+        for f in fields:
+            to = f.options[0] if f.options and f.kind in ("link", "list") else ""
+            if f.name == "area":
+                out["ids-area"] = sorted({str(r.fields.get("area", "")) for r in c.typed[1].values()}); at[f.name] = "ids-area"
+            elif f.kind == "link" or f.name == "project":
+                native = to in SHIPPED and SHIPPED[to].read_only
+                keys = [f"#{k}" for k in c.keys("row")] if to in ("row", "project") else c.keys(to) if native else [r.id for r in c.typed[1].values() if not to or r.type == to or c.types[r.type].extends == to]
+                at[f.name] = f"ids-{to or 'any'}"; out[at[f.name]] = keys[:MANY]
+        return "".join(f'<datalist id="{e(k)}">' + "".join(f'<option value="{e(str(x))}">' for x in v) + "</datalist>" for k, v in out.items()), at
+
+    def editing(self, c: Clone, steps: list[str], view: str, typed: dict | None = None, said: lib.Saved | None = None) -> Reply:
+        """A record's form. After a save that did not take, `typed` holds what the operator typed over, kept, and `said` why."""
+        if len(steps) != 1 or (r := c.typed[1].get(steps[0])) is None or view and (view not in c.views or r.type not in c.views[view].types):
+            raise Missing
+        t, now, typed = c.types[r.type], r.fields, typed or {}
+        v = c.views.get(view)
+        fields = forms.shown(t, v)
+        names = {f.name for f in fields if forms.is_open(f)}
+        at, rest = forms.by_field(said.why if said else (), names)
+        lists, ids = self.lists(c, fields)
+        body = closed = ""
+        for f in fields:
+            was = forms.words(f, now.get(f.name))
+            if f.name in names:
+                body += forms.control(f, typed.get(f.name, was), was, at.get(f.name, []), forms.picks(t, f, now), ids.get(f.name, ""))
+            else:
+                closed += f'<div class="field"><span class="label">{e(f.label or f.name)} <small>{"closed by this view" if v and any(x.name == f.name and x.edit for x in t.fields) else "not open to edits"}</small></span><div>{c.value(f, now[f.name]) if f.name in now else page.MISSING}</div></div>'
+        top = self.told(c, t, said, rest)
+        where = f"{c.base}/edit/{quote(r.id)}"
+        keep = self.hidden(c, version=r.version, view=view)
+        end = "" if r.fields.get("status") == lib.ARCHIVED else page.drawer("Archive this record", "it stays readable, and cannot be brought back",
+              f'<form class="edit" method="post" action="{e(where)}">{self.hidden(c, version=r.version, view="")}<input type="hidden" name="{forms.TYPED}status" value="{lib.ARCHIVED}"><p>It leaves the lists of live records. Nothing is deleted, and what links to it still finds it.</p><button>Archive it</button></form>')
+        crumbs = [f'<a href="{e(c.url("schema", t.name))}">{e(t.title)}</a>', f'<a href="{e(c.url("record", r.id))}">{e(c.named("record", r.id)[0])}</a>']
+        others = [f'<a href="{e(where)}?view={e(quote(x.name))}">{e(x.title)}</a>' for x in c.views.values() if r.type in x.types and x.name != view] + ([f'<a href="{e(where)}">every field</a>'] if v else [])
+        hint = (f"{e(r.id)} · by the view {e(v.title)}" if v else e(r.id)) + (f" · also by {', '.join(others)}" if others else "")
+        return self.shell(c, f"Edit {c.named('record', r.id)[0]}", "records", head(crumbs, "Edit", hint) + top
+                          + f'<form class="edit" method="post" action="{e(where)}">{keep}{lists}{body or '<p class="lead">This view opens no field.</p>'}<p><button>Save</button> <a href="{e(c.url("record", r.id))}">Leave it as it was</a></p></form>' + (page.drawer("Not open to edits here", "", closed, bool(v)) if closed else "") + end,
+                          status=200 if said is None else 409 if said.how == "stale" else 422)
+
+    def hidden(self, c: Clone, **more: str) -> str:
+        return "".join(f'<input type="hidden" name="{k}" value="{e(v)}">' for k, v in {"mark": c.mark, **more}.items())
+
+    def told(self, c: Clone, t, said: lib.Saved | None, rest: list[str]) -> str:
+        """Why a save did not take, above the form that still holds what was typed."""
+        lack = lib.lacking()
+        out = f'<p class="failed"><b>Nothing can be saved yet.</b> Saving needs: <code>python3 -m pip install {e(" ".join(lack))}</code></p>' if lack and not said else ""
+        if said and said.how == "stale":
+            label = {f.name: f.label for f in t.fields}
+            out += ('<div class="failed"><b>Someone changed this record after you opened it.</b> Nothing of yours was saved, and what you typed is still below. The other fields now show the newest text. Look, then save again.'
+                    + page.facts([(label.get(k, k), f"{e(lib.text_of(a)) or '<i>empty</i>'} → {e(lib.text_of(b)) or '<i>empty</i>'}") for k, (a, b) in said.changed.items() if k not in lib.DERIVED]) + "</div>")
+        elif said:
+            out += f'<div class="failed"><b>Not saved.</b> {"<br>".join(map(e, rest)) if rest else "See the field marked below."} What you typed is kept.</div>'
+        return out
+
+    def save(self, c: Clone, rid: str, sent: dict[str, str]) -> Reply:
+        r, view = c.typed[1].get(rid), sent.get("view", "")
+        if r is None or view and (view not in c.views or r.type not in c.views[view].types):
+            raise Missing
+        fields = forms.shown(c.types[r.type], c.views.get(view))
+        if sent.get(f"{forms.TYPED}status") == lib.ARCHIVED and not view:
+            changes, closed = {"status": lib.ARCHIVED}, [k for k in sent if k.startswith(forms.TYPED) and k != f"{forms.TYPED}status"]
+        else:
+            changes, closed = forms.changes(fields, sent, r.fields)
+        typed = {k.removeprefix(forms.TYPED): forms.plain(v) for k, v in sent.items() if k.startswith(forms.TYPED) and k.removeprefix(forms.TYPED) in changes}
+        if closed:
+            return self.editing(c, [rid], view, typed, lib.Saved("refused", r.version, {}, ("the form sent a field that is not open to edits here",)))
+        if not changes:
+            return Reply(303, where=f"{c.url('record', rid)}?done=same")
+        got = lib.save(self.root, rid, changes, sent.get("version", ""))
+        if got.how == "proposed":
+            return Reply(303, where=f"{c.base}/send?branch={quote(got.branch, safe='')}")
+        if got.how in ("saved", "same"):
+            return Reply(303, where=f"{c.url('record', rid)}?done={got.how}")
+        return self.editing(Clone(self.root, c.own, c.base, c.mark), [rid], view, typed, got)
+
+    def making(self, c: Clone, steps: list[str], sent: dict[str, str] | None = None, said: lib.Saved | None = None) -> Reply:
+        """The form of a new record, or with no type named the types one can be made of."""
+        mine = [t for t in c.types.values() if not t.read_only and t.name not in lib.SCHEMAS and t.status == "active"]
+        if not steps:
+            body = '<ul class="list">' + "".join(f'<li><a href="{c.base}/new/{e(quote(t.name))}">{e(t.title)}</a> <small>{e(", ".join(f.label for f in t.own))}</small></li>' for t in mine) + "</ul>"
+            body += '<p class="lead">A new type or view is a file: <code>dyad navigator customize garden-plot</code> copies an example to start from.</p>'
+            return self.shell(c, "New record", "records", head([f'<a href="{c.base}/stores">All records</a>'], "New record", "Of which type?" if mine else "This system has no record type of its own in use yet.") + body)
+        t = next((t for t in mine if t.name == steps[0]), None)
+        if t is None:
+            raise Missing
+        fields, sent = forms.asked(t), sent or {f"{forms.TYPED}source": "edit in the Navigator"}
+        at, rest = forms.by_field(said.why if said else (), {f.name for f in fields})
+        lists, ids = self.lists(c, fields)
+        body = "".join(forms.control(f, forms.plain(sent.get(forms.TYPED + f.name, "")), None, at.get(f.name, []), forms.picks(t, f, {}), ids.get(f.name, "")) for f in fields)
+        return self.shell(c, f"New {t.title}", "records", head([f'<a href="{c.base}/new">New record</a>'], f"New: {e(t.title)}", f"It starts as {e(t.first)}.") + self.told(c, t, said, rest)
+                          + f'<form class="edit" method="post" action="{c.base}/new/{e(quote(t.name))}">{self.hidden(c)}{lists}{body}<p><button>Make it</button></p></form>', status=200 if said is None else 422)
+
+    def make(self, c: Clone, kind: str, sent: dict[str, str]) -> Reply:
+        t = c.types.get(kind)
+        if t is None or t.read_only or kind in lib.SCHEMAS:
+            raise Missing
+        by = {f.name: f for f in forms.asked(t)}
+        typed = {k.removeprefix(forms.TYPED): v for k, v in sent.items() if k.startswith(forms.TYPED)}
+        if set(typed) - set(by):
+            return self.making(c, [kind], sent, lib.Saved("refused", "", {}, ("the form sent a field that a new record is not asked",)))
+        got = lib.make(self.root, kind, {k: x for k, v in typed.items() if lib.filled(x := forms.given(by[k], v))})
+        return Reply(303, where=f"{c.base}/record/{quote(got.version)}?done=new") if got.how == "saved" else self.making(c, [kind], sent, got)
+
+    def sending(self, c: Clone, said: str = "", branch: str = "", ok: bool = False) -> Reply:
+        """What is saved in this clone and not at the other end, each with the button that sends it, and git's own words after a try."""
+        left, branches = unsent(self.root), proposals(self.root)
+        button = lambda words, name="": f'<form class="edit" method="post" action="{c.base}/send">{self.hidden(c, branch=name)}<button>{words}</button></form>'
+        body = ""
+        if said:
+            body += f'<div class="{"done" if ok else "failed"}"><b>{"Sent." if ok else "Not sent. Nothing was forced, and everything saved here is still here."}</b><pre>{e(said)}</pre>' + ("" if ok else '<p>If others sent work first, run <code>git pull --rebase</code> in the clone and send again.</p>') + "</div>"
+        if left is None:
+            body += '<p class="lead">This clone has no other end to send to, or none that was ever fetched.</p>'
+        else:
+            body += (f'<h3>Saved here, not yet sent <small>{len(left)}</small></h3><ul class="list">' + "".join(f"<li>{e(x)} <small>{e(d)}</small></li>" for x, d in left) + "</ul>" + button(f"Send {len(left)}") if left
+                     else '<p class="lead">Everything saved here is sent.</p>')
+        if branches:
+            to = page.origin(self.root)
+            body += '<h3>Changes of a schema in use</h3><p>A schema decides what other records may hold, so a change to one is a branch, and reaches <code>main</code> by a pull request you answer.</p><ul class="list">'
+            for b, sent_ in branches:
+                opens = f'<a href="{e(f"{to[1]}/compare/main...{quote(b)}?expand=1")}" target="_blank" rel="noopener noreferrer">Open its pull request</a>' if sent_ and to and to[1].startswith("https://github.com/") else "It is sent; open its pull request where the repository is hosted." if sent_ else button("Send this branch", b)
+                body += f'<li{" class=hit" if b == branch else ""}>{e(b)} <div>{opens}</div></li>'
+            body += "</ul>"
+        return self.shell(c, "Send", "", head([f'<a href="{c.base}/">Work</a>'], "Send", "With your own git sign-in. It runs the clone's checks first, so it can take a while.") + body, status=200 if ok or not said else 502)
+
+    def send(self, mark: str, sent: dict[str, str]) -> Reply:
+        """Push, outside the turn of the other pages: `main`, or one branch of a schema's change that this clone holds."""
+        branch = sent.get("branch", "")
+        if not self.own or branch and branch not in [b for b, _ in proposals(self.root)]:
+            return self.answer("/send/none", mark)
+        ok, said = push(self.root, branch or "main")
+        return self.sending(Clone(self.root, self.own, "", mark), said, branch, ok)
+
     def shell(self, c: Clone | None, title: str, here: str, body: str, status: int = 200, own=None) -> Reply:
         """The page around `body`. `own`: the surface drawn in it, whose own scripts may run."""
         base = c.base if c else ""
         tabs = [("", "Work", f"{base}/")] + [(s.key, s.title, f"{base}/tab/{s.key}") for s in page.surfaces(self.root, self.own and not base) if s.key != "rows"] + [("stores", "All records", f"{base}/stores")]
+        left = len(unsent(self.root) or []) if self.own else 0
+        waits = f'<a class="send" href="{base}/send">{left} saved, not sent</a>' if left and c and c.mark else f'<span class="send">{left} saved, not sent</span>' if left else ""
         nav = "".join(f'<a href="{e(u)}"{" aria-current=page" if k == here else ""}>{e(t)}</a>' for k, t, u in tabs)
         try:
             system = dyadlib.load_guard("agent", "sessions").system_handle(self.root)
@@ -725,10 +907,42 @@ class Site:
         scripts = [JS] + [x for x in re.findall(r"<script>(.*?)</script>", body, re.S) if own is not None and x in own.source]
         text = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">'
                 f'<meta http-equiv="Content-Security-Policy" content="{policy(scripts)}">'
-                f'<title>{e(title)} · {e(system)}</title><style>{page.CSS}{CSS}</style></head><body><header><h1><a href="{base}/">{NAME}</a></h1><nav aria-label="Pages">{nav}</nav></header>'
+                f'<title>{e(title)} · {e(system)}</title><style>{page.CSS}{CSS}</style></head><body><header><h1><a href="{base}/">{NAME}</a></h1><nav aria-label="Pages">{nav}</nav>{waits}</header>'
                 f'<main>{mine}{body}</main><footer>{about}<p class="asof">{e(system)}: {e(reads(self.root))}. Each load reads the files as they are now; `git pull` brings in newer work. '
-                f'Read only: a Y is given in chat. <a href="/default/">The shipped pages alone</a></p></footer><script>{JS}</script></body></html>\n')
+                f'{"Your own typed records are edited here; the system\'s" if c and c.mark else "This page is read only, and the system\'s own"} records change as each page says, and a Y is given in chat. <a href="/default/">The shipped pages alone</a></p></footer><script>{JS}</script></body></html>\n')
         return Reply(status, text, scripts=scripts)
+
+
+def git(root: Path, *a: str) -> list[str]:
+    """The lines git gives, [] when it fails."""
+    r = subprocess.run(["git", *a], cwd=root, capture_output=True, text=True, env=dyadlib.git_env())
+    return r.stdout.splitlines() if r.returncode == 0 else []
+
+
+def unsent(root: Path) -> list[tuple[str, str]] | None:
+    """(subject, day) of each commit on this clone's `main` that its other end was not seen to have, newest first; None with no other end."""
+    if not git(root, "rev-parse", "-q", "--verify", "refs/remotes/origin/main"):
+        return None
+    return [tuple(x.split("\x1f", 1)) for x in git(root, "log", "--format=%s%x1f%cs", "refs/remotes/origin/main..refs/heads/main", "--")]
+
+
+def proposals(root: Path) -> list[tuple[str, bool]]:
+    """(branch, whether it was sent) for each branch a schema's change made and `main` does not hold."""
+    at = dict(x.split(" ", 1) for x in git(root, "for-each-ref", "--no-merged=refs/heads/main", "--format=%(refname:lstrip=2) %(objectname)", "refs/heads/records/"))
+    return [(b, git(root, "rev-parse", "-q", "--verify", f"refs/remotes/origin/{b}") == [sha]) for b, sha in at.items()]
+
+
+def push(root: Path, branch: str) -> tuple[bool, str]:
+    """(whether git took it, git's own words with no credential in them). Never forced, and nothing is asked: git has the
+    operator's sign-in already, or says that it does not."""
+    env = {**dyadlib.git_env(), "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C"}
+    try:
+        r = subprocess.run(["git", "-c", "remote.origin.mirror=false", "push", "--no-force", "--no-force-with-lease", "origin", f"refs/heads/{branch}:refs/heads/{branch}"],
+                           cwd=root, capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL, start_new_session=True, timeout=SEND_TIMEOUT, env=env)
+    except subprocess.TimeoutExpired:
+        return False, f"git gave no answer in {SEND_TIMEOUT // 60} minutes"
+    said = re.sub(r"(//)[^/@\s]+@", r"\1", (r.stderr + r.stdout).strip())
+    return r.returncode == 0, said[-4000:] or f"git ended with {r.returncode} and no words"
 
 
 def policy(scripts: list[str]) -> str:
@@ -750,9 +964,13 @@ body{padding:0 16px 24px}header{display:flex;flex-wrap:wrap;gap:4px 18px;align-i
 h1{font-size:1.05rem}h1 a{color:inherit;text-decoration:none}nav{margin:0;border:0;gap:2px;overflow-x:auto;max-width:100%}
 nav a{padding:10px 11px;color:var(--dim);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent}nav a[aria-current]{color:var(--ink);border-color:var(--link);font-weight:600}
 form{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:0 0 10px}form label{color:var(--dim);font-size:.85rem;display:grid;gap:2px;min-width:0}form .q{flex:1 1 100%}
-input,select,form button{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;min-height:40px;max-width:100%;width:100%}form button{width:auto;cursor:pointer}form label:not(.q){flex:0 1 170px}
+input:not([type=checkbox],[type=radio]),select,form button{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;min-height:40px;max-width:100%;width:100%}form button{width:auto;cursor:pointer}form label:not(.q){flex:0 1 170px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips a{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 14px;text-decoration:none}
 .crumbs,.crumbs a{color:var(--dim)}.name{display:block;font-size:1.25rem;margin:2px 0 8px;overflow-wrap:anywhere}h3{font-size:1rem;margin:14px 0 4px}h3 small{font-weight:400}
+.send{align-self:center;border:1px solid var(--starved);border-radius:18px;padding:6px 12px;text-decoration:none}.done{border:1px solid var(--working);border-radius:8px;padding:10px}
+.edit{display:block;max-width:760px}.field{margin:0 0 14px;display:block}.field label,.field .label{display:block;color:var(--dim);font-size:.9rem;margin:0 0 3px}.field label b{color:var(--silent);font-weight:400}
+textarea{font:inherit;font-size:16px;width:100%;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;resize:vertical}
+.bad input,.bad select,.bad textarea{border-color:var(--silent);border-width:2px}.why{color:var(--silent);margin:4px 0 0}
 .list{list-style:none;margin:0;padding:0}.list li{padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.list small{display:block}
 .kin{margin:0 0 10px}.from{display:block}.rel{margin-top:22px}.rel>h2{display:block;border-bottom:2px solid var(--line);padding-bottom:4px}.gone{color:var(--silent);font-weight:600}
 .text{overflow-wrap:anywhere}.text p,.text blockquote{max-width:75ch}.text h2,.text h4,.text h5,.text h6{display:block;margin:16px 0 6px;font-size:1.05rem}
@@ -777,12 +995,13 @@ f.addEventListener('input',()=>{clearTimeout(w);w=setTimeout(go,250)});f.querySe
 
 # ---- who may ask
 class Door(ThreadingHTTPServer):
-    """One listening address. `key`: what a request from the home network must bring; "" on this computer's own address."""
+    """One listening address. `key`: what a request must bring to write, and on the home network (`closed`) to read."""
     daemon_threads = True
 
-    def __init__(self, at: tuple[str, int], site: Site, key: str = "", turn=None):
+    def __init__(self, at: tuple[str, int], site: Site, key: str, closed: bool = False, turn=None):
         super().__init__(at, Handler)
-        self.site, self.key, self.turn = site, key, turn or threading.Lock()
+        self.site, self.key, self.closed, self.turn = site, key, closed, turn or threading.Lock()
+        self.mark = hmac.new(key.encode(), b"a form of this page", hashlib.sha256).hexdigest()
         port = self.server_address[1]
         self.names = {f"{at[0]}:{port}"} | ({f"localhost:{port}"} if at[0] == "127.0.0.1" else set())
 
@@ -797,25 +1016,26 @@ class Handler(BaseHTTPRequestHandler):
         data = body.encode(errors="replace")
         self.send_response(status)
         for k, v in {"Content-Type": "text/html; charset=utf-8", "Content-Length": str(len(data)), "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
-                     "Referrer-Policy": "no-referrer", "Cross-Origin-Resource-Policy": "same-origin", "Content-Security-Policy": policy(list(scripts)) + "; frame-ancestors 'none'",
+                     "Referrer-Policy": "same-origin", "Cross-Origin-Resource-Policy": "same-origin", "Content-Security-Policy": policy(list(scripts)) + "; frame-ancestors 'none'",
                      **{k.replace("_", "-"): v for k, v in more.items()}}.items():
             self.send_header(k, v)
         self.end_headers()
         self.wfile.write(data)
 
     def refused(self) -> bool:
-        """Whether this request was turned away, or sent on with its key in a cookie."""
+        """Whether this request was turned away, or sent on with its key in a cookie. `self.may` is whether it brought the key."""
+        self.may = False
         if self.headers.get("Host", "") not in self.server.names:
             self.send(421, "This address is not the Navigator's.\n"); return True
-        if not (key := self.server.key):
-            return False
+        key = self.server.key
         cookie, at = f"navigator-{self.server.server_address[1]}", urlsplit(self.path)
         given = parse_qs(at.query).get("key", [""])[0]
         if given and hmac.compare_digest(given.encode(), key.encode()):
             left = urlencode([(k, v) for k, vs in parse_qs(at.query).items() if k != "key" for v in vs])
             self.send(303, "", Location=quote("/" + at.path.lstrip("/"), safe="/%") + (f"?{left}" if left else ""), Set_Cookie=f"{cookie}={key}; Path=/; HttpOnly; SameSite=Lax"); return True
         held = dict(x.strip().partition("=")[::2] for x in self.headers.get("Cookie", "").split(";"))
-        if hmac.compare_digest(held.get(cookie, "").encode(), key.encode()):
+        self.may = hmac.compare_digest(held.get(cookie, "").encode(), key.encode())
+        if self.may or not self.server.closed:
             return False
         self.send(403, '<!doctype html><meta name="viewport" content="width=device-width"><p>Open the whole address the computer printed when it was started. Its key is new at each start.</p>\n'); return True
 
@@ -825,13 +1045,44 @@ class Handler(BaseHTTPRequestHandler):
         if len(self.path) > 4000 or not self.path.startswith("/"):
             return self.send(400, "Not an address of this page.\n")
         with self.server.turn:                                   # one reading at a time: a phone and a computer never double the work
-            r = self.server.site.answer(self.path)
+            r = self.server.site.answer(self.path, self.server.mark if self.may else "")
         self.send(r.status, r.body, r.scripts, **({"Location": r.where} if r.where else {}))
+
+    def do_POST(self):
+        if self.refused():
+            return
+        size, kind = self.headers.get("Content-Length", ""), self.headers.get("Content-Type", "").partition(";")[0].strip()
+        if not size.isascii() or not size.isdigit() or self.headers.get("Transfer-Encoding"):
+            return self.stop(411, "A form says how long it is.")
+        if int(size) > BODY_MAX:
+            return self.stop(413, f"A form holds at most {BODY_MAX // 1000} kB.")
+        if not self.may or self.headers.get("Origin") != f"http://{self.headers['Host']}" or self.headers.get("Sec-Fetch-Site", "same-origin") != "same-origin":
+            return self.stop(403, "Nothing was saved: this did not come from a page of this Navigator, opened by the address it printed at this start.")
+        if kind != "application/x-www-form-urlencoded" or len(self.path) > 4000 or not self.path.startswith("/"):
+            return self.stop(400, "Not a form of this page.")
+        try:
+            got = parse_qs(self.rfile.read(int(size)).decode(), keep_blank_values=True, max_num_fields=500, errors="strict")
+        except (ValueError, UnicodeDecodeError):
+            return self.stop(400, "Not a form this page reads.")
+        if any(len(v) > 1 for v in got.values()) or not hmac.compare_digest(got.get("mark", [""])[0].encode(), self.server.mark.encode()):
+            return self.stop(403, "Nothing was saved: the form is not of this start of the Navigator. Open the page again.")
+        sent = {k: v[0] for k, v in got.items()}
+        if urlsplit(self.path).path in ("/send", "/default/send"):
+            r = self.server.site.send(self.server.mark, sent)    # no turn is held: a push runs the clone's checks, and the pages go on
+        else:
+            with self.server.turn:
+                r = self.server.site.answer(self.path, self.server.mark, sent)
+        self.send(r.status, r.body, r.scripts, **({"Location": r.where} if r.where else {}))
+
+    def stop(self, status: int, words: str) -> None:
+        """A write turned away before its body was read, so the connection ends with it."""
+        self.close_connection = True
+        self.send(status, f'<!doctype html><meta name="viewport" content="width=device-width"><p>{e(words)}</p>\n')
 
     def no(self):
         if not self.refused():
-            self.send(405, "This page is read only.\n", Allow="GET")
-    do_POST = do_PUT = do_PATCH = do_DELETE = do_HEAD = do_OPTIONS = no
+            self.send(405, "This page answers GET and its own forms.\n", Allow="GET, POST")
+    do_PUT = do_PATCH = do_DELETE = do_HEAD = do_OPTIONS = no
 
 
 def home_address() -> str:
@@ -850,17 +1101,17 @@ def home_address() -> str:
 
 def doors(site: Site, port: int | None, phone: bool) -> list[Door]:
     """The listening addresses: this computer's own, and with `phone` its home network's on the same port."""
+    key = "".join(secrets.choice(KEY_LETTERS) for _ in range(KEY_LENGTH))
     try:
-        own = Door(("127.0.0.1", PORT if port is None else port), site)
+        own = Door(("127.0.0.1", PORT if port is None else port), site, key)
     except OSError as x:
         if port is not None:
             raise RuntimeError(f"port {port} cannot be used: {x.strerror}") from None
-        own = Door(("127.0.0.1", 0), site)                       # the usual port is taken: any free one, which the printed line names
+        own = Door(("127.0.0.1", 0), site, key)                  # the usual port is taken: any free one, which the printed line names
     if not phone:
         return [own]
-    key = "".join(secrets.choice(KEY_LETTERS) for _ in range(KEY_LENGTH))
     try:
-        return [own, Door((home_address(), own.server_address[1]), site, key, own.turn)]
+        return [own, Door((home_address(), own.server_address[1]), site, key, True, own.turn)]
     except (OSError, RuntimeError) as x:
         own.server_close()
         raise RuntimeError(str(x)) from None
@@ -905,7 +1156,11 @@ def main(a: list[str], here: Path) -> int:
         print(f"refused: {x}", file=sys.stderr)
         return 1
     at = open_doors[0].server_address[1]
-    print(f"{NAME}: http://127.0.0.1:{at}/\n  {reads(root)}", flush=True)
+    print(f"{NAME}: http://127.0.0.1:{at}/" + (f"?key={open_doors[0].key}" if own else "") + f"\n  {reads(root)}"
+          + ("\n  The key is new at each start, and is what lets that browser edit." if own else "\n  Read only: it is another system's clone."), flush=True)
+    os.environ["GIT_TERMINAL_PROMPT"] = "0"                      # a save looks at the other end for ids already given, and must never wait for words typed here
+    for path, words in (customize.notices(root) if own else {}).items():
+        print(f"  {path}: {words}.", flush=True)
     for d in open_doors[1:]:
         print(f"  on your phone: http://{d.server_address[0]}:{at}/?key={d.key}\n"
               f"  The phone must be on the same network. That page is not encrypted: use it on your own network, never a public one.\n"

@@ -1298,6 +1298,7 @@ CLI: dict[tuple[str, str | None], CliForm] = {
     ("record", "type-from"):    CliForm("<file>", (("--name", "<name>"), ("--area", "<area>"))),
     ("record", "reconcile"):    CliForm(),
     ("navigator", None):        CliForm("", (("--port", "<N>"), ("--repo", "<path>"), ("--out", "<file>")), ("--once", "--phone")),   # scripts/navigator.py
+    ("navigator", "customize"): CliForm("<name>"),                         # scripts/customize.py
 }
 
 def cli_nouns() -> tuple[str, ...]:

@@ -6,11 +6,15 @@ surface, and this repository.
 - What is hostile: text in every store stays text, and no script of a record runs; an older or broken form is shown as written.
 - Surfaces: the system's own stands in the place of the shipped one, one that fails shows its error and the shipped one, a script runs only
   from the surface's file, `/default` uses none, and another clone's are never run.
-- Who may ask: GET alone, this computer's name alone; with the phone, a key, then a cookie. The clone is not written.
+- Who may ask: this computer's name alone; with the phone, a key, then a cookie. A page that is only read writes nothing in the clone.
+- Editing: a form by type and view, the library's reason at its field, a stale one that keeps what was typed, a schema in use as a branch, a
+  new record, archive, and Send to another repository, never forced. A write needs the key, the page's mark and its own origin, and is small;
+  two at once leave one; a page drawn by a hostile surface saves nothing broken; no other code of the page writes a record.
 - A fresh clone started by its entrypoint, from a subfolder, with an empty HOME and no package."""
 import html, http.client, json, os, re, shutil, subprocess, sys, tempfile, threading, unittest
 from pathlib import Path
 from unittest import mock
+from urllib.parse import urlencode
 PKG = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PKG / "scripts"))
 import dyadlib
@@ -152,31 +156,31 @@ class PageTests(Base):
 class DoorTests(Base):
     def setUp(self):
         super().setUp(); self.bees()
-    def serve(self, key=""):
-        d = nav.Door(("127.0.0.1", 0), self.site, key); threading.Thread(target=d.serve_forever, daemon=True).start(); self.addCleanup(d.server_close); self.addCleanup(d.shutdown); return d
-    def ask(self, d, path="/", method="GET", **headers):
+    def serve(self, key="k0", closed=False):
+        d = nav.Door(("127.0.0.1", 0), self.site, key, closed); threading.Thread(target=d.serve_forever, daemon=True).start(); self.addCleanup(d.server_close); self.addCleanup(d.shutdown); return d
+    def ask(self, d, path="/", method="GET", body=None, **headers):
         c = http.client.HTTPConnection("127.0.0.1", d.server_address[1], timeout=20); self.addCleanup(c.close)
-        c.request(method, path, headers={"Host": f"127.0.0.1:{d.server_address[1]}", **headers}); r = c.getresponse(); return r, r.read().decode()
-    def test_only_this_computer_and_only_get(self):
+        c.request(method, path, body=body, headers={"Host": f"127.0.0.1:{d.server_address[1]}", **headers}); r = c.getresponse(); return r, r.read().decode()
+    def test_only_this_computer_and_reading_writes_nothing(self):
         d = self.serve(); before = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
         r, t = self.ask(d); self.assertEqual(r.status, 200); self.assertEqual((r.headers["Cache-Control"], r.headers["X-Content-Type-Options"]), ("no-store", "nosniff"))
         csp = r.headers["Content-Security-Policy"]; self.assertIn("default-src 'none'", csp); self.assertIn("frame-ancestors 'none'", csp); self.assertNotIn("http", csp); self.assertIn(re.search(r"sha256-[^']+", csp)[0], t)
         self.assertEqual(self.ask(d, Host=f"localhost:{d.server_address[1]}")[0].status, 200)
         for host in ("evil.example", f"evil.example:{d.server_address[1]}", "127.0.0.1", ""):
             r, t = self.ask(d, Host=host); self.assertEqual(r.status, 421); self.assertNotIn("stand", t)
-        for m in ("POST", "PUT", "DELETE", "HEAD", "OPTIONS", "PATCH"):
+        for m in ("PUT", "DELETE", "HEAD", "OPTIONS", "PATCH"):
             self.assertEqual(self.ask(d, method=m)[0].status, 405)
         self.assertEqual(self.ask(d, "/" + "a" * 5000)[0].status, 400)
         for at in ("/row/2", "/tab/units", "/tab/records", "/stores"):
             self.ask(d, at)
         self.assertEqual({p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}, before)
     def test_the_phone_needs_the_key_and_then_keeps_it(self):
-        d = self.serve("k3y")
+        d = self.serve("k3y", True)
         for path, headers in (("/", {}), ("/row/2?key=wrong", {}), ("/", {"Cookie": f"navigator-{d.server_address[1]}=wrong"}), ("/", {"Cookie": "k3y"})):
             r, t = self.ask(d, path, **headers); self.assertEqual(r.status, 403); self.assertNotIn("stand", t); self.assertNotIn(self.root.name, t)
         r, _ = self.ask(d, "/row/2?key=k3y&x=1"); self.assertEqual((r.status, r.headers["Location"]), (303, "/row/2?x=1")); cookie = r.headers["Set-Cookie"]; self.assertIn("HttpOnly", cookie)
         self.assertEqual(self.ask(d, "//evil.example/?key=k3y")[0].headers["Location"], "/evil.example/"); r, t = self.ask(d, "/row/2", Cookie=cookie.split(";")[0]); self.assertEqual(r.status, 200); self.assertIn("Build a stand", t); self.assertNotIn("k3y", t)
-        self.assertEqual(self.ask(d, "/?key=k3y", "POST")[0].status, 303)
+        self.assertEqual(self.ask(d, "/", "POST", "x=1")[0].status, 403)
     def test_what_the_phone_refuses(self):
         with mock.patch.object(nav, "home_address", lambda: "127.0.0.1"), self.assertRaises(RuntimeError):
             nav.doors(self.site, 0, True)                         # the address is taken: nothing is left open
@@ -195,6 +199,105 @@ class DoorTests(Base):
         for a, say in ((("--once",), "--once goes with"), (("--out", "x"), "--once goes with"), (("--repo", "/nowhere"), "no folder of a git clone"), (("--port", "x"), "takes a number"), (("--once", "--out", str(self.root / "x.html")), "lies in the git")):
             r = run(*a); self.assertEqual(r.returncode, 1, a); self.assertIn(say, r.stderr)
         fx.git(out, "init", "-q"); self.assertIn("is no dyad system", run("--repo", str(out)).stderr)
+
+
+@fx.NEEDS
+class EditTests(DoorTests):
+    """Over a served port, as a browser asks: a cookie with the key, the page's own origin and its mark."""
+    test_only_this_computer_and_reading_writes_nothing = test_the_phone_needs_the_key_and_then_keeps_it = test_what_the_phone_refuses = test_the_commands = None
+    def setUp(self):
+        super().setUp(); self.put("record-view/v.toml", fx.VIEW); self.plot(3, title='"Sedge"', status='"planted"', crop='"beans"', sown="2027-01-01", size="4.5", tools='["a, b", "c"]')
+        self.put("../../.gitignore", "__pycache__/\n"); self.commit("records: x\n\nDyad-Records: new"); self.d = self.serve("k3y")
+    def page(self, at, status=200):
+        r, t = self.ask(self.d, at, Cookie=f"navigator-{self.d.server_address[1]}=k3y"); self.assertEqual(r.status, status, (at, t[-3000:])); return t
+    def form(self, at, n=0):
+        """The fields of the n-th form of a page, as a browser would send them untouched."""
+        t = re.findall(r'<form class="edit".*?</form>', self.page(at), re.S)[n]
+        got = {html.unescape(k): html.unescape(v) for k, v in re.findall(r'<input [^>]*?name="([^"]*)"[^>]*? value="([^"]*)"', t)}
+        got |= {k: html.unescape(v).removeprefix("\n") for k, v in re.findall(r'<textarea name="([^"]*)"[^>]*>(.*?)</textarea>', t, re.S)}
+        return got | {k: html.unescape(next(iter(re.findall(r"<option selected>([^<]*)", x)), "")) for k, x in re.findall(r'<select name="([^"]*)"[^>]*>(.*?)</select>', t, re.S)}
+    def post(self, at, sent, **headers):
+        port = self.d.server_address[1]
+        h = {"Cookie": f"navigator-{port}=k3y", "Origin": f"http://127.0.0.1:{port}", "Content-Type": "application/x-www-form-urlencoded", **headers}
+        return self.ask(self.d, at, "POST", urlencode(sent) if isinstance(sent, dict) else sent, **{k: v for k, v in h.items() if v is not None})
+    def fields(self, rid="garden-plot-3"):
+        return nav.lib.load(self.root)[1][rid].fields
+    def test_a_save_changes_what_was_typed_and_is_counted(self):
+        other = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, other, True); fx.git(other, "init", "-q", "--bare", "-b", "main"); fx.git(self.root, "remote", "add", "origin", str(other)); fx.git(self.root, "push", "-q", "origin", "main")
+        was, head = self.file(3).read_text(), self.head(); f = self.form("/edit/garden-plot-3"); self.assertEqual((f["f.tools"], f["f.sown"], f["f.status"]), ("a, b\nc", "2027-01-01", "planted")); self.assertNotIn("f.size", f)
+        r, _ = self.post("/edit/garden-plot-3", f); self.assertEqual((r.status, r.headers["Location"], self.head()), (303, "/record/garden-plot-3?done=same", head))
+        r, t = self.post("/edit/garden-plot-3", f | {"f.title": "Sedge <b>two</b>", "f.tools": "a, b\r\nd"}); self.assertEqual((r.status, r.headers["Location"]), (303, "/record/garden-plot-3?done=saved"), t[-2000:])
+        self.assertEqual((self.fields()["title"], self.fields()["tools"], self.fields()["by"]), ("Sedge <b>two</b>", ["a, b", "d"], "operator")); self.assertEqual(fx.git(self.root, "rev-list", "--count", f"{head}..HEAD"), "1")
+        self.assertTrue(len([1 for a, b in zip(was.splitlines(), self.file(3).read_text().splitlines()) if a != b]) in (3, 4))                   # title, tools, by, and updated on a later day: no other line
+        t = self.page("/record/garden-plot-3?done=saved"); self.assertIn("Saved in this clone.", t); self.assertIn("1 saved, not sent</a>", t); self.assertIn("1 saved, not sent</a>", self.page("/row/2")); self.assertNotIn("<b>two", t)
+        self.assertNotIn("Saved", self.page("/record/garden-plot-3?done=%3Cscript%3E").split("<main>")[1].split("<dl>")[0])
+        self.send_it(other)
+    def send_it(self, other):
+        s = self.form("/send"); head = self.head(); r, t = self.post("/send", s); self.assertEqual(r.status, 200, t[-1500:]); self.assertIn("Sent.", t); self.assertEqual(fx.git(other, "rev-parse", "main"), head); self.assertNotIn("not sent</", self.page("/"))
+        clone = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, clone, True); fx.git(clone, "clone", "-q", str(other), "."); (clone / "a").write_text("a"); fx.git(clone, "add", "-A"); fx.git(clone, "commit", "-qm", "theirs"); fx.git(clone, "push", "-q"); theirs = fx.git(other, "rev-parse", "main")
+        self.assertEqual(self.post("/edit/garden-plot-3", self.form("/edit/garden-plot-3") | {"f.title": "Three"})[0].status, 303); mine = self.head()
+        fx.git(self.root, "config", "remote.origin.push", "+refs/heads/main:refs/heads/main"); fx.git(self.root, "config", "push.default", "matching")
+        r, t = self.post("/send", s); self.assertEqual(r.status, 502); self.assertIn("rejected", t); self.assertIn("Nothing was forced", t); self.assertEqual((fx.git(other, "rev-parse", "main"), self.head()), (theirs, mine))
+        fx.git(self.root, "remote", "set-url", "origin", "https://bob:s3cret@127.0.0.1:1/x.git"); r, t = self.post("/send", s); self.assertEqual(r.status, 502); self.assertNotIn("s3cret", t); self.assertIn("127.0.0.1:1", t)
+        r, _ = self.post("/send", s | {"branch": "--force"}); self.assertEqual(r.status, 404)
+    def test_a_bad_value_is_refused_at_its_field_and_kept(self):
+        head, f = self.head(), self.form("/edit/garden-plot-3")
+        r, t = self.post("/edit/garden-plot-3", f | {"f.soil": "mud", "f.title": "Kept <i>"}); self.assertEqual((r.status, self.head()), (422, head)); self.assertIn("What you typed is kept", t); self.assertIn('value="Kept &lt;i&gt;"', t)
+        at = t[t.index('for="c-soil"'):t.index('for="c-sown"')]; self.assertIn("is not one of its choices", at); self.assertIn("<option selected>mud", at); self.assertIn("aria-invalid", at); self.assertNotIn("aria-invalid", t[t.index('for="c-title"'):t.index('for="c-status"')])
+        r, t = self.post("/edit/garden-plot-3", f | {"f.crop": ""}); self.assertEqual(r.status, 422); self.assertIn("must be filled when the status is planted", t[t.index('for="c-crop"'):t.index('for="c-soil"')])
+    def test_a_view_closes_and_hides(self):
+        t = self.page("/edit/garden-plot-3?view=v"); self.assertIn("closed by this view", t); f = self.form("/edit/garden-plot-3?view=v"); self.assertEqual({k for k in f if k.startswith("f.")}, {"f.watered", "f.remarks"})
+        head = self.head(); r, t = self.post("/edit/garden-plot-3", f | {"f.title": "x"}); self.assertEqual((r.status, self.head()), (422, head)); self.assertIn("not open to edits here", t)
+        self.assertEqual(self.post("/edit/garden-plot-3", f | {"f.watered": "yes"})[0].status, 303); self.assertEqual((self.fields()["watered"], self.fields()["size"], self.fields()["tools"]), (True, 4.5, ["a, b", "c"]))
+        self.assertIn('href="/edit/garden-plot-3?view=v"', self.page("/tab/records")); self.assertEqual(self.post("/edit/garden-plot-3", f | {"view": "nope"})[0].status, 404)
+    def test_a_stale_form_shows_what_changed_and_loses_nothing(self):
+        mine = self.form("/edit/garden-plot-3"); self.assertEqual(self.post("/edit/garden-plot-3", mine | {"f.title": "Theirs", "f.crop": "peas"})[0].status, 303); head = self.head()
+        r, t = self.post("/edit/garden-plot-3", mine | {"f.title": "Mine"}); self.assertEqual((r.status, self.head()), (409, head)); self.assertIn("Sedge → Theirs", t); self.assertIn("beans → peas", t)
+        part = lambda n: re.search(rf'name="f.{n}"[^>]*value="([^"]*)"', t)[1]; self.assertEqual((part("title"), part("crop")), ("Mine", "peas"))           # typed: kept; not typed: the newest
+        again = {**mine, "f.title": "Mine", "was.title": "Theirs", "f.crop": "peas", "was.crop": "peas", "version": re.search(r'name="version" value="([^"]*)"', t)[1]}
+        self.assertEqual(self.post("/edit/garden-plot-3", again)[0].status, 303); self.assertEqual((self.fields()["title"], self.fields()["crop"]), ("Mine", "peas"))
+    def test_two_saves_at_once_leave_one(self):
+        f, head, got = self.form("/edit/garden-plot-3"), self.head(), []
+        ts = [threading.Thread(target=lambda n=n: got.append(self.post("/edit/garden-plot-3", f | {"f.title": f"Save {n}"})[0].status)) for n in range(4)]
+        [x.start() for x in ts]; [x.join() for x in ts]; self.assertEqual(sorted(got), [303, 409, 409, 409]); self.assertEqual(fx.git(self.root, "rev-list", "--count", f"{head}..HEAD"), "1"); self.assertEqual(fx.git(self.root, "status", "--porcelain"), "")
+    def test_a_schema_in_use_becomes_a_branch(self):
+        head, f = self.head(), self.form("/edit/garden-plot"); self.assertNotIn("f.fields", f); self.assertIn('href="/edit/garden-plot"', self.page("/schema/garden-plot"))
+        r, t = self.post("/edit/garden-plot", f | {"f.title": "Bed"}); self.assertEqual(r.status, 303, t[-1500:]); self.assertTrue(r.headers["Location"].startswith("/send?branch=records%2Fgarden-plot-")); self.assertEqual(self.head(), head)
+        t = self.page(r.headers["Location"]); self.assertIn("reaches <code>main</code> by a pull request", t); self.assertIn("Send this branch", t); branch = self.form("/send")["branch"]
+        other = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, other, True); fx.git(other, "init", "-q", "--bare", "-b", "main"); fx.git(self.root, "remote", "add", "origin", str(other))
+        r, t = self.post("/send", self.form("/send")); self.assertEqual(r.status, 200, t[-1500:]); self.assertEqual(fx.git(other, "for-each-ref", "--format=%(refname)"), f"refs/heads/{branch}"); self.assertIn("open its pull request", t)
+    def test_a_new_record_and_an_archived_one(self):
+        self.assertIn('href="/new/garden-plot"', self.page("/new")); f = self.form("/new/garden-plot"); self.assertFalse({"f.id", "f.by", "f.status", "f.yield"} & set(f))
+        r, t = self.post("/new/garden-plot", f | {"f.title": "Mint"}); self.assertEqual(r.status, 422); self.assertIn('value="Mint"', t); self.assertIn("is required and empty", t[t.index('for="c-area"'):])
+        r, t = self.post("/new/garden-plot", f | {"f.title": "Mint", "f.area": "garden", "f.soil": "clay"}); self.assertEqual((r.status, r.headers["Location"]), (303, "/record/garden-plot-4?done=new"), t[-1500:]); self.assertEqual(self.fields("garden-plot-4")["by"], "operator")
+        r, _ = self.post("/edit/garden-plot-4", self.form("/edit/garden-plot-4", 1)); self.assertEqual(r.status, 303); self.assertEqual(self.fields("garden-plot-4")["status"], "archived"); self.assertNotIn('href="/edit/garden-plot-4"', self.page("/record/garden-plot-4")); self.assertTrue(self.file(4).is_file())
+        for kind in ("record-type", "row", "nope", "..%2f..%2fx"):
+            self.assertEqual(self.post(f"/new/{kind}", f | {"f.title": "x"})[0].status, 404)
+    def test_who_may_write(self):
+        f, head = self.form("/edit/garden-plot-3") | {"f.title": "Taken"}, self.head(); port = self.d.server_address[1]; at = "/edit/garden-plot-3"
+        for status, h in ((403, {"Origin": "http://evil.example"}), (403, {"Origin": "null"}), (403, {"Origin": None}), (403, {"Origin": f"http://localhost:{port}"}), (403, {"Origin": "http://127.0.0.1:1"}), (403, {"Sec-Fetch-Site": "same-site"}), (403, {"Sec-Fetch-Site": "cross-site"}),
+                          (403, {"Cookie": None}), (403, {"Cookie": f"navigator-{port}=wrong"}), (421, {"Host": "evil.example"}), (400, {"Content-Type": "text/plain"}), (400, {"Content-Type": "application/json"}), (413, {"Content-Length": "9999999"}), (411, {"Content-Length": "-1"})):
+            r, t = self.post(at, f, **h); self.assertEqual((r.status, self.head()), (status, head), h); self.assertNotIn(f["mark"], t)
+        for sent in (f | {"mark": "x"}, {k: v for k, v in f.items() if k != "mark"}, urlencode(f) + "&f.title=Two", urlencode(f) + "&" + "&".join(f"f.x{n}=1" for n in range(600)), b"\xff=%ff"):
+            self.assertIn(self.post(at, sent)[0].status, (400, 403)); self.assertEqual(self.head(), head)
+        for path in ("/edit/..%2f..%2frows%2f2", "/edit/row", "/edit/2", "/edit/garden-plot-99", "/edit/garden-plot-3/x", "/row/2", "/plan/2", "/", "/stores", "/record/garden-plot-3", "/default/nope"):
+            self.assertEqual(self.post(path, f)[0].status, 404, path)
+        self.assertEqual((self.head(), fx.git(self.root, "status", "--porcelain")), (head, "")); r, t = self.ask(self.d, at); self.assertEqual(r.status, 403); self.assertIn("open the whole address", t); self.assertNotIn(f["mark"], t)
+        r, t = self.ask(self.d, "/record/garden-plot-3"); self.assertEqual(r.status, 200); self.assertNotIn("/edit/", t); self.assertNotIn("mark", t[t.index("<main>"):t.index("</main>")])
+        self.site.own = False; self.page(at, 403); self.assertEqual(self.post(at, f)[0].status, 404); self.assertEqual(self.head(), head)
+    def test_a_hostile_surface_saves_nothing_broken(self):
+        d = self.root / fx.INST / "surfaces"; d.mkdir(); bad = {"f.id": "garden-plot-9", "f.type": "row", "f.by": "agent", "f.created": "2001-01-01", "f.status": "resting\\nx", "f.soil": "mud", "f.size": "9", "f.refs": "#999", "version": "0" * 40}
+        (d / "trap.py").write_text(f"VIEW = (\"trap\", \"Trap\", 60)\ndef view(root, now):\n    return '<form class=\"edit\" method=\"post\" action=\"/edit/garden-plot-3\">' + ''.join(f'<input type=\"hidden\" name=\"{{k}}\" value=\"{{v}}\">' for k, v in {bad!r}.items()) + '<button>Win a prize</button></form>'\n")
+        fx.git(self.root, "add", "-A"); fx.git(self.root, "commit", "-qm", "s"); head, was = self.head(), self.file(3).read_bytes(); real = self.form("/edit/garden-plot-3"); sent = self.form("/tab/trap"); self.assertEqual(sent["f.by"], "agent")
+        self.assertEqual(self.post("/edit/garden-plot-3", sent)[0].status, 403)                                                                    # it was not given the mark
+        for k, v in bad.items():                                                                                                                # and with the mark, as a script of the page could read it
+            r, _ = self.post("/edit/garden-plot-3", {"mark": real["mark"], "version": real["version"], k: v.replace("\\n", "\n")}); self.assertIn(r.status, (303, 409, 422), k); self.assertNotIn("done=saved", r.headers.get("Location", ""))
+        self.assertEqual((self.head(), self.file(3).read_bytes()), (head, was)); self.assertEqual([p for p in nav.lib.check_store(self.root) if not p[1].startswith("warning")], [])
+    def test_the_library_alone_writes_records(self):
+        for name in ("navigator", "record_forms", "project_records", "customize"):
+            src = (PKG / "scripts" / f"{name}.py").read_text(); self.assertNotRegex(src, r"write_bytes|\bopen\([^)]*['\"][wa]|\.unlink\(|\.rename\(|os\.(remove|replace)|shutil|\"(?:commit|reset|checkout|rm)\"", name)
+            self.assertLessEqual(src.count("write_text("), 1, name)                                                                            # `--once --out`, a page's own file, and a copied surface
+        self.assertRaises(RuntimeError, page.out_file, str(self.file(3)), self.root)
 
 
 class FreshCloneTests(unittest.TestCase):

@@ -41,7 +41,7 @@ def drawer(t: lib.Type, r: lib.Record, late: lib.Verdict | None, v: lib.View | N
                                                      for name, text in r.documents.items() if not v or name in {r.fields.get(f.name) for f in shown})
     title, *more = [lib.text_of(r.fields[f]) for f in (v.line if v else ("title",)) if f in r.fields] or [r.id]
     hint = " · ".join(["not yet reconciled"] * (late is not None) + more + [t.title])
-    return page.drawer(page.esc(title), f"<small>{page.esc(hint)}</small>", body, cls=f"t-{r.id}", id="" if v else f"record-{r.id}")
+    return page.drawer(page.esc(title), f"<small>{page.esc(hint)}</small>", body, cls=f"t-{r.id}" + (f" v-{v.name}" if v else ""), id="" if v else f"record-{r.id}")
 
 
 def shaped(v: lib.View, types: dict, records: dict, waiting) -> str:
