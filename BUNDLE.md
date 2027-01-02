@@ -19,6 +19,14 @@ are the-dyad-system-steward's ledger.
   the welcome entry's `questions:` slot (#27).
 - **cabinet 0.9.1** (`cabinet-v0.9.1`): `monitor-unit.md` names the channels subscription table (#20).
 
+## For the next bundle
+
+- **The cabinet craft is folded into the core (#50, core 1.14.0).** Its last release is 0.9.1, and its row is gone below. An upgraded
+  system works at once: the core reads nothing under `crafts/cabinet`, and the install says so when the folder is still there.
+  `dyad craft retire cabinet` then removes an unchanged one with its registry row, and refuses one you changed, naming each
+  path. After it, change your own text that cites `crafts/cabinet/`. `cabinet:session-tidy` is now `session-tidy`. To go back,
+  revert the upgrade's pull requests, never install an older release over this core.
+
 ## Release notes (1.6.0)
 
 This repository starts fresh at 1.6.0 as the reference, a successor snapshot of `dyad-system`. Row numbers
@@ -167,7 +175,6 @@ version: 1.6.0
 | sysarch | 0.4.2 |
 | syseng | 0.8.1 |
 | sysadmin | 0.3.3 |
-| cabinet | 0.9.1 |
 | channels | 0.6.0 |
 
 `disclosure` is in the tree and deliberately absent from the table: the Operator disposed that it is

@@ -5,9 +5,9 @@ proposes and the operator disposes, through a small set of Rules that keep the t
 holds the code every dyad system installs:
 
 - `dyad/`: the core craft, `dyad-operator`. It holds the frame, the Agent Rules, the vocabulary, the guards, the
-  play-books and the `dyad` entrypoint.
+  play-books, the organization of units and the `dyad` entrypoint.
 - `crafts/`: the Tended crafts. `sysarch` covers system architecture, `syseng` system engineering, `sysadmin` hosts
-  and run-books, `cabinet` the organization of units, `channels` messages between systems, `specs` specifications,
+  and run-books, `channels` messages between systems, `specs` specifications,
   and `disclosure` redaction. `disclosure` is not yet released.
 - `BUNDLE.md`: the versions this repository releases together, and the release notes.
 - `.github/workflows/dyad-*.yml`: the workflows an installed system runs.
