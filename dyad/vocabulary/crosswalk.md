@@ -17,8 +17,13 @@ spelling.
 | attended seat | dyad unit | term | — | a unit where the operator and the agent are both present, so a live disposition is possible; say "dyad unit" when the system is also in view |
 | unattended seat | solo | term | — | a unit where the agent works alone, on authority carried verbatim from the ledger; it never receives a live disposition while it is a solo |
 | executor (the countersign model's party kind) | automaton (party); auto (unit kind) | term | — | a non-inferring party running a released definition: automatic, not autonomous; `executor` stays in the countersign play-book as the model's word; its vocabulary alias row was removed by #604 |
-| cos (as the structural name) | home | term | — | the dyad unit the operator always returns to; every solo's questions reach the operator through it; `cos` stays as its title |
-| cos-board | home board | term | — | optional, as the operator allowed; `cos-board` is still read |
+| cos (as the structural name) | home | term | — | the dyad unit the operator always returns to; every solo's questions reach the operator through it; `cos` stayed as its title until steward #49 |
+| cos, chief of staff, leader (as a title or a role) | home | term | — | steward #49. New session titles say `home`; old titles are still read. Kept as names no one renames: `_cos.md`, `_cos-<operator>.md`, `dmc:cos-nickname`, `chief-of-staff-nickname`, `LEADER_FUNCTION`, and the function word `program` |
+| secretary, member unit | area | term | — | steward #49: a unit whose charter covers a whole domain. New titles say `area`; old ones are still read. `sessions.seat_kind` and the cabinet's `seats.kind` still return `leader`, `secretary` and `desk`, as data |
+| desk | unit | term | — | steward #49: say "a unit under `<area>`" or "a unit of the home's" where the three kinds are told apart. The attention ledger's "aggregate desk" and its `desks` count are another thing, every unit the operator attends, and stay |
+| program unit | the home and every area | term | — | steward #49: one word had covered both (steward #46) |
+| home's board of programs | home's board | term | — | steward #49 |
+| cos-board | home board; an area's board | term | — | optional, as the operator allowed; `cos-board` is still read |
 | the cos as a mode (cabinet Guide §10) | home follows you | term | — | "mode" collided with the vocabulary's `mode` and the harness's auto mode; the office the home is, held by one session at a time (#560, F2) |
 | toggling `attended-seats` | pair / unpair | term | — | the operator starts or stops attending a unit; a unit's kind follows (decision 3) |
 | a unit of work (as d-work's definition) | d-work (redefined) | term | — | a body of work opened by an operator prompt and closed only by done-Y; its scope is set by its plan and widens under a mandate |

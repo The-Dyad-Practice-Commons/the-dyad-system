@@ -651,8 +651,8 @@ class SeatNameTests(unittest.TestCase):
             with mock.patch.object(sv.dyadlib, "find_guard", return_value=None):
                 rc, lines = sv.seat_name_report(root, ["--system", "ds", "--on", "#369 C4 C7"])
         self.assertEqual(rc, 0)
-        self.assertEqual(lines[0], "seat:   engineer-1537d8fb (secretary; form: core)")
-        self.assertEqual(lines[2], "title:  ds/engineer: secretary (engineer-1537d8fb) - #369 C4 C7")   # no craft: the function word
+        self.assertEqual(lines[0], "seat:   engineer-1537d8fb (area; form: core)")
+        self.assertEqual(lines[2], "title:  ds/engineer: area (engineer-1537d8fb) - #369 C4 C7")   # no craft: the function word
         self.assertEqual(len(lines), 3)   # DYAD_SESSION equals the seat: no note
     def test_name_verb_takes_the_function_and_topic_from_flags_and_notes_a_differing_dyad_session(self):
         root = self._root()
@@ -661,8 +661,8 @@ class SeatNameTests(unittest.TestCase):
             with mock.patch.object(sv.dyadlib, "find_guard", return_value=None):
                 rc, lines = sv.seat_name_report(root, ["--function", "operate", "--topic", "host"])
         self.assertEqual(rc, 0)
-        self.assertEqual(lines[0], "seat:   operate-host-23d654aa (desk; form: core)")
-        self.assertTrue(lines[2].startswith("title:  ") and lines[2].endswith("/host: operate desk (operate-host-23d654aa)"), lines[2])
+        self.assertEqual(lines[0], "seat:   operate-host-23d654aa (unit; form: core)")
+        self.assertTrue(lines[2].startswith("title:  ") and lines[2].endswith("/host: operate unit (operate-host-23d654aa)"), lines[2])
         self.assertIn("DYAD_SESSION is 'cab-8-23d654aa'", lines[3])
     def test_name_verb_refuses_without_a_function_or_a_holder(self):
         root = self._root()
@@ -686,7 +686,7 @@ class SeatNameTests(unittest.TestCase):
             with mock.patch.object(sv.dyadlib, "find_guard", return_value=None):
                 rc, lines = sv.seat_name_report(root, [])
         self.assertEqual(rc, 0, lines)
-        self.assertEqual(lines[0], "seat:   maintain-1537d8fb (secretary; form: core)")
+        self.assertEqual(lines[0], "seat:   maintain-1537d8fb (area; form: core)")
         self.assertIn("DYAD_SESSION is 'maintain'", lines[-1])
     def test_system_handle_is_the_directorys_initials(self):
         self.assertEqual(sv.system_handle(Path("/tmp/x/dyad-system")), "ds")
@@ -697,22 +697,22 @@ class SeatNameTests(unittest.TestCase):
         with mock.patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": sid.rsplit("-", 1)[-1] + "-0000-4000-8000-000000000000", "DYAD_SESSION": sid}):
             with mock.patch.object(sv.dyadlib, "find_guard", return_value=craft):
                 return sv.seat_name_report(root or self._root(), ["--system", "steward", *args])
-    def test_name_verb_prints_the_scoped_title_for_the_cos_a_secretary_and_a_desk(self):   # steward d-work #29
-        for sid, title in (("program-93412f97", "steward/home: cos (program-93412f97)"),
-                           ("program-alice-93412f97", "steward/home: cos (program-alice-93412f97)"),
-                           ("engineer-1a2b3c4d", "steward/engineering: secretary (engineer-1a2b3c4d)"),
-                           ("communicate-channels-f286a31d", "steward/channels: communicate desk (communicate-channels-f286a31d)")):
+    def test_name_verb_prints_the_scoped_title_for_the_home_an_area_and_a_unit(self):   # steward d-work #29
+        for sid, title in (("program-93412f97", "steward/home: home (program-93412f97)"),
+                           ("program-alice-93412f97", "steward/home: home (program-alice-93412f97)"),
+                           ("engineer-1a2b3c4d", "steward/engineering: area (engineer-1a2b3c4d)"),
+                           ("communicate-channels-f286a31d", "steward/channels: communicate unit (communicate-channels-f286a31d)")):
             with self.subTest(sid=sid):
                 rc, lines = self._named(sid)
                 self.assertEqual(rc, 0, lines); self.assertEqual(lines[2], "title:  " + title)
                 self.assertEqual(sv.title_seat(title)["seat"], sid)
         rc, lines = self._named("engineer-1a2b3c4d", ["--on", "#29"])
-        self.assertEqual(lines[2], "title:  steward/engineering: secretary (engineer-1a2b3c4d) - #29")
-    def test_a_secretary_without_a_domain_line_reads_its_function_word(self):
+        self.assertEqual(lines[2], "title:  steward/engineering: area (engineer-1a2b3c4d) - #29")
+    def test_an_area_without_a_domain_line_reads_its_function_word(self):
         rc, lines = self._named("counsel-1a2b3c4d")
-        self.assertEqual(lines[2], "title:  steward/counsel: secretary (counsel-1a2b3c4d)")
+        self.assertEqual(lines[2], "title:  steward/counsel: area (counsel-1a2b3c4d)")
         rc, lines = self._named("engineer-1a2b3c4d", domains={})
-        self.assertEqual(lines[2], "title:  steward/engineer: secretary (engineer-1a2b3c4d)")
+        self.assertEqual(lines[2], "title:  steward/engineer: area (engineer-1a2b3c4d)")
         craft = mock.Mock(spec=["rules"]); craft.rules = lambda: (sv.SEAT_FORM, ("engineer",))   # an older craft: no domains()
         with mock.patch.object(sv.dyadlib, "find_guard", return_value=craft):
             self.assertEqual(sv.seat_domains(), {})
@@ -729,8 +729,23 @@ class SeatNameTests(unittest.TestCase):
         prefs.write_text(self.PREFS.format(v="m4") + "| system-handle | steward | a short name, or `none` | Rule-16 |\n")
         with mock.patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": "1a2b3c4d-0000-4000-8000-000000000000", "DYAD_SESSION": "engineer-1a2b3c4d"}), \
              mock.patch.object(sv.dyadlib, "find_guard", return_value=None):
-            self.assertEqual(sv.seat_name_report(root, [])[1][2], "title:  steward/engineer: secretary (engineer-1a2b3c4d)")
-            self.assertEqual(sv.seat_name_report(root, ["--system", "ds"])[1][2], "title:  ds/engineer: secretary (engineer-1a2b3c4d)")   # --system overrides
+            self.assertEqual(sv.seat_name_report(root, [])[1][2], "title:  steward/engineer: area (engineer-1a2b3c4d)")
+            self.assertEqual(sv.seat_name_report(root, ["--system", "ds"])[1][2], "title:  ds/engineer: area (engineer-1a2b3c4d)")   # --system overrides
+    def test_old_role_words_and_new_ones_name_the_same_unit(self):   # steward d-work #49
+        for old, new in (("steward/home: cos (program-93412f97)", "steward/home: home (program-93412f97)"),
+                         ("steward/engineering: secretary (engineer-1a2b3c4d) - ledger", "steward/engineering: area (engineer-1a2b3c4d) - ledger"),
+                         ("steward/channels: communicate desk (communicate-channels-f286a31d)", "steward/channels: communicate unit (communicate-channels-f286a31d)")):
+            was, now = sv.title_seat(old), sv.title_seat(new)
+            self.assertEqual({k: v for k, v in was.items() if k != "role"}, {k: v for k, v in now.items() if k != "role"}); self.assertNotEqual(was["role"], now["role"])
+        self.assertEqual(set(sv.KIND_SAYS), {sv.seat_kind(sv.parse_seat(n), None) for n in ("program-93412f97", "engineer-1a2b3c4d", "engineer-gate-1a2b3c4d")})
+    def test_touch_warns_on_a_home_of_an_operator_with_no_board(self):   # steward d-work #49
+        with mock.patch.object(sv.dyadlib, "find_guard", return_value=None):
+            root = self._root("m4")
+            self.assertIn("reads as the home of an operator called 'jars'", self._touch(root, "program-jars-1537d8fb"))
+            board = root / "agent-corpus" / "d-work" / "board"; board.mkdir(parents=True, exist_ok=True); (board / "_cos-jars.md").write_text("holder: program-jars-1537d8fb\n")
+            self.assertEqual(self._touch(root, "program-jars-1537d8fb"), "")
+            for name in ("program-1537d8fb", "engineer-jars-1537d8fb"):
+                self.assertEqual(self._touch(root, name), "")
     def test_title_seat_reads_both_forms(self):
         old = sv.title_seat("engineer-1537d8fb: cloud (ds) - ledger")
         self.assertEqual((old["seat"], old["kernel"], old["system"], old["scope"], old["on"]), ("engineer-1537d8fb", "cloud", "ds", "", "ledger"))
@@ -946,7 +961,7 @@ class AttendanceTests(unittest.TestCase):
     def test_one_live_seat_still_reads_its_mode_line(self):
         root = self._repo(); self._presence(root, "program-59cec502")
         a = self._read(root)
-        self.assertIn("mode: M3 — 1 of 1 live unit(s) dyad, the rest solo; paired: none beside the leader", sv.attendance_line(a))
+        self.assertIn("mode: M3 — 1 of 1 live unit(s) dyad, the rest solo; paired: none beside the home", sv.attendance_line(a))
     def test_absent_store_gives_no_attendance(self):
         self.assertEqual(sv.attendance_index(repo(), self.TODAY), {})
 

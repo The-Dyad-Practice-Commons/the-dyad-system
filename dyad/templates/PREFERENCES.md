@@ -169,23 +169,23 @@ defines what each value means.
   harness keeps no transcript is still traced from git and the ledger with its buckets marked
   absent, so the value costs a fresh install nothing it cannot produce.
 - `organization` — the shape of the system's seats (d-work #369). `m4`: a tree of operator–agent pairs,
-  the program seat its cos, a secretary per function and desks under them, each keeping a board, authority granted by content-scoped mandates (the `mandates`
+  the home, an area for each function and units under them, the home and each area keeping a board, authority granted by content-scoped mandates (the `mandates`
   table the organization craft's template seeds, `crafts/cabinet/templates/mandates.md`), every pair
   sharing the same ledgers; a presence file's name is a seat name in the form
   `<function>[-<topic>]-<hp>` (Rule-16 Presence), checked advisorily by the installed organization
-  craft and printed by `dyad session name`. `flat`: one pair, one board, desks by row; no seat form is
+  craft and printed by `dyad session name`. `flat`: one pair, one board; no seat form is
   read. Seeded `m4`, the Operator's default: it authorizes nothing by itself — a charter is a
   preferences-zone row the Operator writes — and a one-pair system under `m4` is the Operating
   Guide's one-pair case (`crafts/cabinet/docs/operating-guide.md` §6).
-- `paired-units` — the seats the Operator attends beside the leader, which is always attended (d-work
+- `paired-units` — the seats the Operator attends beside the home, which is always attended (d-work
   #412; named `attended-seats` until #553, that name no longer read since dyad-operator 1.0 and refused by
   the presence guard, #604): a space-list of seat names, or of seat names without their `-<hp>` (`counsel` names every holder
   of the counsel seat), or `none`. The constraint it states is the Operator's span — how many seats the
-  Operator sits at — never how many seats run: a hundred seats are one span while only the leader is
-  attended and orchestrates the rest. Over the live seats the reading is a mode — every seat attended
-  (M4), only the leader (M3), some (hybrid) — and a seat's counter-prompt is asked in its own chat when
-  attended and relayed through the leader otherwise; `dyad session list` prints the set, the mode and
-  each seat's route (Rule-16 Presence). Seeded `none`: by default only the leader is attended.
+  Operator sits at — never how many seats run: a hundred seats are one span while only the home is
+  attended and tracks the rest. Over the live seats the reading is a mode — every seat attended
+  (M4), only the home (M3), some (hybrid) — and a seat's counter-prompt is asked in its own chat when
+  attended and relayed through the home otherwise; `dyad session list` prints the set, the mode and
+  each seat's route (Rule-16 Presence). Seeded `none`: by default only the home is attended.
 - `attendance-window` — how many days the records are read back to check `paired-units` (d-work #388,
   #412): a seat holds an own disposition when a provenance record whose `session:` line names it holds a
   disposition whose note holds neither `mandate #<id>` nor `relayed via`, anywhere, within the window. A
@@ -194,17 +194,17 @@ defines what each value means.
   Derived by `dyad session list` on every read, never written anywhere (the record is the proof, #295).
   Seeded `7`: a week of silence in a declared seat's chat is worth a warning; a longer or shorter window
   is the Operator's number.
-- `relay-form` — how the leader, the cos, presents to the Operator a question a seat that is not attended owes
+- `relay-form` — how the home presents to the Operator a question a seat that is not attended owes
   (d-work #424): the Operator-bound direction of a relay. The seat-bound direction never varies — the Operator's
   words reach a seat verbatim (the core's relayed prompt, #253 R29). `verbatim`: the seat's question and its
-  evidence passed through as the seat wrote them, the last line the seat's question. `brief`: the cos meets the
+  evidence passed through as the seat wrote them, the last line the seat's question. `brief`: the home meets the
   Operator at the Operator's altitude and presents WHAT (the matter and its state), WHY (what it bears on) and HOW
-  (the path, its strongest counter and the reconciliation — Rule-10's form applied by the cos to the seat's
+  (the path, its strongest counter and the reconciliation — Rule-10's form applied by the home to the seat's
   question), the seat's text quoted as citation and evidence, never the body, and the seat's evidence block
   verbatim; the last `Y/N` line is the seat's own question text, so the `Y` binds to what the seat asked
   (Rule-2, Binding). Either way the form authorizes nothing: it shapes what the Operator reads, never what a `Y`
   binds to. Seeded `verbatim`: the conservative default for a fresh install — the seat's own words pass through
-  until the Operator has chosen the cos's brief.
+  until the Operator has chosen the home's brief.
 - `intent-reading` — whether a prompt that opens a row, or reopens one from `backlog`, is first answered by an
   intent reading and its own question, before any plan is drafted (Rule-3 Plan and Answer grammar, Rule-15 phase 1;
   the criterion `dyad/dmc/intent-reading.jsonld`; d-work #615). A form preference: it changes how many questions a

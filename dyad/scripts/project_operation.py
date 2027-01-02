@@ -22,7 +22,7 @@ session's own git access cannot read is not read. Every page names its repositor
   project_operation.py --repo <target>     another system's: owner/name on GitHub, an https or ssh address, or a path
                                            (a relative path starts with `./` or `../`); default file
                                            <instance>/projections/operation-<owner>__<name>.html
-  project_operation.py … --unit <name>     the same views cut to one unit, its desks and their rows, in operation-<unit>.html, or
+  project_operation.py … --unit <name>     the same views cut to one unit, the units under it and their rows, in operation-<unit>.html, or
                                            operation-<owner>__<name>@<unit>.html with `--repo`; the home's is the whole page;
                                            a view that cannot be cut is left out (steward d-work #46)
   project_operation.py … --out <file>      write there; refused inside any git repository but that folder
@@ -114,14 +114,14 @@ def rows_data(root: Path) -> tuple[dict, dict]:
 
 
 def is_desk_of(unit: tuple[str, str | None], head: tuple[str, str | None]) -> bool:
-    """Whether the unit of this (function, topic) is a desk of that one: a topic under the same function, whose head has none.
-    The one rule for who is whose desk, a unit's own page and the Units view's sub-tabs alike."""
+    """Whether the unit of this (function, topic) is under that one, an area: a topic of the same function, whose head has none.
+    The one rule for who is under whom, a unit's own page and the Units view's sub-tabs alike."""
     return unit[0] == head[0] and bool(unit[1]) and not head[1]
 
 
 def unit_names(root: Path, unit: str) -> tuple[str, str, frozenset[str] | None]:
     """(title scope, `<function>[-<topic>]` or "" for the home, the names the page of `unit` is cut to): the unit under every name its holder has used,
-    and, for a secretary, its function's desks. `unit` is a unit name, or one without its `-<hp>` for every holder. The
+    and, for an area, the units under it. `unit` is a unit name, or one without its `-<hp>` for every holder. The
     home's names are None, which cuts nothing. RuntimeError when `unit` is no unit name or the records name no such unit."""
     b, s = board(), dyadlib.load_guard("agent", "sessions")
     form = s.seat_form()[0]

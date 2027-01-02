@@ -243,7 +243,7 @@ means `dyad/bin/dyad` from the git root (or python3.12 dyad/scripts/package.py).
                                 files from this session's own open/planned rows' stored plans;
                                 list prints every session's file, flagging one past the stale window, with the
                                 attendance mode over the live seats (M3 | M4 | hybrid), the `paired-units`
-                                declared beside the leader, each seat `attended` or `relayed`, and the records'
+                                declared beside the home, each seat `attended` or `relayed`, and the records'
                                 check of the declaration: `undeclared` for an own disposition in an undeclared
                                 live seat, `warn` for a declared seat with none within `attendance-window`
                                 (Rule-16 Presence, #388, #412)
@@ -258,7 +258,7 @@ means `dyad/bin/dyad` from the git root (or python3.12 dyad/scripts/package.py).
                                 the Operation Dashboard of this system or, with --repo, of another: copied to a
                                 temporary place, read by this core, nothing of it run, the copy deleted; refused
                                 when it holds no row. --out is refused inside a git repository (steward #47). --unit
-                                cuts the page to one unit, its desks and their rows, in either system (steward #46)
+                                cuts the page to one unit, the units under it and their rows, in either system (steward #46)
   dyad runbook check | list <instance> | run <instance> <name> [--as operator|agent|automaton] | new <instance>
                                 Rule-19 run-books (scripts/runbook.py, the core runner; the check is the
                                 sysadmin craft's guard, crafts/sysadmin/guards/runbooks.py): check every
@@ -301,7 +301,7 @@ means `dyad/bin/dyad` from the git root (or python3.12 dyad/scripts/package.py).
                                 kept line by precedent-admission before the question; `agreement` re-measures a
                                 record's admitted set leave-one-out; read-only
   dyad board [set <id>|_cos[-<operator>] key=value… [--drop] | resume | phases | advance <id>… <event> --expect <phase>|none … | groom]
-                                the cos's orchestration in flight (guards/agent/board.py, d-work #535): render the
+                                the home's orchestration in flight (guards/agent/board.py, d-work #535): render the
                                 board store `<instance>/d-work/board/`; `set` merges the pairs into the entry on a
                                 fresh origin/main and lands it ledger-only; `resume` prints what a new holder needs;
                                 `phases` prints the orchestration machine; `advance` fires one of its events and lands

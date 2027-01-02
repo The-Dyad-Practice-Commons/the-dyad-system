@@ -163,3 +163,21 @@ replaced; the claim, its attacks (attack 9) and the pairwise statements are reco
 `rule-14-system-infrastructure.md`, amendment #564.
 
 Disposition: see ledger #564.
+
+## Amendment — steward d-work #49 (2027-01-02: `area` is added, `home` and `unit` are reworded)
+Claim (the steward operator's prompt, "Words replaced"): home, area and unit belong in this vocabulary, so that the home can be defined by what it
+tracks.
+
+| # | attack | result |
+|---|---|---|
+| 1 | `dmc:term-home` sends a role only a multi-unit system needs to the organization craft, and #560 moved `secretary` out on that ground. | **Confirmed, a stated exception**: `area` is such a word. `home` is the core's and is now defined by what it tracks, which cannot be said without it. The record names this one term. |
+| 2 | Then `charter`, `function` and `topic` should follow. | **Refuted**: no core definition needs them. They stay the craft's, and a term in both is a fault. |
+| 3 | `area` is used with another meaning. | **Confirmed and fixed in the craft**: its naming rule called the field a noun names an area; that is the charter's domain. |
+| 4 | One word for "the home and every area" is lost. | **Survives, scoped**: it is said in those words. |
+| 5 | `unit` is both the whole and the third kind. | **Survives, scoped**: "a unit under `<area>`" where it matters. |
+
+**Every Agent Rule in a changed term's `used by`.** `unit` (3 7 16) and `home` (3 16): each reads as before, since the name, the holder, the route
+and the pairing are unchanged. `area` (16): Presence alone, and it cites this file.
+**Pairwise (Rule-5).** Unchanged: words only.
+
+Disposition: see the steward ledger, d-work #49.

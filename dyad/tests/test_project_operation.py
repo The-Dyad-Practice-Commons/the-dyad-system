@@ -139,7 +139,7 @@ class OperationTests(unittest.TestCase):
     def test_one_part_has_no_sub_tabs(self):
         self.assertEqual(po.parts("units", [("home", "Home", "<p>a</p>")]), "<p>a</p>"); self.assertEqual(po.parts("units", []), "")
 
-    def test_who_is_whose_desk(self):
+    def test_who_is_under_whom(self):
         for unit, head, want in ((("engineer", "gate"), ("engineer", None), True), (("engineer", "gate"), ("engineer", ""), True), (("engineer", None), ("engineer", None), False),
                                  (("operate", "gate"), ("engineer", None), False), (("engineer", "gate"), ("engineer", "roof"), False)):
             self.assertEqual(po.is_desk_of(unit, head), want, (unit, head))
