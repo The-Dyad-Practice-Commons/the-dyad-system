@@ -568,3 +568,20 @@ the credential shapes stay that guard's, imported. **16–14**: pydantic is the 
 resolved by this guard. The others are unchanged. Coherent, orthogonal.
 
 Disposition: see the steward ledger, d-work #53.
+
+### Revision 2 (2027-01-02: the operator edits the repository, and the library reconciles)
+Attack 5 above is overtaken: Rule-3 now has a class for these commits, and the operator's edit needs no pull request.
+
+| # | attack | result |
+|---|---|---|
+| 1 | A flag in the record should say it was edited. | **Refuted**: an editor can forget it. Git holds which commit changed a record last, and the library marks its own commits. |
+| 2 | The mark moves past a failure and forgets it. | **Refuted**: the mark moves only when nothing is left. Until then what was accepted is known by the library's commit on it. |
+| 3 | Two lawful saves, empty to planted to resting, read as one unlawful move. | **Confirmed and fixed**: the saves between are read, and a chain of lawful moves passes. |
+| 4 | An edit that fails is overwritten or a deletion restored. | **Refuted**: what fails is not written, by test, byte for byte. |
+| 5 | A shallow clone or a rewritten history makes every old record an operator's edit. | **Survives, scoped**: with no usable mark the whole history is read, and the line says so. A shallow clone without the mark lands nothing. |
+| 6 | One broken or deleted file fails every record that links to it. | **Confirmed and fixed**: its id still counts as existing until it is reconciled. |
+| 7 | An agent's hand-made commit to a record is read as the operator's. | **Survives**: stated in the Rule. The agent writes records by `dyad record` alone. |
+
+**Rule-6.** `records-only commit` (Rule-3) and `not yet reconciled` enter; `record store` is restated. Rules 2, 3 and 16 read each correctly.
+
+Disposition: see the steward ledger, d-work #53.

@@ -1778,6 +1778,8 @@ def resume_lines(root: Path) -> list[str]:
         out.append(w)
     if dyadlib.project_rows(v["rows"]) and seat != "?":    # steward #45: only where some row names a project
         out.append(projects_line(root, seat, v["rows"], {int(n): f for n, f in load(root) if not is_cos(n)}))
+    if (w := dyadlib.load_module(dyadlib.PKG / "scripts" / "typed_records.py", "dyad_records_resume").resume_line(root)):   # steward #53
+        out.append(w)
     def block(title, f, keys):
         out.append(title)
         for k in keys:

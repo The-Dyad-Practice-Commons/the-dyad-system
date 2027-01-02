@@ -1,7 +1,7 @@
 """Row guard tests (agent/rows.py): the main fence over row files — direct commits touch only the
 ledger, a row file is never deleted or retitled, states follow dyadlib.TRANSITIONS, a new row starts
 in NEW_STATES; the package check over a rows store; the transaction check applies on `main` only."""
-import contextlib, io, os, subprocess, sys, tempfile, unittest
+import contextlib, io, os, shutil, subprocess, sys, tempfile, unittest
 from unittest import mock
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
@@ -940,6 +940,46 @@ class IntentCloseTests(unittest.TestCase):
         self.assertTrue(any("N intent" in f for f in m.check_range(base, h, cwd=r.d)))
         r.write(self.R, row(1, "one", "archived", "2026-11-06 Y archive; 2026-11-06 N intent")); h2 = r.commit()
         self.assertEqual([f for f in m.check_range(h, h2, cwd=r.d) if "N intent" in f], [])   # archived → archived: no edge
+
+
+class RecordsOnlyTests(unittest.TestCase):
+    """Steward #53: the main fence admits a direct commit of typed records alone, and no near miss of it."""
+    REC, TYPE = "agent-corpus/records/garden-plot/garden-plot-1.md", "agent-corpus/records/types/garden-plot.md"
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.d, True)
+        patch = mock.patch.dict(os.environ, {"DYAD_INSTANCE": "agent-corpus"}); patch.start(); self.addCleanup(patch.stop)
+        self.git("init", "-q", "-b", "main"); self.git("config", "user.name", "t"); self.git("config", "user.email", "t@t")
+        self.put(self.REC, "a\n" * 20); self.put(self.TYPE, "t"); self.put("code.py", "x"); self.base = self.commit()
+    def git(self, *a):
+        return subprocess.run(["git", *a], cwd=self.d, check=True, capture_output=True, text=True, env=dyadlib.git_env()).stdout.strip()
+    def put(self, rel, text):
+        p = self.d / rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(text); return p
+    def commit(self):
+        self.git("add", "-A"); self.git("commit", "-qm", "x"); return self.git("rev-parse", "HEAD")
+    def fence(self):
+        return m.check_range(self.base, self.commit(), cwd=self.d)
+    def test_records_alone_pass(self):
+        self.put(self.REC, "b"); self.put("agent-corpus/records/library-book/library-book-1.md", "c"); self.put("agent-corpus/records/reconciled.md", "d")
+        self.assertEqual(self.fence(), []); self.assertTrue(dyadlib.records_only(self.d, self.base, "HEAD"))
+        self.put("code.py", "y"); self.commit(); self.assertFalse(dyadlib.records_only(self.d, self.base, "HEAD")); self.assertFalse(dyadlib.records_only(self.d, self.base, self.base))
+    def test_each_near_miss_fails(self):
+        def rec(): self.put(self.REC, "b")
+        def link(): (self.d / self.REC).unlink(); (self.d / self.REC).symlink_to("../types/garden-plot.md")
+        def unlink(): link(); self.base = self.commit(); (self.d / self.REC).unlink(); rec()
+        def sub():
+            self.git("update-index", "--add", "--cacheinfo", f"160000,{self.base},agent-corpus/records/garden-plot/garden-plot-2.md"); self.git("commit", "-qm", "sub")
+        cases = {"a type file": lambda: self.put(self.TYPE, "u"), "a record and a type file": lambda: (rec(), self.put(self.TYPE, "u")), "a record and code": lambda: (rec(), self.put("code.py", "y")),
+                 "a record and a row": lambda: (rec(), self.put("agent-corpus/d-work/rows/notes.md", "y")), "a rename out": lambda: self.git("mv", self.REC, "out.md"), "a rename in": lambda: self.git("mv", "code.py", "agent-corpus/records/garden-plot/garden-plot-2.md"),
+                 "a rename into the types": lambda: self.git("mv", self.REC, "agent-corpus/records/types/b.md"), "a link": link, "a link made a file": unlink, "an executable": lambda: os.chmod(self.d / self.REC, 0o755), "a submodule": sub,
+                 "a file beside the types": lambda: self.put("agent-corpus/records/run.sh", "x"), "a deeper file": lambda: self.put("agent-corpus/records/garden-plot/a/b.md", "x"), "no markdown": lambda: self.put("agent-corpus/records/garden-plot/a.py", "x"),
+                 "a name like the store's": lambda: self.put("agent-corpus/records-old/a/b.md", "x")}
+        start = self.base
+        for name, act in cases.items():
+            with self.subTest(name):
+                self.git("reset", "-q", "--hard", start); self.git("clean", "-qfd"); self.base = start; act()
+                h = self.git("rev-parse", "HEAD") if name == "a submodule" else self.commit()
+                self.assertIn("non-ledger paths", "".join(m.check_range(self.base, h, cwd=self.d)))
+                self.assertFalse(dyadlib.records_only(self.d, self.base, h))
 
 if __name__ == "__main__":
     unittest.main()

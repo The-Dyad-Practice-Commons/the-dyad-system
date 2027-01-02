@@ -290,10 +290,10 @@ means `dyad/bin/dyad` from the git root (or python3.12 dyad/scripts/package.py).
                                 <sha> and <sha> is not yet on main; then `git merge --no-ff <sha>` onto origin/main in
                                 the land worktree and one push to main through the pre-push gate (Rule-14 property 3);
                                 one line naming the authorizing entry, or `refused: <reason>`
-  dyad record types | list [<type>] | new <type> key=value… | set <id> key=value…
+  dyad record types | list [<type>] | new <type> key=value… | set <id> key=value… | reconcile
                                 the typed records of <instance>/records/ (scripts/typed_records.py, steward #53): a type is
-                                a file there and adds no code; `new` and `set` write this checkout, and a change reaches
-                                main by a pull request
+                                a file there and adds no code; `new`, `set` and `reconcile`, which accepts the operator's
+                                own edits since the last one, each land one records-only commit
   dyad playbook profile <name>  one play-book's profile (scripts/playbook_profile.py, #642): each step's words and the
                                 dmc ids and commands it cites, each cited record's words and kind, the run total, and
                                 the median inference and mechanical seconds of the traces of rows whose plan names it
@@ -755,7 +755,8 @@ def suite_gate(base, head, pre_push=False, base_ok=True):
     harmless; empty → skip, since a range that changes nothing cannot change a suite's outcome; every path
     under `<instance>/d-work/` → skip, the prefix and never the file suffix (a `.py` filter would have let
     #137's markdown run-book through, which broke the core suite by falsifying a pinned count); every path
-    under `<host>/runbooks/events/` → skip likewise (`dyadlib.events_rel`, d-work #438), the two never mixed;
+    under `<host>/runbooks/events/` → skip likewise (`dyadlib.events_rel`, d-work #438), the two never mixed; every path a
+    typed record's → skip (`dyadlib.records_path`, steward d-work #53);
     anything else → run. Rename detection off (#191), so a move of code into the ledger still runs it. The plan gate
     and the fence keep `dyadlib.ledger_only`, where an empty range is never ledger-only. Last, and only under
     `pre_push` (the hook's flag), a readable range that would run consults the suite memo
@@ -777,6 +778,8 @@ def suite_gate(base, head, pre_push=False, base_ok=True):
     events = dyadlib.events_rel(REPO)
     if events and all(p.startswith(f"{events}/") for p in paths):
         return False, f"skip [guards] Rule-12 suite: {base}..HEAD is events-only (d-work #438)"
+    if all(dyadlib.records_path(REPO, p) for p in paths):
+        return False, f"skip [guards] Rule-12 suite: {base}..HEAD is records-only (steward d-work #53)"
     if pre_push:
         line = suite_memo_clause(base, head) or done_code_clause(base, head)
         if line:

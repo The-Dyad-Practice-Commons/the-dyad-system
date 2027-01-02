@@ -442,6 +442,34 @@ def events_only(root: Path, base: str, head: str, merge_base: bool = True) -> bo
     commits = range_commits(root, base, head)
     return bool(commits) and all(inside(commit_paths(root, c)) for c in commits)
 
+# ---- the record store's own class of direct commit (Rule-3 Ledger, steward d-work #53)
+RECORDS, RECORD_TYPES, RECORDS_MARK = "records", "types", "reconciled.md"   # under the instance: the store, its types, the mark of the last reconcile
+
+def records_path(root: Path, path: str) -> bool:
+    """Whether a repo-relative path is a typed record's file, `<instance>/records/<type>/<name>.md`, or the store's mark:
+    never a type file, and no other file under the store."""
+    rel = instance_rel(root)
+    inside = path.removeprefix(f"{rel}/{RECORDS}/").split("/") if rel and path.startswith(f"{rel}/{RECORDS}/") else []
+    return inside == [RECORDS_MARK] or len(inside) == 2 and inside[0] != RECORD_TYPES and inside[1].endswith(".md")
+
+def records_commit(root: Path, sha: str) -> bool:
+    """Whether one non-merge commit is records-only: every path it touches is a record's (`records_path`), rename detection
+    off so a move out shows both its ends, and each is an ordinary file before and after: a link, an executable bit or a
+    submodule is outside the class. An empty or unreadable commit is not in it."""
+    try:
+        r = subprocess.run(["git", "diff-tree", "--root", "--no-commit-id", "-r", "--no-renames", "--raw", "-z", sha], cwd=root,
+                           capture_output=True, text=True, env=git_env(), timeout=120)
+    except (OSError, UnicodeDecodeError, subprocess.SubprocessError):
+        return False
+    cells = r.stdout.split("\0")[:-1] if r.returncode == 0 else []
+    return bool(cells) and all({*info[1:].split()[:2]} <= {"100644", "000000"} and records_path(root, path)
+                               for info, path in zip(cells[::2], cells[1::2]))
+
+def records_only(root: Path, base: str, head: str) -> bool:
+    """Whether every non-merge commit of a range is records-only, read as `ledger_only` reads its class."""
+    commits = range_commits(root, base, head)
+    return bool(commits) and all(records_commit(root, c) for c in commits)
+
 # ---- the host path and zone (Rule-1, d-work #175): where an instance keeps its host and operating
 # records, and which zone holds them. Instance data, read from the Operator's preferences (`host-path`,
 # `host-zone`) so hooks, CI and a fresh session all see the same value; `DYAD_HOST` / `DYAD_HOST_ZONE`
@@ -1259,6 +1287,7 @@ CLI: dict[tuple[str, str | None], CliForm] = {
     ("record", "list"):         CliForm("[<type>]", (("--area", "<area>"), ("--status", "<status>"), ("--project", "<ref>"))),
     ("record", "new"):          CliForm("<type> key=value..."),
     ("record", "set"):          CliForm("<id> key=value..."),
+    ("record", "reconcile"):    CliForm(),
 }
 
 def cli_nouns() -> tuple[str, ...]:

@@ -24,9 +24,18 @@ checks the rules and says what it left out, and every write is refused.
 
   dyad record types
   dyad record list [<type>] [--area <area>] [--status <status>] [--project <ref>]
-  dyad record new <type> key=value...          in this checkout; `source=` is required, `by=` is agent or operator
-  dyad record set <id> key=value...            in this checkout; `key=` empties an optional field, the body is kept, and
-                                               `by` is agent unless given
+  dyad record new <type> key=value...          `source=` is required; `by` is agent unless given
+  dyad record set <id> key=value...            `key=` empties an optional field, and the body is kept
+  dyad record reconcile                        accept what the operator edited in the repository
+Each of the last three lands one records-only commit on `main` (Rule-3 Ledger), written in the tool's own worktree and
+marked by a `Dyad-Records:` trailer.
+
+**Reconciling.** The operator edits records in the repository itself, by any editor. Git says which: a record is not yet
+reconciled while the newest commit that changed it has no such trailer, back to the mark, `<instance>/records/reconciled.md`,
+which names the last commit at which nothing was left. Each is judged against what the library last wrote or the mark
+holds. One that passes is written again with `updated`, the day of the edit, and `by: operator`. One that fails is named
+with its reason and left as it was written, and so stays not yet reconciled. A file deleted, renamed or given another id is
+such a failure. Who made a commit cannot be proven: every one without the trailer is read as the operator's.
 """
 import sys
 if sys.version_info < (3, 12):
@@ -38,8 +47,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dyadlib
 
-STORE = "records"                     # under the instance, beside d-work and never in it
-TYPES = "types"                       # the one directory of the store that is no type
+STORE, TYPES, MARK_FILE = dyadlib.RECORDS, dyadlib.RECORD_TYPES, dyadlib.RECORDS_MARK   # under the instance, beside d-work and never in it
+TRAILER = "Dyad-Records"              # on every commit the library lands: what it lacks is an edit from outside
 MARK = "---"
 NAME = re.compile(r"[a-z][a-z0-9-]{0,39}")
 ID = re.compile(r"([a-z][a-z0-9-]{0,39})-([1-9][0-9]{0,8})")
@@ -116,6 +125,10 @@ INVARIANTS = [   # crafts/syseng/rules/invariants.md
 
 class Refused(ValueError):
     """What stops a write or a read, in words that never repeat an untrusted value."""
+
+
+class Nothing(Exception):
+    """A landing that has nothing to write."""
 
 
 # ---- the file's form
@@ -333,7 +346,7 @@ def load(root: Path) -> tuple[dict[str, Type], dict[str, Record], list[tuple[str
         bad += [(f"{TYPES}/{t.name}.md", f"field `{f.name}` links to the type `{f.options[0]}`, which does not exist")
                 for f in t.own if f.kind == "link" and f.options and f.options[0] not in types]
     for sub in sorted(d.iterdir()):
-        if sub.name == TYPES and not sub.is_symlink():
+        if sub.name == TYPES and not sub.is_symlink() or sub.name == MARK_FILE and sub.is_file() and not sub.is_symlink():
             continue
         if sub.is_symlink() or not sub.is_dir() or sub.name not in types:
             bad.append((sub.name, "no record type of that name can be read")); continue
@@ -444,11 +457,18 @@ def record_problems(t: Type, r: Record, records, rows) -> list[str]:
     return rule_problems(t, r.fields, records, rows, r.body) + (kind_problems(t, r.fields) if has_pydantic() else [])
 
 
-def check_store(root: Path) -> list[tuple[str, str]]:
-    """Every problem of the store, its path in the store and why; `warning:` leads what could not be checked."""
+def ids_of(records, paths) -> set[str]:
+    """Every id a link may name: the records read, and the files of `paths` that are there or were, so that one broken or
+    deleted file is that file's problem alone and not that of each record naming it."""
+    return {*records, *(s for s in (Path(p).stem for p in paths) if ID.fullmatch(s))}
+
+
+def check_store(root: Path, waiting=()) -> list[tuple[str, str]]:
+    """Every problem of the store, its path in the store and why; `warning:` leads what could not be checked. `waiting`: the
+    paths not yet reconciled, whose ids still exist."""
     types, records, bad = load(root)
-    rows = row_ids(root)
-    bad += [(f"{r.type}/{r.id}.md", m) for r in records.values() for m in record_problems(types[r.type], r, records, rows)]
+    rows, ids = row_ids(root), ids_of(records, [*(where for where, _ in bad), *waiting])
+    bad += [(f"{r.type}/{r.id}.md", m) for r in records.values() for m in record_problems(types[r.type], r, ids, rows)]
     if records and not has_pydantic():
         bad.append(("", "warning: pydantic is not installed, so no field was checked against its kind; the core rules were"))
     return bad
@@ -504,31 +524,206 @@ def next_id(root: Path, t: Type, records) -> str:
     return f"{t.name}-{max((int(m.group(2)) for m in ids), default=0) + 1}"
 
 
-def new(root: Path, kind: str, given: dict[str, str], today: str) -> Path:
-    need_pydantic()
+def new(root: Path, kind: str, given: dict[str, str], today: str) -> tuple[Path, str]:
+    """(the file written under `root`, what was done)."""
     types, records, _ = load(root)
     if kind not in types:
-        raise Refused(f"no record type {shown(kind)} can be read; `dyad record types` lists them, and {store(root) / TYPES} holds them")
+        raise Refused(f"no record type {shown(kind)} can be read; `dyad record types` lists them")
     t = types[kind]
     if set(given) & set(DERIVED) or set(given) - {f.name for f in t.fields}:
         raise Refused(f"a new {kind} takes {', '.join(f.name for f in t.fields if f.name not in DERIVED)}")
     fields = {"status": t.first, "by": WRITERS[0], **{k: " ".join(v.split()) if k == "refs" else v.strip() for k, v in given.items() if v.strip()},
               "type": kind, "created": today, "updated": today}
     fields = settle(t, fields)
-    bad = [m for m in rule_problems(t, {**fields, "id": "-"}, records, row_ids(root)) + kind_problems(t, fields)]
-    if bad:
+    if bad := rule_problems(t, {**fields, "id": "-"}, records, row_ids(root)) + kind_problems(t, fields):
         raise Refused("; ".join(bad))
-    return write(root, t, {**fields, "id": next_id(root, t, records)})
+    rid = next_id(root, t, records)
+    return write(root, t, {**fields, "id": rid}), f"new {rid}"
 
 
-def put(root: Path, rid: str, changes: dict[str, str], today: str) -> Path | None:
-    need_pydantic()
+def put(root: Path, rid: str, changes: dict[str, str], today: str) -> tuple[Path, str]:
     types, records, _ = load(root)
     if rid not in records:
         raise Refused(f"no record {shown(rid)} can be read")
     rec = records[rid]
+    if f"{rec.type}/{rid}.md" in pending(root).waiting:
+        raise Refused(f"{rid} holds an edit not yet reconciled; run `dyad record reconcile` first")
     fields = edited(types[rec.type], rec, changes, records, row_ids(root), today)
-    return None if fields is None else write(root, types[rec.type], fields, rec.body)
+    if fields is None:
+        raise Nothing(f"{rid}: nothing changed")
+    return write(root, types[rec.type], fields, rec.body), f"set {rid}: {', '.join(k for k in changes)}"
+
+
+def land(repo: Path, build) -> None:
+    """Land what `build(worktree)` writes, its words the commit's subject, as one records-only commit on `main`. Refused or
+    Nothing leaves `main` as it was."""
+    need_pydantic()
+    lander = dyadlib.load_module(dyadlib.PKG / "scripts" / "land.py", "dyad_records_land")
+    inst = dyadlib.instance_rel(repo)
+    if inst is None:
+        raise Refused("the instance lies outside this work tree")
+    def one(wt: Path):
+        words = build(wt)
+        return lander.written(wt), f"records: {words}\n\n{TRAILER}: {words.split()[0]}", ""
+    try:
+        lander.land(repo, inst, None, one, "dyad record", prefix=f"{inst}/{STORE}/", kind="records-only")
+    except lander.Refused as e:
+        raise Refused(str(e)) from None
+
+
+# ---- reconciling
+@dataclass(frozen=True)
+class Verdict:
+    """One record not yet reconciled: the bytes it is accepted as, or why it is not."""
+    write: bytes | None
+    said: str
+
+
+@dataclass(frozen=True)
+class Pending:
+    waiting: dict[str, Verdict]       # by path in the store
+    note: str = ""                    # why the whole store was read, when it was
+    blind: bool = False               # this clone's history does not reach back to what was last reconciled
+
+
+def mark_of(root: Path, rev: str) -> str:
+    """The commit the store's mark names at `rev`, or "" when there is none that can be read."""
+    r = git(root, "show", f"{rev}:{dyadlib.instance_rel(root)}/{STORE}/{MARK_FILE}")
+    try:
+        sha = front(r.stdout)[0].get("commit", "") if r.returncode == 0 else ""
+    except Refused:
+        return ""
+    return sha if isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{40}", sha) else ""
+
+
+def outside_edits(root: Path, span: str) -> dict[str, tuple[list[tuple[str, str]], str]]:
+    """{path in the store: ([(commit, its UTC day), newest first], the library's commit before them or "")} over a span of
+    history, for each path whose newest commit there is not the library's. A merge counts where it differs from every
+    parent. The types and the mark are left out."""
+    import datetime
+    prefix, out = f"{dyadlib.instance_rel(root)}/{STORE}/", {}
+    r = git(root, "log", "--topo-order", "-c", "--no-renames", "--name-status", "-z", f"--format=%x1e%H%x1f%cI%x1f%(trailers:key={TRAILER},valueonly)%x1f", span, "--", prefix)
+    if r.returncode:
+        raise RuntimeError("git could not read the records' history")
+    for entry in r.stdout.split("\x1e")[1:]:
+        sha, when, ours, rest = entry.split("\x1f", 3)
+        day = datetime.datetime.fromisoformat(when).astimezone(datetime.timezone.utc).date().isoformat()
+        cells = [c.strip("\n") for c in rest.split("\0") if c.strip("\n")]
+        for path in cells[1::2]:
+            path = path.removeprefix(prefix)
+            if path.startswith(f"{TYPES}/") or path == MARK_FILE:
+                continue
+            steps, before = out.setdefault(path, ([], ""))
+            if not before:
+                if ours.strip():
+                    out[path] = (steps, sha)
+                else:
+                    steps.append((sha, day))
+    return {p: v for p, v in out.items() if v[0]}
+
+
+def pending(root: Path) -> Pending:
+    """What the operator changed since the last reconcile and the library has not accepted, judged on the files of `root` and the
+    history of its HEAD. Reads only."""
+    d, rel = store(root), f"{dyadlib.instance_rel(root)}/{STORE}"
+    if not d.is_dir() or git(root, "rev-parse", "-q", "--verify", "HEAD").returncode:
+        return Pending({})
+    mark, note, blind = mark_of(root, "HEAD"), "", False
+    if mark and git(root, "merge-base", "--is-ancestor", mark, "HEAD").returncode:
+        mark, note = "", "the mark names a commit this history does not hold, so every record was read"
+    elif not mark:
+        note = "no mark yet, so every record was read"
+    if not mark and git(root, "rev-parse", "--is-shallow-repository").stdout.strip() == "true":
+        note, blind = f"{note}; this clone is shallow, and what was last reconciled lies before its history (`git fetch --unshallow`)", True
+    edits = outside_edits(root, f"{mark}..HEAD" if mark else "HEAD")
+    if not edits:
+        return Pending({}, note, blind)
+    types, records, bad = load(root)
+    rows, ids, out = row_ids(root), ids_of(records, [*(where for where, _ in bad), *edits]), {}
+    def at(rev: str, path: str, t: Type) -> dict[str, str] | None:
+        r = git(root, "show", f"{rev}:{rel}/{path}")
+        try:
+            fields, body = parse_record(r.stdout) if r.returncode == 0 else ({}, "")
+        except Refused:
+            return None
+        return settle(t, fields) | {"": body} if fields else None      # "" holds the body, which is no field
+    for path, (steps, before) in sorted(edits.items(), key=lambda x: (x[0].rpartition("/")[0], len(x[0]), x[0])):
+        why = [m for where, m in bad if path == where or path.startswith(f"{where}/")]
+        kind, _, name = path.partition("/")
+        rec, t = records.get(name.removesuffix(".md")) if not why else None, types.get(kind)
+        was = at(before or mark, path, t) if t and (before or mark) else None
+        if rec is None and not why:
+            if was or before or mark and git(root, "cat-file", "-e", f"{mark}:{rel}/{path}").returncode == 0:
+                out[path] = Verdict(None, "it was deleted or renamed; a record is archived, never deleted")
+            continue                                                    # made and removed since: nothing is left to judge
+        if why or t is None:
+            out[path] = Verdict(None, "; ".join(why) or "its type cannot be read"); continue
+        now = rec.fields | {"": rec.body}
+        if was == now:
+            continue
+        why = record_problems(t, rec, ids, rows)
+        if was:
+            why += [f"`{f}` changed, which a record keeps from its making" for f in FIXED if was.get(f) != now.get(f)]
+            a, b = was.get("status", ""), now.get("status", "")
+            if a != b and a in t.moves and b in t.moves and b not in t.moves[a]:
+                path_of = [a, *(got.get("status", "") for sha, _ in reversed(steps) if (got := at(sha, path, t)))]
+                if any(x != y and y not in t.moves.get(x, ()) for x, y in zip(path_of, path_of[1:])):   # two lawful saves are two moves
+                    why.append(f"the status cannot move from {a} to {b} (to {', '.join(t.moves[a]) or 'nothing'})")
+        if why:
+            out[path] = Verdict(None, "; ".join(why)); continue
+        data = render(t, rec.fields | {"updated": steps[0][1], "by": WRITERS[1]}, rec.body).encode()
+        keys = [k or "text" for k in {**(was or {}), **now} if (was or {}).get(k, "") != now.get(k, "")]
+        out[path] = Verdict(data, ", ".join(keys) if was else "new")
+    if any(v.write is None for v in out.values()):                      # the mark stays, so an edit that needs no byte written has nothing to wait for
+        out = {path: v for path, v in out.items() if v.write is None or v.write != (d / path).read_bytes()}
+    return Pending(out, note, blind)
+
+
+def reconcile(repo: Path) -> tuple[int, list[str]]:
+    """Land what passes of what is pending on `main`, and say what does not: (1 when some is left, the lines)."""
+    lines = []
+    def build(wt: Path) -> str:
+        lines.clear()
+        p = pending(wt)
+        good = {path: v for path, v in p.waiting.items() if v.write is not None}
+        left = {path: v for path, v in p.waiting.items() if v.write is None}
+        lines.extend([f"not reconciled: {path}: {v.said}" for path, v in left.items()])
+        if p.note and p.waiting:
+            lines.append(f"note: {p.note}")
+        if not good or p.blind:
+            raise Nothing(f"{len(good)} would be accepted, and nothing was landed from here" if good else "")
+        need_pydantic()
+        for path, v in good.items():
+            (store(wt) / path).write_bytes(v.write)
+        if not left:
+            (store(wt) / MARK_FILE).write_text(f"{MARK}\ncommit: {git(wt, 'rev-parse', 'HEAD').stdout.strip()}\n{MARK}\n"
+                                               "The last commit at which no record was left to reconcile. Written by `dyad record reconcile`.\n")
+        lines[:0] = [f"accepted: {path}: {v.said}" for path, v in good.items()]
+        return f"reconcile {len(good)} edit(s) by the operator"
+    import contextlib, io
+    said = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(said):
+            land(repo, build)
+    except Nothing as e:
+        return (1 if lines else 0), lines + ([str(e)] if str(e) else [])
+    except Refused as e:
+        return 1, lines + [f"not reconciled: {e}"]
+    return (1 if any(l.startswith("not reconciled") for l in lines) else 0), lines + said.getvalue().strip().splitlines()
+
+
+def resume_line(root: Path) -> str | None:
+    """One line for the home's read when records wait to be reconciled, None otherwise; read from this checkout, nothing written."""
+    try:
+        p = pending(root)
+    except (RuntimeError, OSError) as e:
+        return f"records: not read ({type(e).__name__})"
+    left = [path for path, v in p.waiting.items() if v.write is None]
+    if not p.waiting:
+        return None
+    return (f"records: {len(p.waiting)} edit(s) not yet reconciled"
+            + (f", {len(left)} of them not acceptable as written ({', '.join(left[:3])}{', …' if len(left) > 3 else ''})" if left else "")
+            + "; `dyad record reconcile`")
 
 
 def shown(s) -> str:
@@ -562,20 +757,34 @@ def main(a: list[str], root: Path) -> int:
     try:
         if empty := [f for f, v in got.values.items() if not v]:
             raise Refused(f"{empty[0]} takes a value")
+        if verb == "reconcile":
+            rc, lines = reconcile(root)
+            print("\n".join(lines) or "nothing to reconcile")
+            return rc
         if verb in ("new", "set"):
             if len(got.pos) < 2:
                 raise Refused(dyadlib.cli_usage(("record", verb)))
-            p = (new if verb == "new" else put)(root, got.pos[0], pairs(got.pos[1:]), dyadlib.utc_date())
-            print(p.relative_to(root) if p else f"{got.pos[0]}: nothing changed")
+            given, where = pairs(got.pos[1:]), []
+            def build(wt: Path) -> str:
+                p, words = (new if verb == "new" else put)(wt, got.pos[0], given, dyadlib.utc_date())
+                where[:] = [p.relative_to(wt)]
+                return words
+            try:
+                land(root, build)
+            except Nothing as e:
+                print(e); return 0
+            print(where[0])
             return 0
         types, records, bad = load(root)
         if verb == "types":
             print("\n".join(describe_type(t) for t in types.values()) or f"no record type: add one in {store(root) / TYPES} (form: dyad/templates/record-type.md)")
         else:
+            late = pending(root).waiting
             want = {"type": got.pos[0] if got.pos else None, **{k: got.one(f"--{k}") for k in ("area", "status", "project")}}
             for r in records.values():
                 if all(v is None or r.fields.get(k) == v for k, v in want.items()):
-                    print(f"{r.id} [{r.fields.get('status', '')}] {r.fields.get('area', '')}: {r.fields.get('title', '')}")
+                    print(f"{r.id} [{r.fields.get('status', '')}] {r.fields.get('area', '')}: {r.fields.get('title', '')}"
+                          + (" (not yet reconciled)" if f"{r.type}/{r.id}.md" in late else ""))
         for where, why in bad:
             print(f"warning: {where}: {why}", file=sys.stderr)
         return 0

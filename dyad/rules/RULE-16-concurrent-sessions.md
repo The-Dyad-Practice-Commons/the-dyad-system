@@ -123,10 +123,15 @@ files and almost never merge.
   The core fields are `id`, `type`, `title`, `status`, `area`, `created`, `updated`, `by` (who changed it last: `agent` or `operator`)
   and `source`, and optional `project` and `refs`. The core rules hold for every record: an id is given once; a record is
   archived, never deleted; a status moves only as its type allows; a required field is filled; a link names something that
-  exists; no credential is stored. `dyad record new|set` writes one record in the checkout, its id allocated one past every
-  id of its type this clone knows of. The store lies outside `<instance>/d-work/`, so no commit to it is ledger-only
-  (Rule-3) and every one reaches `main` by a pull request. One library, `dyad/scripts/typed_records.py`, holds the checks,
-  and the guard `dyad/guards/agent/typed_records.py` runs them at each push. Rows, plans, the board, the inbox and the other
+  exists; no credential is stored. `dyad record new|set` lands one record, its id allocated one past every id of its type
+  this clone knows of, as a records-only commit (Rule-3 Ledger); a type file reaches `main` by a pull request. The operator
+  edits records in the repository itself, by any editor, and such an edit is checked after it lands: it is **not yet
+  reconciled** while the newest commit that changed the record is not the library's, back to the mark
+  `<instance>/records/reconciled.md`, the last commit at which nothing was left. `dyad record reconcile` accepts each that
+  passes, writing its `updated` and `by: operator`, and leaves one that fails as it was written, named with its reason; it
+  never undoes a deletion. Every commit the library did not write is read as the operator's. One library, `dyad/scripts/typed_records.py`, holds the checks,
+  and the guard `dyad/guards/agent/typed_records.py` runs them at each push, where a problem not yet reconciled warns and is
+  the home's to read (`dyad board resume`). Rows, plans, the board, the inbox and the other
   d-work records keep their own forms and are never typed records (steward d-work #53).
 
 ## Presence

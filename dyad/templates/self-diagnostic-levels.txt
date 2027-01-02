@@ -30,6 +30,7 @@ unit        dyad/tests/guards/agent/test_frame.py
 integration dyad/tests/guards/agent/test_board.py          # scratch repos, a bare origin, push through land (#535)
 integration dyad/tests/guards/agent/test_inbox.py          # scratch repos, a bare origin, push through land (#536)
 integration dyad/tests/guards/agent/test_typed_records.py   # temp files and a scratch git repo: the typed records (steward #53)
+integration dyad/tests/test_project_records.py   # the record library's scratch git repo: the Records view (steward #53)
 integration dyad/tests/test_typed_records.py   # temp files and a scratch git repo: the record library and its commands (steward #53)
 integration dyad/tests/guards/agent/test_decision_log.py   # temp files and a scratch git repo: the decision log (#644)
 integration dyad/tests/guards/agent/test_merges.py         # scratch repos, git merge, merge-tree and cat-file (#541)

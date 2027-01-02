@@ -22,7 +22,8 @@ Base events, owned by this rule:
   `merge-disposition` is `with-done` (`preferences-corpus/PREFERENCES.md`) — ratified by the
   done-`Y` of a Rule-3 completion counter-prompt that names the PR. Either way the operator
   ratifies; only the number of questions changes (ledger #41).
-- Pushing directly to `main` — except ledger-only commits, which Rule-3 defines as clerical.
+- Pushing directly to `main` — except ledger-only commits, which Rule-3 defines as clerical, and the commits *Not
+  ratification* names.
 - Declaring an agent-authored verdict final.
 
 A falsification record or audit is disposed by the done-`Y` of its d-work (Rule-3); its
@@ -40,6 +41,9 @@ not edited when they are added (G5).
 - Events-only commits to `main` (touching nothing outside `<runbooks>/events/`, the run-book
   store Rule-19 names, `DYAD_RUNBOOKS`): they record what a read-only run-book command observed, never
   a decision (Rule-3; #438).
+- Records-only commits to `main` (typed records, Rule-16 Store, never a type file; Rule-3 Ledger): the agent writes one
+  only for what the operator asked, or to reconcile the operator's own edits, which accepts what passes the record's
+  checks and decides nothing. The operator's own edit of a record in the repository is the operator's act (steward #53).
 - Attention-ledger writes (`dyad attention sync`; Rule-3 Batch disposition): each entry references a record the
   system already holds, under a kind the code defines, and decides nothing, so no disposition is asked for it. A
   kind that would add content enters only by a plan-`Y`'d change, as every kind does. Registering a checkout with
@@ -113,7 +117,7 @@ not edited when they are added (G5).
 ## Enforcement
 Three mechanical checks read the record; the binding itself stays inference.
 - **The main fence**, `dyad/guards/agent/rows.py` (owned by Rule-3), fails any direct commit to `main` that is
-  not ledger-only or events-only, so the sole exceptions to "pushing directly to `main`" cannot widen silently.
+  not ledger-only, events-only or records-only, so the sole exceptions to "pushing directly to `main`" cannot widen silently.
 - **The merge guard**, `dyad/guards/agent/merges.py` (this Rule's own; entity `merge`, a transaction guard on
   the kernel-only path, Rule-14 property 3), warns — never fails — on a merge commit on `main`'s first-parent line
   whose tree is not the merge of its two parents, or whose second parent no operative `Y done` names: so a merge
@@ -124,8 +128,8 @@ Three mechanical checks read the record; the binding itself stays inference.
   execution (d-work #532).
 - **The automaton**, `dyad automaton scan|run` (`dyad/scripts/automaton.py`), is execution too, never a disposer:
   while the operator's repository variable `DYAD_AUTOMATON` is `on` it runs from ledger lines on `main` alone,
-  merges each PR an operative `Y done` names through the merge verb above, so under the same refusals, and closes a
-  row once its named heads are on `main`; anything else it posts to the home's inbox and leaves (Rule-3 Completion
+  merges each PR an operative `Y done` names through the merge verb above, so under the same refusals, closes a
+  row once its named heads are on `main`, and reconciles typed records (Rule-16 Store); anything else it posts to the home's inbox and leaves (Rule-3 Completion
   counter-prompt; d-work #556). Its commits carry the identity of whoever runs it; its inbox messages come from the unit
   `automaton`.
 Everything else is inference: whether a `Y` was given to the question it is recorded against, because all commits
@@ -178,5 +182,7 @@ calendar write was its own question; the mandate carries writes that reach no on
 `../falsification/rules/rule-2-no-self-ratify.md`, amendment #749. Binding names the sixth authority
 preference, `plan-mandate`, 2027-01-01 (steward d-work #43): an accepted intent was asked about a second time in its plan
 question; see `../falsification/rules/rule-3-d-work.md`, amendment steward #43.
+Not ratification, Enforcement and its automaton name the records-only commit 2027-01-02 (steward d-work #53): the operator edits
+records in the repository, and accepting such an edit had no class of commit; see the same record, amendment steward #53.
 
 Set: System Requirements.

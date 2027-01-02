@@ -5,7 +5,11 @@
 - Front matter: what form editors write is read (quotes, any order, CRLF, folds, lists, null, a date kept as midnight);
   what a small reader could misread is refused by its line; what `render` writes, a YAML reader reads as the same text.
 - Every core rule is broken once; a field of a wrong kind is pydantic's; without pydantic the rules run and writes refuse.
-- `new` and `set`: ids past every branch's, moves, bodies kept, untrusted values never shown, nothing written on a refusal."""
+- `new` and `set`: each lands one records-only commit; ids past every branch's, moves, bodies kept, untrusted values never
+  shown, nothing landed on a refusal.
+- `reconcile`: what the operator changed by other commits is accepted and stamped, landed once, and nothing the second time;
+  a failure, a deletion, a changed id or type stays as written and waits; the mark moves only when nothing is left; a
+  missing mark, a rewritten history and a shallow clone are said."""
 import contextlib, io, os, shutil, subprocess, sys, tempfile, unittest, unittest.mock
 from pathlib import Path
 PKG = Path(__file__).resolve().parent.parent
@@ -36,13 +40,19 @@ class Base(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp()).resolve(); self.addCleanup(shutil.rmtree, self.root, True)
         patch = unittest.mock.patch.dict(os.environ, {"DYAD_INSTANCE": INST}); patch.start(); self.addCleanup(patch.stop)
-        git(self.root, "init", "-q", "-b", "main")
+        git(self.root, "init", "-q", "-b", "main"); git(self.root, "config", "user.name", "t"); git(self.root, "config", "user.email", "t@t")
         self.put("types/garden-plot.md", PLOT); self.put("types/library-book.md", BOOK)
         rows = self.root / INST / "d-work" / "rows"; rows.mkdir(parents=True)
         (rows / "3.md").write_text("id: 3\ntitle: garden\nopened: 2027-01-01\nstate: open\ndisposed: \nrefs: \n")
         git(self.root, "add", "-A"); git(self.root, "commit", "-qm", "start")
     def put(self, rel, text):
         p = self.root / INST / "records" / rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(text.encode()); return p
+    def commit(self, words="an edit"):
+        git(self.root, "add", "-A"); git(self.root, "commit", "-qm", words); return self.head()
+    def head(self):
+        return git(self.root, "rev-parse", "HEAD")
+    def file(self, n=1):
+        return self.root / INST / "records" / "garden-plot" / f"garden-plot-{n}.md"
     def plot(self, n=1, body="", **over):
         f = {"id": f"garden-plot-{n}", "type": "garden-plot", "title": "Bed one", "status": "empty", "area": "garden", "created": TODAY,
              "updated": TODAY, "by": "agent", "source": "'prompt #3'", "soil": "clay", **{k.replace("_", "-"): v for k, v in over.items()}}
@@ -87,11 +97,11 @@ class TypeTests(Base):
     @NEEDS
     def test_a_new_type_is_one_file_and_no_code(self):
         self.put("types/kite.md", "---\ntitle: Kite\nstatuses:\n  - built -> flown\nfields:\n  - span | number | required, edit | Span\n  - windy | yes/no | edit | Flown in wind\nrules:\n  - flown needs windy\n---\n")
-        self.assertIn("kite  Kite", self.run_cli("types")[1])
+        self.commit(); self.assertIn("kite  Kite", self.run_cli("types")[1])
         given = ("title=Red one", "area=sky", "source=document kites.txt")
         self.assertIn("`span` is required and empty", self.run_cli("new", "kite", *given)[2])
         self.assertIn("`span` is not a number", self.run_cli("new", "kite", *given, "span=wide")[2])
-        self.assertEqual(self.run_cli("new", "kite", *given, "span=1.5")[:2], (0, f"{INST}/records/kite/kite-1.md\n"))
+        rc, out, _ = self.run_cli("new", "kite", *given, "span=1.5"); self.assertEqual((rc, out.splitlines()[-1]), (0, f"{INST}/records/kite/kite-1.md"))
         self.assertIn("`windy` must be filled when the status is flown", self.run_cli("set", "kite-1", "status=flown")[2])
         self.assertEqual(self.run_cli("set", "kite-1", "status=flown", "windy=yes")[0], 0)
         self.assertEqual(self.run_cli("list", "kite", "--status", "flown")[1], "kite-1 [flown] sky: Red one\n")
@@ -169,15 +179,16 @@ class WriteTests(Base):
         p = self.root / INST / "records" / "garden-plot" / "garden-plot-1.md"
         self.assertEqual(p.read_text(), '---\nid: garden-plot-1\ntype: garden-plot\ntitle: "Bed: one #1"\nstatus: empty\narea: garden\ncreated: 2027-01-02\nupdated: 2027-01-02\n'
                                         'by: agent\nsource: "prompt #3"\nrefs:\n  - "#3"\nsoil: clay\nwatered: false\n---\n')
-        p.write_text(p.read_text() + "A note.\n")
+        self.assertTrue(dyadlib.records_commit(self.root, "HEAD")); self.assertIn("Dyad-Records: new", git(self.root, "log", "-1", "--format=%B"))
+        p.write_text(p.read_text() + "A note.\n"); self.commit("records: by hand\n\nDyad-Records: set")
         self.assertEqual(self.run_cli("set", "garden-plot-1", "status=planted", "crop=beans", "sown=2027-01-01", "refs=")[0], 0)
         t = p.read_text(); self.assertIn("status: planted", t); self.assertNotIn("refs", t); self.assertTrue(t.endswith("---\nA note.\n"))
         self.assertIn("nothing changed", self.run_cli("set", "garden-plot-1", "crop=beans")[1]); self.assertEqual(self.bad(), "")
-        before = p.read_bytes()
+        before, head = p.read_bytes(), self.head()
         for say, *a in (("cannot move from planted to empty", "status=empty"), ("`created` is not edited", "created=2020-01-01"), ("a field its type", "colour=red"), ("required and empty", "area="),
                         ("is given twice", "crop=a", "crop=b"), ("a line break", "crop=a\nid: x"), ("holds a password", "crop=password: hunter2")):
             rc, _, err = self.run_cli("set", "garden-plot-1", *a)
-            self.assertEqual(rc, 1); self.assertIn(say, err); self.assertNotIn("hunter2", err); self.assertEqual(p.read_bytes(), before)
+            self.assertEqual(rc, 1); self.assertIn(say, err); self.assertNotIn("hunter2", err); self.assertEqual((p.read_bytes(), self.head()), (before, head))
         self.assertIn("no record '../x' can be read", self.run_cli("set", "../x", "crop=a")[2])
         self.assertIn("no record type", self.run_cli("new", "../x", "title=a")[2])
         self.assertIn("takes title", self.run_cli("new", "garden-plot", "id=garden-plot-9")[2])
@@ -186,11 +197,88 @@ class WriteTests(Base):
         git(self.root, "checkout", "-qb", "side"); self.plot(4); git(self.root, "add", "-A"); git(self.root, "commit", "-qm", "four")
         git(self.root, "checkout", "-q", "main"); self.assertFalse((self.root / INST / "records/garden-plot/garden-plot-4.md").exists())
         self.assertIn("garden-plot-5.md", self.run_cli("new", "garden-plot", *self.GIVEN)[1])
-        self.put("garden-plot/garden-plot-8.md", "broken")
+        self.put("garden-plot/garden-plot-8.md", "broken"); self.commit()
         self.assertIn("garden-plot-9.md", self.run_cli("new", "garden-plot", *self.GIVEN)[1])
     def test_the_commands_answer_a_wrong_call(self):
-        for a, say in (((), "usage: dyad record types"), (("bogus",), "usage:"), (("new", "garden-plot"), "usage: dyad record new"), (("list", "--area"), "--area takes a value")):
+        for a, say in (((), "usage: dyad record types"), (("bogus",), "usage:"), (("new", "garden-plot"), "usage: dyad record new"), (("list", "--area"), "--area takes a value"), (("set", "garden-plot-1", "crop"), "no `key=value`")):
             rc, _, err = self.run_cli(*a); self.assertEqual(rc, 1); self.assertIn(say, err)
+
+
+@NEEDS
+class ReconcileTests(Base):
+    def setUp(self):
+        super().setUp()
+        for n in (1, 2, 3):
+            self.run_cli("new", "garden-plot", f"title=Bed {n}", "area=garden", "source=prompt #3", "soil=clay")
+    def edit(self, n, *pairs, words="Update garden-plot (via an editor)"):
+        t = self.file(n).read_text()
+        for a, b in pairs:
+            self.assertIn(a, t); t = t.replace(a, b)
+        self.file(n).write_text(t); return self.commit(words)
+    def waiting(self):
+        return {Path(p).stem: v.said for p, v in lib.pending(self.root).waiting.items()}
+    def test_what_the_library_wrote_waits_for_nothing(self):
+        self.assertEqual(self.waiting(), {}); head = self.head()
+        self.assertEqual(self.run_cli("reconcile")[:2], (0, "nothing to reconcile\n")); self.assertEqual(self.head(), head); self.assertIsNone(lib.resume_line(self.root))
+    def test_a_batch_lands_once_and_a_failure_stays(self):
+        self.edit(1, ("title: Bed 1", "title: 'Bed one'"), ("soil: clay", "soil: loam\nwatered: true")); self.edit(2, ("soil: clay", "soil: mud")); self.edit(3, ("---\nid", "---\n# a note\nid"), ("area: garden", "area: yard"))
+        self.assertEqual(set(self.waiting()), {"garden-plot-1", "garden-plot-2", "garden-plot-3"})
+        self.assertIn("3 edit(s) not yet reconciled, 1 of them not acceptable as written (garden-plot/garden-plot-2.md)", lib.resume_line(self.root))
+        self.assertIn("garden-plot-2 [empty] garden: Bed 2 (not yet reconciled)", self.run_cli("list")[1])
+        bad, head = self.file(2).read_bytes(), self.head()
+        rc, out, _ = self.run_cli("reconcile")
+        self.assertEqual(rc, 1); self.assertIn("accepted: garden-plot/garden-plot-1.md: title, soil, watered", out); self.assertIn("accepted: garden-plot/garden-plot-3.md: area", out)
+        self.assertIn("not reconciled: garden-plot/garden-plot-2.md: `soil` is not one of its choices (clay, loam, sand)", out)
+        self.assertEqual(git(self.root, "rev-list", "--count", f"{head}..HEAD"), "1"); self.assertTrue(dyadlib.records_commit(self.root, "HEAD")); self.assertEqual(self.file(2).read_bytes(), bad)
+        day = git(self.root, "log", "-1", "--format=%cd", "--date=format-local:%Y-%m-%d", head)
+        r = lib.load(self.root)[1]["garden-plot-1"].fields; self.assertEqual((r["by"], r["updated"], r["title"]), ("operator", day, "Bed one"))
+        self.assertFalse((self.root / INST / "records" / dyadlib.RECORDS_MARK).exists())              # something is left: no mark
+        head = self.head(); self.assertEqual(self.run_cli("reconcile")[0], 1); self.assertEqual((self.head(), set(self.waiting())), (head, {"garden-plot-2"}))
+        self.assertIn("run `dyad record reconcile` first", self.run_cli("set", "garden-plot-2", "soil=clay")[2])
+        fixed = self.edit(2, ("mud", "sand")); self.assertEqual(self.run_cli("reconcile")[0], 0)
+        self.assertEqual(lib.mark_of(self.root, "HEAD"), fixed); self.assertEqual(self.waiting(), {}); self.assertEqual(self.bad(), "")
+        self.edit(1, ("area: garden", "area: shed")); self.assertEqual(list(self.waiting()), ["garden-plot-1"]); self.assertEqual(lib.pending(self.root).note, "")
+    def test_a_deletion_or_a_changed_making_is_told_and_never_undone(self):
+        self.file(1).unlink(); self.commit(); self.edit(2, ("garden-plot-2", "garden-plot-9")); self.edit(3, ("created: 2027-01-02", "created: 2020-01-01"))
+        head, got = self.head(), self.waiting()
+        self.assertIn("was deleted or renamed", got["garden-plot-1"]); self.assertIn("`id` and `type` differ", got["garden-plot-2"]); self.assertIn("`created` changed", got["garden-plot-3"])
+        self.assertEqual(self.run_cli("reconcile")[0], 1); self.assertEqual(self.head(), head); self.assertFalse(self.file(1).exists())
+        git(self.root, "mv", str(self.file(3)), str(self.file(3).with_name("bed.md"))); self.commit(); got = self.waiting()
+        self.assertIn("deleted or renamed", got["garden-plot-3"]); self.assertIn("differ", got["bed"])
+        git(self.root, "checkout", "-q", f"{head}~3", "--", str(self.file(1))); self.commit() ; self.assertNotIn("garden-plot-1", self.waiting())   # put back as it was: nothing waits
+    def test_a_status_move_is_read_through_the_saves(self):
+        self.edit(1, ("status: empty", "status: resting")); self.assertIn("cannot move from empty to resting", self.waiting()["garden-plot-1"])
+        self.edit(2, ("status: empty", "status: planted"), ("soil: clay", "soil: clay\ncrop: beans\nsown: 2027-01-01")); self.edit(2, ("status: planted", "status: resting"))
+        self.assertEqual(self.waiting()["garden-plot-2"], "status, crop, sown")
+    def test_an_untrusted_edit_is_refused_and_not_repeated(self):
+        self.edit(1, ("title: Bed 1", 'title: "password: hunter2"')); self.edit(2, ("title: Bed 2", "title: {a: b}")); self.edit(3, ("title: Bed 3", 'title: "a\\nid: garden-plot-1"'))
+        out = self.run_cli("reconcile")[1]; self.assertNotIn("hunter2", out); self.assertNotIn("accepted", out)
+        for say in ("holds a password", "quote this value", "a line break"):
+            self.assertIn(say, out)
+    def test_one_broken_file_is_not_its_neighbours_problem(self):
+        self.run_cli("set", "garden-plot-2", "beside=garden-plot-1"); self.file(1).write_text("broken"); self.commit()
+        bad = lib.check_store(self.root, lib.pending(self.root).waiting); self.assertEqual([w for w, _ in bad], ["garden-plot/garden-plot-1.md"])
+        self.file(1).unlink(); self.commit(); self.assertEqual(lib.check_store(self.root, lib.pending(self.root).waiting), [])
+    def test_no_mark_a_lost_mark_and_a_shallow_clone_are_said(self):
+        self.edit(1, ("area: garden", "area: shed")); self.assertIn("no mark yet", lib.pending(self.root).note)
+        self.run_cli("reconcile"); mark = self.root / INST / "records" / dyadlib.RECORDS_MARK
+        mark.write_text(f"---\ncommit: {'0' * 40}\n---\n"); self.commit(); self.edit(2, ("area: garden", "area: shed"))
+        p = lib.pending(self.root); self.assertIn("does not hold", p.note); self.assertEqual(list(p.waiting), ["garden-plot/garden-plot-2.md"])
+        d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d, True); git(d, "clone", "-q", "--depth", "1", f"file://{self.root}", "c")
+        p = lib.pending(d / "c"); self.assertTrue(p.blind); self.assertIn("shallow", p.note)
+        git(d / "c", "config", "user.name", "t"); git(d / "c", "config", "user.email", "t@t"); before = self.head()
+        self.assertEqual(lib.reconcile(d / "c")[0], 1); self.assertEqual(self.head(), before)
+    def test_the_homes_read_says_it_and_the_automaton_lands_it(self):
+        board, automaton = dyadlib.load_guard("agent", "board"), dyadlib.load_module(PKG / "scripts" / "automaton.py", "records_automaton")
+        said = lambda: [l for l in board.resume_lines(self.root) if l.startswith("records: ")]
+        self.assertEqual(said(), []); self.edit(1, ("area: garden", "area: shed")); head = self.head()
+        self.assertEqual(said(), ["records: 1 edit(s) not yet reconciled; `dyad record reconcile`"]); self.assertEqual(self.head(), head)     # a report, no write
+        self.assertIn("accepted: garden-plot/garden-plot-1.md: area", automaton.records_lines(self.root)); self.assertEqual(said(), []); self.assertEqual(automaton.records_lines(self.root), [])
+    def test_an_edit_on_origin_is_fetched_and_landed_there(self):
+        d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d, True); git(d, "clone", "-q", "--bare", str(self.root), "o.git"); git(d, "clone", "-q", "o.git", "here")
+        here = d / "here"; git(here, "config", "user.name", "t"); git(here, "config", "user.email", "t@t")
+        self.edit(1, ("area: garden", "area: shed")); git(self.root, "push", "-q", str(d / "o.git"), "main")
+        rc, lines = lib.reconcile(here); self.assertEqual(rc, 0, lines); self.assertIn("reconcile 1 edit", git(d / "o.git", "log", "-1", "--format=%s", "main"))
 
 
 if __name__ == "__main__":
