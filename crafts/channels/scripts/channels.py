@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Channels verbs (the channels craft's script; its run-book `crafts/channels/runbooks/channels.md`, run as
 `dyad runbook run channels:channels <step>`; d-work #682). Kernel: Python 3.12+, Git.
-A Tended craft adds no row to the core's `dyadlib.CLI` table, so its verbs are run-book steps (`cabinet:session-tidy`,
+A Tended craft adds no row to the core's `dyadlib.CLI` table, so its verbs are run-book steps (`<craft>:<name>`,
 #640). Each reads or writes the channels checkout the instance file `<instance>/channels.local.txt` names (`clone:`);
 none pushes:
 - `subscribe <url>`: clone the channels repository into that `clone:` path, or fetch it when the clone exists;

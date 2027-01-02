@@ -61,7 +61,8 @@ craft is present every `crafts/<name>/…` citation is checked, including ones n
 that is not yet there. Installing every craft the receiving core's Rule text currently cites —
 today `sysadmin`, `sysarch`, `syseng`, together — clears it (`check --guards`: 0 FAIL, verified).
 **Order: the core craft first, then every Tended craft its Rule text cites, as one follow-on
-pass; each is still its own Rule-1 zone and PR, but the pass's completion — not each PR — is what
+pass, and in that pass, last, `dyad craft retire` for a craft the core now holds (`dyadlib.FOLDED`, steward #50: read by nothing
+since the core landed, so retiring it may wait); each is still its own Rule-1 zone and PR, but the pass's completion — not each PR — is what
 `check --guards` is asked to be clean against**, the same pattern this repo's own operator already
 lived with landing #135, #155, #160 and #162 (plan #176, G2 verification). `requires:` (a craft's
 `MANIFEST.md`, checked by `dyad craft install` and `crafts.unmet`) is a narrower, independent
