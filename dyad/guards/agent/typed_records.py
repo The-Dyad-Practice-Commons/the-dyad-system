@@ -2,9 +2,11 @@
 """Typed-record guard (entity `typed_record`, agent corpus; Rule-16 Store, steward d-work #53; placed per Rule-11 property 1). Kernel: Python 3.12+.
 The store `<instance>/records/` against the record library's own checks (`dyad/scripts/typed_records.py`): each schema
 is a record as the rest, weakens no core field or rule and widens nothing, and each record holds to the core rules and its type's. The transaction
-check reads each commit being pushed: no record is deleted or renamed, the fields of a record's making never change, a
+check reads each commit being pushed: a record it touches has no problem at the head, no record is deleted or renamed, the fields of a record's making never change, a
 status moves as the type of that commit allows, and an id already on the base is not given again. A merge is judged
-against each parent for the first two. An absent store passes. Not checked: whether a record is true.
+against each parent for no deletion and no changed making. An edit the operator made in the repository is checked after it
+lands, so a problem of a record not yet reconciled warns here and never stops another's push; the home reads it. An absent
+store passes. Not checked: whether a record is true.
   typed_records.py [repo-root]
 """
 import sys
@@ -25,7 +27,15 @@ INVARIANTS = [("fields-are-the-library-core", lambda: FIELDS == tuple(f.name for
 
 
 def check_package(root: Path | None = None, pkg: Path = dyadlib.PKG) -> list[str]:
-    return [f"{where}: {why}" if where else why for where, why in lib.check_store(Path(root or dyadlib.repo_root()))]
+    root = Path(root or dyadlib.repo_root())
+    try:
+        p = lib.pending(root)
+    except (OSError, RuntimeError):
+        p = lib.Pending({})                                      # no history to read: every problem fails
+    bad = lib.check_store(root, p.waiting)
+    late = lambda where: p.blind or any(lib.about(where, x) for x in p.waiting)
+    return [why if why.startswith("warning:") else f"warning: {where}: {why} (not yet reconciled: `dyad record reconcile`)" if late(where)
+            else f"{where}: {why}" for where, why in bad]
 
 
 def _git(root: Path, *a: str) -> str:
@@ -77,6 +87,9 @@ def check_transaction(root: Path, base: str, head: str) -> list[str]:
             a, b = was.get("status", ""), now.get("status", "")
             if not merge and a != b and a in t.moves and b in t.moves and b not in t.moves[a]:
                 out.append(f"{where} moves the status from {a} to {b}, which its type does not allow")
+    touched = {p.removeprefix(prefix) for c in dyadlib.range_commits(root, base, head) or [] for p in dyadlib.commit_paths(root, c) or [] if p.startswith(prefix)}
+    if touched:
+        out += [f"{where}: {why}" for where, why in lib.check_store(root, lib.pending(root).waiting) if where and any(x == where or lib.about(where, lib.owner(x)) for x in touched)]
     for merges in (False, True):
         for c in dyadlib.range_commits(root, base, head, merges=merges) or []:
             for p in _git(root, "rev-list", "--parents", "-n", "1", c).split()[1:] or [None]:

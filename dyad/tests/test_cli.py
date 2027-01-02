@@ -106,6 +106,7 @@ EXAMPLES = {   # one argv per form, each S1 row's own example; every one passes 
     ("record", "new"): ["record", "new", "garden-plot", "title=Bed one", "area=garden", "source=prompt #3"],
     ("record", "set"): ["record", "set", "garden-plot-1", "status=planted", "crop=-x"],
     ("record", "type-from"): ["record", "type-from", "a.toml", "--name", "kite", "--area", "sky"],
+    ("record", "reconcile"): ["record", "reconcile"],
 }
 MORE = [   # the plan's own positive cases, and flag values that spell a flag
     ["board", "set", "1", "--drop"], ["board", "set", "_cos", "next=-x"],

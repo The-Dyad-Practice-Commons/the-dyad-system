@@ -2271,3 +2271,21 @@ its question is not asked. **3–1, 3–4 to 3–6, 3–8, 3–9, 3–11 to 3–
 `awaiting you` changed; each Rule in their `used by` still reads correctly.
 
 Disposition: see the steward's ledger #43.
+
+## Amendment — steward d-work #53 (2027-01-02: the records-only commit)
+Claim: the main fence, the plan gate and the pre-push suite can admit one more class of commit and nothing else with it.
+
+| # | attack | result |
+|---|---|---|
+| 1 | A commit of a record and a type file passes. | **Refuted**: a type is outside the class, by test, as is a view, unless it is a draft on both sides, as is a record beside any other path. |
+| 2 | A rename out of the store passes, since only one end is read. | **Refuted**: rename detection is off, so both ends are read. |
+| 3 | A link, an executable file or a submodule under a record's name passes. | **Refuted**: the class reads the file modes, before and after. |
+| 4 | The plan gate need not change. | **Refuted**: a landing runs from a detached checkout, where the gate reads the range as a branch's and asks for a d-work. |
+| 5 | The suite skip need not change. | **Refuted**: without it each reconcile runs the whole suite, which reads no typed record. Rule-12 property 2 names the class. |
+| 6 | A broken edit on `main` stops every push. | **Confirmed and fixed**: a problem of a record not yet reconciled warns in the guard, and fails only a push that touches that record. |
+| 7 | A day's check can run by a clock. | **Refuted by Rule-14 property 3**, whose checks no clock starts. The daily part is not built: the home's read and the automaton's run after a push are the triggers. |
+
+**Pairwise (Rule-5).** **3–2**: above. **3–12**: the skip is Rule-12's sentence. **3–14**: unchanged, no clock. **3–16**: the store and the
+reconcile are Rule-16's. Coherent, orthogonal. **Rule-6.** See Rule-16's record.
+
+Disposition: see the steward ledger, d-work #53.

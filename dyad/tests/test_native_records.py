@@ -18,7 +18,7 @@ OPTIONAL = {"presence": ("writer", "host", "holder")}
 NOT_A_RECORD = {
     "pr": "on the hosting, shown as a link", "merge": "a commit, shown as a link", "reference": "a link between records", "test": "about code", "invariant": "about code", "name": "about code",
     "frame": "the list of files a session loads", "typed_record": "each has its own type's schema", "typed record": "each has its own type's schema",
-    "provenance legacy": "a list the provenance guard reads", "trace preview legacy": "a list the trace guard reads",
+    "record mark": "one commit's name, the library's own", "provenance legacy": "a list the provenance guard reads", "trace preview legacy": "a list the trace guard reads",
     "public remotes": "a list a fence reads", "private repos": "a list of hashes a fence reads", "evidence block": "printed, never a record of the system",
     "attention entry": "in the operator's own repository, outside this one", "operator attention store": "in the operator's own repository, outside this one"}
 DUE = {"what it follows": ("rule", "dmc", "term", "preference", "record", "command", "run-book command header"),

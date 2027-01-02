@@ -168,6 +168,26 @@ class DworkLinkTests(unittest.TestCase):
         self.assertFalse(d.ledger_only(root, base, rev()))                   # the instance is not the ledger: d-work/ is the boundary
         self.assertIn("cites no", d.check_transaction(root, base, rev())[0])
 
+    def test_a_records_only_range_cites_nothing(self):
+        """Steward #53: typed records alone claim no d-work; a type file, or a record beside code, does."""
+        import os, subprocess, tempfile
+        root = Path(tempfile.mkdtemp()); sh = lambda *a: subprocess.run(a, cwd=root, check=True, capture_output=True, text=True)
+        rev = lambda: sh("git", "rev-parse", "HEAD").stdout.strip()
+        sh("git", "init", "-q", "-b", "main"); sh("git", "config", "user.email", "t@t"); sh("git", "config", "user.name", "t")
+        os.environ.pop("DYAD_INSTANCE", None)
+        def work(*paths):
+            sh("git", "checkout", "-q", "--detach", base)
+            for path in paths:
+                p = root / path; p.parent.mkdir(parents=True, exist_ok=True); p.write_text("x")
+            sh("git", "add", "-A"); sh("git", "commit", "-qm", "x")
+            return d.check_transaction(root, base, rev())
+        (root / "agent-corpus/d-work/rows").mkdir(parents=True); (root / "agent-corpus/d-work/rows/2.md").write_text("id: 2\ntitle: two\nopened: d\nstate: open\ndisposed: \nrefs: \n")
+        sh("git", "add", "-A"); sh("git", "commit", "-qm", "root"); base = rev()
+        rec = "agent-corpus/records/garden-plot/garden-plot-1.toml"
+        self.assertEqual(work(rec), [])
+        for more in ("agent-corpus/records/record-type/garden-plot.toml", "code.py"):
+            self.assertIn("cites no", work(rec, more)[0])
+
     def test_a_move_of_code_into_the_ledger_is_not_ledger_only(self):
         """#191: `git diff --name-only` lists only a rename's destination; the gate must see the source too."""
         import os, subprocess, tempfile

@@ -532,6 +532,8 @@ def check_commit(sha: str, cwd, instance: str, base: str | None = None) -> list[
     events = dyadlib.events_rel(Path(cwd))
     if paths and events and all(p.startswith(f"{events}/") for p in paths):
         return []   # #438: an events-only commit is clerical and holds no row; append-only is `sysadmin/events`'
+    if dyadlib.records_commit(Path(cwd), sha):
+        return []   # steward #53: a records-only commit; what a record may hold is `agent/typed_records`' and the reconcile's
     bad = [p for p in paths if not p.startswith(f"{instance}/d-work/")]
     if bad:
         return [f"FAIL [main-fence]: direct commit {label} touches non-ledger paths: {' '.join(bad)}"]
@@ -599,8 +601,8 @@ def check_transaction(root: Path, base: str, head: str) -> list[str]:
     independently allocating the same id for different work (d-work #32) — leaving everything
     else (the append-only rules) to this same fence once the branch reaches `main`."""
     if branch(root) != "main":
-        # a ledger-only or events-only branch gets the fence per commit, which already judges each added `disposed` entry
-        clerical = dyadlib.ledger_only(root, base, head) or dyadlib.events_only(root, base, head)
+        # a ledger-only, events-only or records-only branch gets the fence per commit, which already judges each added `disposed` entry
+        clerical = dyadlib.ledger_only(root, base, head) or dyadlib.events_only(root, base, head) or dyadlib.records_only(root, base, head)
         whole = check_ledger_branch if clerical else check_disposed
         titles = [] if clerical else plan_title_range(root, base, head)   # #592 R-c: the clerical walk already warns
         return (check_id_collisions(root, base, head) + contiguity_problems(root, base, head) + whole(root, base, head) + titles

@@ -1485,7 +1485,14 @@ def run(repo: Path, evidence_from: Path | None = None) -> list[str]:
             elif text and (ph := board().phase_name(entry)) not in (None, "landing", "held"):
                 out.append(f"board #{a[1]} phase {ph}: Y done recorded by hand, merge "            # #587: never board_set,
                            f"{', '.join(f'PR #{pr}' for pr, _ in a[2])} pending; board not flipped")   # the guard fails it
+    out += records_lines(repo)
     return out or ["nothing to do"]
+
+
+def records_lines(repo: Path) -> list[str]:
+    """Reconcile the typed records (Rule-16 Store, steward d-work #53): what passes is landed, what fails is named here and
+    in the home's `dyad board resume`, and left as it was written. Nothing when no record waits."""
+    return dyadlib.load_module(dyadlib.PKG / "scripts" / "typed_records.py", "dyad_records_automaton").reconcile(repo)[1]
 
 
 def main(argv: list[str], repo: Path) -> int:
