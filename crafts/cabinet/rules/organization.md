@@ -113,7 +113,7 @@ operator watches on its board — verbs for flows, a noun for the portfolio:
 post, each drafted for the operator's posting `Y` — is a function `guards/seats_rules.txt` lists beside the seven, an
 system's own to open (attack 63), and `dmc/seat-function.jsonld` names it so a unit holding it is read (steward #30).
 A system adopts them by copying the template, which has a row for each of the eight. It drops one by leaving its row out, and adds or relabels one in the
-operator's own `preferences-corpus/UNIT_TYPES.txt` (`naming.md` §5), never in this craft's list, which an upgrade replaces
+operator's own `preferences-corpus/unit_types.txt` (`naming.md` §5), never in this craft's list, which an upgrade replaces
 — the craft ships the default, never the instance.
 
 ## 5. The standing conduct of every unit

@@ -33,18 +33,20 @@ cannot check.
   of your answers), `dyad session list` (every presence file: who holds what, how fresh). A PR number in a row's
   `disposed` entry names the head you said `Y` on.
 - **Every unit and every open row on one page** (steward d-work #42). `dyad project operation` writes the Operation
-  Dashboard, one file with three tabs: Units, Rows and Notice. Units is a tree of drawers: how you reach a unit, the unit,
-  its charter, status, reach and open work, whose move each row is (yours, its own, another's), then the row. A closed
-  line says what is inside, a unit's its plain label and purpose first (#46), and opening a unit opens the rows that
-  wait on you (#44). Each unit reads one of four statuses (`dmc:unit-status`): **silent**, a row of its own or late
-  mail waits on it and it has made no ledger entry for more than six hours; **working**, a row of its own waits on it,
-  or late mail alone does, and it made one within them; **starved**, every row it has waits on someone else; **idle**,
-  no row in flight and no late mail. Each unit also shows the three routes other units have to it: a direct message,
-  its inbox, and the channels for another system. The Notice tab holds what the records say about the units together:
-  the solos to look at, late mail and the boxes nobody reads. Every program unit publishes its own from the file, as a
-  private page: the home's is the whole system, a secretary's its own program, its desks and their rows, made by `dyad
-  project operation --unit <name>` (#46). It reads the ledger alone, it does not refresh itself, and it holds no `Y`:
-  you answer in chat.
+  Dashboard, one file with three tabs: Units, Rows and Notice. Units has a sub-tab for the home and one for each
+  secretary, with its status and how many units it holds (#48). Inside, that unit is open, then its desks; a desk
+  whose function has no secretary sits under the home, which works that charter until one opens (§3). Each unit is a
+  drawer: its charter, status, reach and open work, whose move each row is (yours, its own, another's), then the row.
+  A closed line says what is inside, a unit's its plain label, its purpose and whether you reach it in its own chat or
+  through the home, and opening a unit opens the rows that wait on you (#44). Each unit reads one of four statuses
+  (`dmc:unit-status`): **silent**, a row of its own or late mail waits on it and it has made no ledger entry for more
+  than six hours; **working**, a row of its own waits on it, or late mail alone does, and it made one within them;
+  **starved**, every row it has waits on someone else; **idle**, no row in flight and no late mail. Each unit also
+  shows the three routes other units have to it: a direct message, its inbox, and the channels for another system. The
+  Notice tab holds what the records say about the units together: the solos to look at, late mail and the boxes nobody
+  reads. Every program unit publishes its own from the file, as a private page: the home's is the whole system, a
+  secretary's its own program, its desks and their rows, made by `dyad project operation --unit <name>` (#46). It
+  reads the ledger alone, it does not refresh itself, and it holds no `Y`: you answer in chat.
 - **Work by project** (steward d-work #45). A row may name its project: another row, by number (`dyad dwork new …
   --project <id>`, changed with `dyad dwork state <id> <state> --project <id>|none` until the row is finished). The page
   then groups Rows, and each unit's open work, by project first, those with something on you at the top, and *Ungrouped*
@@ -139,7 +141,7 @@ row.
 ## 3. Opening a unit
 1. **Name it before it exists.** Pick the function, which is the unit's type, and, for a desk, the topic. The type gives
    its plain label and its purpose: **Engineering**, *builds and repairs the tools*. To change those words, or to add a
-   type of your own (a household's, a hobby's, a trade's), write the lines in `preferences-corpus/UNIT_TYPES.txt`
+   type of your own (a household's, a hobby's, a trade's), write the lines in `preferences-corpus/unit_types.txt`
    (`../rules/naming.md` §5, steward #46). A type gives a unit no authority; your charter row does (§4).
    **One command says the rest**: `dyad/bin/dyad-python crafts/cabinet/scripts/unit_type.py <type> [--topic <topic>]` prints
    the unit's charter, held or proposed, its duties, what it reads first, its first commands and a first prompt to paste.

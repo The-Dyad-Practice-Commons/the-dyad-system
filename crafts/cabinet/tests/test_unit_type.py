@@ -119,7 +119,7 @@ class UnitTypeTests(unittest.TestCase):
                 self.assertEqual(seats.check_mandates(HEAD + "| " + " | ".join(row.values()) + " |\n", [f]), [])
 
     def test_bad_words_are_refused(self):
-        self.assertIn("UNIT_TYPES", self.run_it("nobody", want=1)); self.run_it("engineer", "--topic", "Big Looms", want=1); self.run_it("program", "--topic", "x", want=1)
+        self.assertIn("unit_types", self.run_it("nobody", want=1)); self.run_it("engineer", "--topic", "Big Looms", want=1); self.run_it("program", "--topic", "x", want=1)
         self.run_it("--help", want=2); self.run_it("engineer", "--topic", want=2)
 
     def test_live_run(self):
