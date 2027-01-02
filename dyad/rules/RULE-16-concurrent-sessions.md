@@ -70,7 +70,7 @@ files and almost never merge.
   terminal and carries `holder`; the warning that the last `writer` is not this session is the verbs', since a guard
   runs where "this session" means nothing. It is written write-ahead (Rule-3, Batch disposition) (#535). An entry
   may carry a `phase` — an **orchestration phase**, the entry's own machine beside the row's and never moving the row:
-  `intent-asked` (under `intent-reading: on`, #615), `planning`, `plan-ready`, `plan-asked`, `building`, `verifying`,
+  `intent-asked` (under `intent-reading: on`, #615), `planning`, `plan-ready`, `staged`, `plan-asked`, `building`, `verifying`,
   `done-ready`, `done-asked`, `landing`, or `held` —
   and a free-text `note`; the phases, the events that move between them, who fires each and the fields it must carry
   are data, `dyadlib.ORCH_EVENTS`, printed by `dyad board phases`. On a phased entry `phase`, `waiting-on`, `next`,
@@ -275,6 +275,7 @@ reading took for a disposition given there; see `../falsification/rules/rule-3-d
 `planned → archived`, and `open → archived` a second condition, 2026-11-13 (d-work #697): stale open or planned work was
 reported by the work-in-flight lines and nothing could retire it; see `../falsification/rules/rule-3-d-work.md`,
 amendment #697. Store gains the optional `project` field 2027-01-01 (steward d-work #45): a unit's rows had nothing that
-gathered them, and `refs: parent #N` already carries a mandate's count; see the same record, amendment steward #45.
+gathered them, and `refs: parent #N` already carries a mandate's count; see the same record, amendment steward #45. Store's
+phases gain `staged` 2027-01-01 (steward d-work #43); see `../falsification/rules/rule-3-d-work.md`, amendment steward #43.
 
 Set: System Requirements.

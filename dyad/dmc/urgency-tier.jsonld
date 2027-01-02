@@ -1,0 +1,73 @@
+{
+  "@context": [
+    "https://schema.org",
+    {
+      "dyad": "urn:dyad:term:"
+    }
+  ],
+  "@id": "urn:dyad:dmc:dyad-operator/urgency-tier",
+  "@type": [
+    "DefinedTermSet",
+    "dyad:DecisionCriterion"
+  ],
+  "identifier": "urgency-tier",
+  "name": "Urgency tier",
+  "description": "Under the preference plan-mandate, how soon a staged row must start: the intent question shows the tier with its ground, so the operator accepts or corrects it there.",
+  "dyad:decides": "By when must this staged row start, counted from its staging?",
+  "dyad:inputs": [
+    "the operator's words: now, or a stated time",
+    "the prompt and the intent reading: a deadline, an event, a person or a row waiting on this one",
+    "the gating edges that name this row"
+  ],
+  "hasDefinedTerm": [
+    {
+      "@type": "DefinedTerm",
+      "termCode": "now",
+      "name": "immediate tier",
+      "dyad:when": "the operator says now, or something needs the work within 64 minutes",
+      "dyad:then": "the row starts within 64 minutes of its staging, alone if nothing shares its work; the operator's now is never judged again",
+      "dyad:effect": "shapes"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "asap",
+      "name": "asap tier",
+      "dyad:when": "a stated need falls within 256 minutes, or a row the operator is working on waits for this one",
+      "dyad:then": "the row starts within 256 minutes of its staging",
+      "dyad:effect": "shapes"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "convenience",
+      "name": "convenience tier",
+      "dyad:when": "a stated need falls within 1024 minutes, most of a day",
+      "dyad:then": "the row starts within 1024 minutes of its staging",
+      "dyad:effect": "shapes"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "optimal",
+      "name": "optimal tier",
+      "dyad:when": "a stated need falls within 4096 minutes, near three days",
+      "dyad:then": "the row starts within 4096 minutes of its staging",
+      "dyad:effect": "shapes"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "not-urgent",
+      "name": "not urgent",
+      "dyad:when": "nothing in the words, the prompt or the gating edges supports a deadline",
+      "dyad:then": "no deadline: the row waits until another shares its work, and the closing line gives the age of the oldest such row",
+      "dyad:effect": "shapes"
+    }
+  ],
+  "dyad:precedence": "The operator's now first; then the earliest deadline any input supports; otherwise not urgent. Code only counts from the tier and never checks it.",
+  "dyad:default": "not-urgent",
+  "dyad:judgedBy": {
+    "dyad:kind": "inference",
+    "dyad:implementation": null
+  },
+  "isPartOf": "urn:dyad:craft:dyad-operator",
+  "dyad:home": "playbooks/staging.md",
+  "dyad:owner": "Rule-3"
+}

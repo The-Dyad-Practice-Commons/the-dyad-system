@@ -2240,3 +2240,34 @@ line, no phase changes. **3–1, 3–4 to 3–6, 3–8 to 3–10, 3–12 to 3–
 orthogonal.
 
 Disposition: see the steward's ledger #40.
+
+## Amendment — steward d-work #43 (2027-01-01): the mandate preference `plan-mandate`, staging and the urgency tier
+**Claim (the steward operator's words, provenance #43 entry 1: "Take over staging"; the feature is `dyad-system`'s, its rows
+#833 to #838, rebuilt here):** under a preference shipped `off`, an accepted intent stands for the plan question of a row whose
+plan a check can read whole and finds free of governing text and of every act Rule-2 never lets a `Y` carry. The row waits and
+runs in a batch, or alone at its deadline. Its Done is always asked.
+
+| # | attack | result |
+|---|---|---|
+| A1 | The check lets through a plan it cannot read. | **Confirmed against the source's form**: it passed a plan in which it read no path. Here no path, a dropped token, a pattern, a directory or a name that may be one is refused, and the question is asked. |
+| A2 | A plan can leave a file out. | **Survives, scoped**: the push gate reads each commit against the row it cites, and refuses governing text under a row only the mandate planned. Where the base holds no row store the gate judges nothing and says so. |
+| A3 | A word list finds the acts. | **Confirmed against it**: plain phrasings pass any list tried, and harmless ones are stopped. The plan states `acts: none`; the list is a second net. A false statement is caught by a later question, at the Done, or not at all. |
+| A4 | A row sent back to be asked keeps the authority it got when it was staged. | **Confirmed against the source's form**: here a staged row stays `open` and is planned only as its batch starts. |
+| A5 | A refused plan can be staged instead. | **Confirmed against a check without it**: an `N plan` after the last accepted intent is refused. |
+| A6 | The mandate can widen itself. | **Survives, scoped**: it may not touch its records, play-book, Rules or preference. It may touch code, this check's included, which only the Done catches. |
+| A7 | The intent-`Y` "authorizes no mutation", so nothing can stand on it. | **Confirmed, so the sentence changes**: the operator's grant of the preference is what adds the plan, and with the preference `off` the sentence holds as before. |
+| A8 | A deadline starts the work. | **Refuted**: nothing wakes a session. A late row is a line of the home's read (Rule-14 property 3: time is read, never an alarm). |
+| A9 | The operator sees nothing before the work starts. | **Survives, scoped**: the intent was accepted, and staging tells the plan, the tier and the due time in one line. |
+| A10 | The entry can be written around the verb: typed with `-d`, in a batch, on a new row, by a hand edit landed or committed, on a work branch, or in a merge's resolution. | **Confirmed on every one of them in a scratch system**; so the row guard reads the same check over every commit that writes an entry claiming this preference, in any spelling, on that commit's own tree, the grant's words included. The two older mandate preferences stand open to the same routes and are not changed here. A plain `Y plan` the operator never gave stays what it was: inference (Rule-2 Enforcement). |
+| A11 | Batching saves work. | **Unproven**: the Staging tab shows merged PRs for each done row, with refusals beside it, and the operator decides. |
+
+**Verdict:** the claim survives in the form above, as a mandate over a class of question.
+**Pairwise (Rule-5).** **3–2**: Binding names the sixth authority preference; its never-accretable list is unchanged and read by
+reference. Coherent. **3–7**: a plan entry still has its words, the grant's; property 5's count holds. **3–16**: the board gains a
+phase that moves no row; the row's transitions are unchanged. **3–15**: the plan file is written before execution and its base
+commit read again at the start. **3–14**: a late row is read by the home and never posted. **3–10**: the plan is still framed; only
+its question is not asked. **3–1, 3–4 to 3–6, 3–8, 3–9, 3–11 to 3–13, 3–18 to 3–20**: unchanged. Coherent and orthogonal.
+**Vocabulary (Rule-6):** `plan-mandate`, `staging` and `urgency tier` added; `intent-Y`, `mandate`, `orchestration phase` and
+`awaiting you` changed; each Rule in their `used by` still reads correctly.
+
+Disposition: see the steward's ledger #43.

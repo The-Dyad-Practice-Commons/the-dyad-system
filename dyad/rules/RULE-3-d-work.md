@@ -59,7 +59,10 @@ attention play-book's condition holds (`dyad/dmc/attention-due.jsonld`), by `--m
 most `attention-ceiling` in flight. Its Done is asked at the weekly review, in one batch with every other such Done
 (Batch disposition), so back-office work reaches the operator once a week and never as an interruption (#707). A
 third standing mandate, `calendar-mandate`, opens no row: it carries one class of act, writes with no attendees to the
-one calendar binding marked `write`, each reported in the next reply, and Rule-2's Binding bounds it (#749).
+one calendar binding marked `write`, each reported in the next reply, and Rule-2's Binding bounds it (#749). A
+fourth, `plan-mandate: on` (the template ships `off`), stands for a class of question: a row with an intent-`Y`, whose
+plan stays inside that reading, states `acts: none`, names every file and touches no governing text. It waits in
+**staging** and is planned when its batch starts (`dyad/playbooks/staging.md`, steward #43).
 
 A **read-only answer** — a reply that only reads the corpus, writes nothing and asks no question — opens no row and
 records nothing: it decides nothing (#492). A finding of the agent's reaches a row through one of the three above: the
@@ -107,6 +110,7 @@ cites directly. A row of work takes two questions, or three under the preference
 (`preferences-corpus/PREFERENCES.md`; absent, `off`), the intent question first:
 - the **intent question** cites the intent reading, the plan file's first section, so its **intent-Y** binds the reading
   and the definition of done it proposes, and nothing else: no mutation, no row, no PR (Plan, below);
+  under `plan-mandate: on` it also binds what the plan-`Y` of a row inside that class would;
 - the **plan question** cites the plan file, which states each carried class in words and with its number — its
   mandate scope, or a play-book step's class, the step id only a pointer — so its plan-`Y` binds the mutation the plan describes, every PR of the d-work, and every row the plan carries
   (Plan, below);
@@ -163,7 +167,7 @@ slug is presentation: a question binds the rows it names by their numbers, and e
   posting `Y`, and a plan never carries it (Rule-2, Binding; steward #40).
 - The plan-`Y` authorizes the mutation and binds every PR of the d-work to the plan. Work that departs from it is a
   **new plan** needing a new `Y`; until a `Y` the d-work stays open with nothing authorized. Every plan is asked, a
-  one-line plan included; a row the plan-`Y` carries was named in that question and is asked no second time, and a row
+  one-line plan included, except one `plan-mandate` carries (Scope); a row the plan-`Y` carries was named in that question and is asked no second time, and a row
   the mandate preference `hardening-mandate` opens (Scope) is asked none, the preference's grant standing for its plan.
 - An **execution detail** is a change of step order, of how PRs are split or stacked, of which unit executes a step
   within its charter, or of tooling route, where the mutation's content and end state are unchanged, the plan stated
@@ -271,7 +275,7 @@ slug is presentation: a question binds the rows it names by their numbers, and e
   <unit>)` — so the operator knows where to answer it; a solo's question, relayed through the home, names no unit, and
   the counts are unchanged (#670). **Coming** counts the pending queue, the attention Dones held for the weekly review as `weekly <n>` (#707), and, as `audit-due <n>`, the conditions of
   the audit's due state that `dmc:audit-trigger` records on the home's cross-row board entry, so the operator sees an
-  audit falling due without being asked (#691). **Recommended for next**, shown after Coming under the preference
+  audit falling due without being asked (#691). Rows in staging count as `staged <n>, next due <time>`. **Recommended for next**, shown after Coming under the preference
   `recommended-next` (absent, `on`), counts what a trigger says is due and nobody has asked or started, by the kinds of
   `dmc:recommended-next` — `re-present #id`, `audit`, `groom`, `hardening #id`, `promote #id` (at most
   `promotion-ceiling`), ordered within each kind by the operator's attention strategy (`dmc:attention-strategy`: what is owed,
@@ -566,6 +570,9 @@ nothing recorded what the operator was trying to achieve; see `../falsification/
 invisible, be opened by the attention play-book's conditions and not consume the operator's attention; the merge's Done
 stays, asked weekly; see `../falsification/rules/rule-3-d-work.md`, amendment #707. Batch disposition's next-best disposition gains its weighted order 2026-11-14 (d-work #709, #706's
 PR 2): the order inside each outcome was the order asked, which nothing the operator wanted could move; see
-`../falsification/rules/rule-3-d-work.md`, amendment #709. Batch disposition's Coming part names the attention calendar's next window 2026-11-16 (d-work #740): attention was tracked and never managed against when the operator is available; see `../falsification/rules/rule-3-d-work.md`, amendment #740. Answer grammar gains the quoted answer 2026-11-16 (d-work #737): the operator answers by quoting the question above the `Y`, a friction that guards against an accidental `Y`, and a quote read as text would have made every such `Y` a prompt; see `../falsification/rules/rule-3-d-work.md`, amendment #737. Incidents gains the upstream report 2026-11-17 (d-work #747): an installed system recorded an incident in its own `INCIDENTS.md` only, and nothing carried one whose fix lay in an installed craft to the channels where upstream reads, and a system with no membership hands its drafted post to the operator; see `../falsification/rules/rule-3-d-work.md`, amendment #747. Scope names the mandate preference `calendar-mandate` 2026-11-17 (d-work #749); see `../falsification/rules/rule-2-no-self-ratify.md`, amendment #749. Plan gains the upstream assessment of every play-book a plan adds or changes, and the bar on carrying a contribution, 2026-12-09 (steward d-work #40): the steward operator's standing rule that every play-book be assessed for general contribution upstream and cleared with the operator before it is contributed; see `../falsification/rules/rule-3-d-work.md`, amendment steward #40. Mechanisms' plan gate gains its third skip 2026-11-21 (d-work #5, the-dyad-system-steward): on a checkout whose base holds no d-work store the gate could resolve no citation and refused every branch, so no contributor could push to the reference distribution at all; see `../falsification/rules/rule-3-d-work.md`, amendment #5.
+`../falsification/rules/rule-3-d-work.md`, amendment #709. Batch disposition's Coming part names the attention calendar's next window 2026-11-16 (d-work #740): attention was tracked and never managed against when the operator is available; see `../falsification/rules/rule-3-d-work.md`, amendment #740. Answer grammar gains the quoted answer 2026-11-16 (d-work #737): the operator answers by quoting the question above the `Y`, a friction that guards against an accidental `Y`, and a quote read as text would have made every such `Y` a prompt; see `../falsification/rules/rule-3-d-work.md`, amendment #737. Incidents gains the upstream report 2026-11-17 (d-work #747): an installed system recorded an incident in its own `INCIDENTS.md` only, and nothing carried one whose fix lay in an installed craft to the channels where upstream reads, and a system with no membership hands its drafted post to the operator; see `../falsification/rules/rule-3-d-work.md`, amendment #747. Scope names the mandate preference `calendar-mandate` 2026-11-17 (d-work #749); see `../falsification/rules/rule-2-no-self-ratify.md`, amendment #749. Plan gains the upstream assessment of every play-book a plan adds or changes, and the bar on carrying a contribution, 2026-12-09 (steward d-work #40): the steward operator's standing rule that every play-book be assessed for general contribution upstream and cleared with the operator before it is contributed; see `../falsification/rules/rule-3-d-work.md`, amendment steward #40. Mechanisms' plan gate gains its third skip 2026-11-21 (d-work #5, the-dyad-system-steward): on a checkout whose base holds no d-work store the gate could resolve no citation and refused every branch, so no contributor could push to the reference distribution at all; see `../falsification/rules/rule-3-d-work.md`, amendment #5. Scope, What a
+`Y` binds, Plan and Batch disposition gain the mandate preference `plan-mandate`, staging and the
+urgency tier 2027-01-01 (steward d-work #43); see
+`../falsification/rules/rule-3-d-work.md`, amendment steward #43.
 
 Set: System Requirements.

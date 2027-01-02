@@ -1,0 +1,52 @@
+{
+  "@context": [
+    "https://schema.org",
+    {
+      "dyad": "urn:dyad:term:"
+    }
+  ],
+  "@id": "urn:dyad:dmc:dyad-operator/batch-share",
+  "@type": [
+    "DefinedTermSet",
+    "dyad:DecisionCriterion"
+  ],
+  "identifier": "batch-share",
+  "name": "Batch share",
+  "description": "Under the preference plan-mandate, whether two staged rows run together: one unit, one pass, one PR for each zone. A batch starts once batch-min rows share, or at the earliest deadline among them.",
+  "dyad:decides": "Do these two staged rows share their work?",
+  "dyad:inputs": [
+    "the unit each board entry names",
+    "the zones and crafts each plan's files touched names",
+    "the gating edges of each row"
+  ],
+  "hasDefinedTerm": [
+    {
+      "@type": "DefinedTerm",
+      "termCode": "shares",
+      "name": "shares the work",
+      "dyad:when": "both rows name the same unit and a common zone or craft, and neither has an unmet gating edge",
+      "dyad:then": "they run in one batch, each row keeping its own commits",
+      "dyad:effect": "settles"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "apart",
+      "name": "runs apart",
+      "dyad:when": "the units differ, no zone or craft is common, or a gating edge of one is unmet",
+      "dyad:then": "they run in different batches; a row with an unmet edge waits for it",
+      "dyad:effect": "settles"
+    }
+  ],
+  "dyad:precedence": "A gating edge first, then the unit, then the files. An edge nobody recorded is judgement, and is recorded before the batch starts.",
+  "dyad:default": "apart",
+  "dyad:judgedBy": {
+    "dyad:kind": "inference",
+    "dyad:implementation": null
+  },
+  "isPartOf": "urn:dyad:craft:dyad-operator",
+  "dyad:home": "playbooks/staging.md",
+  "dyad:alsoIn": [
+    "dmc/urgency-tier.jsonld"
+  ],
+  "dyad:owner": "Rule-3"
+}
