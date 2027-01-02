@@ -1,12 +1,14 @@
 name: d-work automaton
 # The d-work automaton (d-work #556; backlog #542 absorbed): the d-work's clerical edges run from ledger lines by a
 # party that decides nothing, the countersign model's executor (#553's automaton). On a push to main touching the
-# ledger's rows or board, it runs `dyad automaton run` at main's own reviewed code (never a seat's working tree, A2):
+# ledger or the typed records, it runs `dyad automaton run` at main's own reviewed code (never a seat's working tree, A2):
 #   (a) merges every PR a recorded operative `Y done` names, pinned to the head it names and in its order, by the
 #       record-bound `dyad merge` (a race to main retried with backoff);
 #   (b) closes a row whose every named head landed, with its accreted rows and its board entry
 #       (`dyad steps close-landed --land`);
-#   (c) posts one inbox notice to each board owner of a row just planned.
+#   (c) posts one inbox notice to each board owner of a row just planned;
+#   (d) reconciles the typed records the operator edited in the repository (Rule-16 Store; steward d-work #54): what passes
+#       the library's checks is landed, what fails is named in this log and waits for the home's next turn.
 # Then (#617): the whole-store guards on main (`dyad automaton sweep --stores --row 564`: no suite, new findings only),
 # and, when `run` landed a merge (its output `landed`), a dispatch of the full sweep (`dyad-sweep.yml`) once for the cut.
 # A refusal decides nothing: one notice to the home's inbox. Stateless and idempotent: every run re-reads main, so a
@@ -16,7 +18,7 @@ name: d-work automaton
 on:
   push:
     branches: [main]
-    paths: ["agent-corpus/d-work/**", "workstation-corpus/runbooks/events/**"]   # every ledger push (#617) and every events push (#618 H2): the stores step reads every store; inbox: typed events (#587 X10)
+    paths: ["agent-corpus/d-work/**", "workstation-corpus/runbooks/events/**", "agent-corpus/records/**"]   # every ledger push (#617) and every events push (#618 H2): the stores step reads every store; inbox: typed events (#587 X10); a typed record edited (steward #54)
   workflow_dispatch: {}
 # Two jobs (#587 X10). `evidence` runs the PR heads' own code to take combined evidence, so it holds no write token:
 # `contents: read`, no persisted credentials, and AUTOMATON_EVIDENCE_SANDBOX=on, the only place `automaton evidence`
@@ -61,6 +63,11 @@ jobs:
       - uses: actions/download-artifact@v4
         continue-on-error: true   # no artifact (the evidence job failed or wrote none): run without it
         with: { name: automaton-evidence, path: "${{ runner.temp }}/evidence" }
+      - name: the two packages a typed record is checked and written with
+        continue-on-error: true   # without them an edit stays not yet reconciled, and every other act still runs
+        # the versions are `PINS` of dyad/scripts/typed_records.py, and move with it; wheels only, so nothing of a package is built here
+        run: |
+          python3 -m pip install --only-binary :all: pydantic==2.13.5 tomlkit==0.15.3
       - name: run the d-work automaton
         id: run
         env:
