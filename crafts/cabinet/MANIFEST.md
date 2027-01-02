@@ -15,7 +15,7 @@ attack 5: born after C2, `requires: countersign` never). The floor is the core's
 (1.2.0) can run it, as `dyad runbook run cabinet:session-tidy census`.
 
 `dyad-operator>=1.7.0` since steward d-work #42: `projectors/project_units.py` imports the page it is a view of,
-`dyad/scripts/project_operation.py`, first shipped in that core.
+`dyad/scripts/project_operation.py`, first shipped in that core. 1.7.1 since #44: the view is built of that page's `drawer` and `row_drawer`.
 
 No `seeds:`. The mandates table this craft templates (`templates/mandates.md`) lives in the preferences corpus
 (`preferences-corpus/MANDATES.md`, the Operator's, by a preferences-zone PR), and the craft guard admits a `seeds:`
@@ -24,4 +24,4 @@ never `preferences`. Stated here and in the README's *Installing the organizatio
 its own (its record, D25); nothing warns while the table is absent, and `seats.py` prints one `skip` line.
 
 name: cabinet
-requires: dyad-operator>=1.7.0
+requires: dyad-operator>=1.7.1

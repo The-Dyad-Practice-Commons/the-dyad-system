@@ -487,3 +487,22 @@ travels; the page shows both and changes neither. It holds no `Y` (§5).
 **Survivor:** `projectors/project_units.py`, `dmc/unit-status.jsonld`, the Guide §2 bullet, `tests/test_project_units.py`.
 `MANIFEST.md` requires the core that carries the page, 1.7.0. `VERSION` 0.10.0 → 0.11.0.
 Disposition: see the steward ledger, d-work #42.
+
+## Amendment — steward d-work #44 (2027-01-01: the Units view as a tree of drawers)
+**Claim (the steward operator's prompt, "organize as a tree of nested drawers", and "a general form for professional and
+non-professional use"):** one kind of drawer at every level shows the units, their sections and their work, and what
+needs the operator reads without opening one.
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| D1 | A tree hides what tiles showed. | **Refuted, scoped** | Each closed line gives its status, its reason and its counts. |
+| D2 | Five levels are too deep. | **Survives, scoped** | Opening a unit opens its work and the rows that wait on the operator: two taps. Other rows take one more. |
+| D3 | Work should be grouped by subject. | **Survives, left open** | No record names a row's subject, and code may not guess one. The grouping is one function, `work`, so a recorded project can go above it. |
+| D4 | The groups assume a trade. | **Refuted** | They are whose move a row is, which any system has. |
+| D5 | A row shown in two views breaks its links. | **Confirmed against the first draft** | Two copies would share one link target. The copy in Rows alone holds it. |
+| D6 | The solos to look at belong above the tree. | **Refuted by the operator** ("don't need "insights" yet") | They are the Notice view, its own tab, last. Units opens on the units. |
+
+What it gives up: units of one function no longer sit together, and a wide screen holds one unit a line.
+
+**Survivor:** `projectors/project_units.py` and `project_notice.py`, their tests, the Guide §2 bullet. `VERSION` 0.11.0 → 0.11.1.
+Disposition: see the steward ledger, d-work #44.
