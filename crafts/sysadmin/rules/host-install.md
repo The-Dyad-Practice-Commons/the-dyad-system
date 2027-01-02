@@ -45,6 +45,8 @@ Two lists, by what you want to do. There is nothing else to install.
   package, no git setting and no path are needed.
 - **To save a record:** the same, and the packages `pydantic` and `tomlkit`. A save without them changes nothing and is
   refused in one line, which names what is missing, with its version.
+  Git also needs your name and address once, `user.name` and `user.email`, because each save is a commit. Without them git
+  refuses the save. Most computers that have made a commit have them.
 
 Give them to the Python the entrypoint uses: `dyad/bin/dyad-python -m pip install`, then the names and versions the refusal
 printed. Some systems keep their own Python closed to this, and pip then says `externally-managed-environment`. There, make a
