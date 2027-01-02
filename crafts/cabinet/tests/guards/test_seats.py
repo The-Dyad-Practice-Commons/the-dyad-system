@@ -152,9 +152,18 @@ class Types(unittest.TestCase):
         self.assertEqual(len(seats.check_mandates(TEMPLATE.read_text() + row, seats.rules(root=CRAFT)[1])), 1)
     def test_each_bad_line_warns(self):
         for own, says in (("function: garden\ndomain: garden garden\n", "'garden' has no `purpose:`"), ("purpose: ghost haunts\n", "purpose line for 'ghost'"),
-                          ("function: my-garden\n", "'my-garden' is not one lower-case word"), ("form: ^x$\n", "line `form:`"), ("colour: red\n", "line `colour:`")):
+                          ("function: my-garden\n", "'my-garden' is not one lower-case word"), ("form: ^x$\n", "line `form:`"), ("colour: red\n", "line `colour:`"),
+                          ("duty: ghost haunt\n", "duty line for 'ghost'"), ("read: audit dyad/nowhere.md\n", "no file 'dyad/nowhere.md'")):
             msgs = seats.check_package(self.root(own, ["counsel-0032b4c0"]))
             self.assertEqual(len(msgs), 1, msgs); self.assertTrue(msgs[0].startswith("warning:")); self.assertIn(says, msgs[0])
+    def test_kit_lines_add_and_an_absent_craft_is_no_warning(self):
+        root = self.root("duty: audit count the jars\nread: audit crafts/no-such-craft/rules/x.md\n", ["audit-0032b4c0"])
+        self.assertEqual(seats.check_package(root), [])
+        craft, both = (seats.kit_lines("duty", "audit", root=r) for r in (CRAFT, root)); self.assertEqual(both, craft + ["count the jars"])
+        self.assertEqual(set(seats.kit_lines("duty", "audit", False, root=root)), set(both) - set(seats.kit_lines("duty", "zed", root=root)))
+    def test_every_shipped_type_has_a_charter_to_propose_with_its_page(self):
+        rows = {r["function"]: r for r in seats.template_rows(TEMPLATE)}
+        self.assertEqual(set(rows), set(seats.rules(root=CRAFT)[1])); self.assertTrue(all("one private page of its own" in r["fence"] for r in rows.values()))
     def test_the_form_is_the_crafts_alone(self):
         self.assertEqual(seats.rules(root=self.root("form: ^x$\nfunction: my-garden\n"))[0], seats.rules(root=CRAFT)[0])
     def test_the_core_reads_both_lists(self):

@@ -197,7 +197,7 @@ def work(u: Unit, rows: dict, entries: dict, on: bool, now: datetime.datetime) -
     return page.projects(items, rows, entries, on, now, {k: k for k in b.MOVES}, moves), " · ".join(counts) or (f"{len(u.projects)} project(s), no open row" if u.projects else "")
 
 
-def node(u: Unit, rows: dict, entries: dict, on: bool, now: datetime.datetime, desks: list[str] | None) -> str:
+def node(u: Unit, rows: dict, entries: dict, on: bool, now: datetime.datetime, desks: list[str] | None, open: bool = False) -> str:
     """One unit as a drawer: its closed line says its status, its plain label and purpose, why and what it holds; inside, four drawers."""
     you, direct = reach(u)
     inner, counts = work(u, rows, entries, on, now)
@@ -220,23 +220,25 @@ def node(u: Unit, rows: dict, entries: dict, on: bool, now: datetime.datetime, d
     marks = "".join(f'<i id="unit-{e(n)}"></i>' for n in u.names)
     hint = " · ".join(x for x in ("home" if u.home else "", e(short), counts, f"{u.late} late message(s)" if u.late else "") if x)
     plain = f'{e(u.purpose)}{" " if u.purpose else ""}<small>{e(u.name[:-9])}</small> · '        # the address after the plain words
-    return page.drawer(f'{marks}<span class="st">{MARK[u.status]} {u.status}</span> {e(u.label)}', plain + hint, body, cls="unit s-" + u.status)
+    return page.drawer(f'{marks}<span class="st">{MARK[u.status]} {u.status}</span> {e(u.label)}', plain + hint, body, open, "unit s-" + u.status)
 
 
 STYLE = """<style>.st{color:var(--s)}.s-silent{--s:var(--silent)}.s-starved{--s:var(--starved)}.s-idle{--s:var(--idle)}.s-working{--s:var(--working)}</style>"""
 
 
-def view(root: Path, now: datetime.datetime) -> str:
-    """Units: the tree and nothing above it. What the records say about the units together is the Notice view's."""
+def view(root: Path, now: datetime.datetime, only: frozenset[str] | None = None) -> str:
+    """Units: the tree and nothing above it. What the records say about the units together is the Notice view's. Cut to
+    the units `only` (#46): the program unit, its drawer open, and its desks."""
     units, *_ = collect(root, now)
+    units = [u for u in units if only is None or only & set(u.names)]
     rows, entries = page.rows_data(root)
     on, desks = dyadlib.slugs_on(root), channel_desks(root)
     order = {x: n for n, x in enumerate(STATUSES)}
     out = [STYLE]
     for title, kids in (("Dyad units: you talk in their own chat", [u for u in units if u.paired]), ("Solos: you go through the home", [u for u in units if not u.paired])):
-        kids.sort(key=lambda u: (not u.home, order[u.status], u.name))
+        kids.sort(key=lambda u: (not u.home, only is not None and bool(u.topic), order[u.status], u.name))
         if kids:
-            out.append(page.drawer(title, str(len(kids)), "".join(node(u, rows, entries, on, now, desks) for u in kids), True, "top"))
+            out.append(page.drawer(title, str(len(kids)), "".join(node(u, rows, entries, on, now, desks, only is not None and not u.topic) for u in kids), True, "top"))
     out.append(page.drawer("What the statuses mean", "", page.facts([(x, page.esc(SAYS[x])) for x in STATUSES])
                            + '<p class="lead">These read the ledger alone. A unit deep in a long branch can read silent, and work done only in chat reads idle.</p>'))
     return "".join(out)

@@ -41,8 +41,10 @@ cannot check.
   or late mail alone does, and it made one within them; **starved**, every row it has waits on someone else; **idle**,
   no row in flight and no late mail. Each unit also shows the three routes other units have to it: a direct message,
   its inbox, and the channels for another system. The Notice tab holds what the records say about the units together:
-  the solos to look at, late mail and the boxes nobody reads. The home publishes the page from the file, as a private
-  page. It reads the ledger alone, it does not refresh itself, and it holds no `Y`: you answer in chat.
+  the solos to look at, late mail and the boxes nobody reads. Every program unit publishes its own from the file, as a
+  private page: the home's is the whole system, a secretary's its own program, its desks and their rows, made by `dyad
+  project operation --unit <name>` (#46). It reads the ledger alone, it does not refresh itself, and it holds no `Y`:
+  you answer in chat.
 - **Work by project** (steward d-work #45). A row may name its project: another row, by number (`dyad dwork new …
   --project <id>`, changed with `dyad dwork state <id> <state> --project <id>|none` until the row is finished). The page
   then groups Rows, and each unit's open work, by project first, those with something on you at the top, and *Ungrouped*
@@ -139,6 +141,10 @@ row.
    its plain label and its purpose: **Engineering**, *builds and repairs the tools*. To change those words, or to add a
    type of your own (a household's, a hobby's, a trade's), write the lines in `preferences-corpus/UNIT_TYPES.txt`
    (`../rules/naming.md` §5, steward #46). A type gives a unit no authority; your charter row does (§4).
+   **One command says the rest**: `dyad/bin/dyad-python crafts/cabinet/scripts/unit_type.py <type> [--topic <topic>]` prints
+   the unit's charter, held or proposed, its duties, what it reads first, its first commands and a first prompt to paste.
+   It writes nothing. The new session runs it again as its first act, as does any session that takes the unit over.
+   Opening the unit, creating the session and giving the charter stay yours.
    The unit's holder handle (`<hp>`) is the first eight hex characters of the harness session you are about to
    create, so the full name is known only once the session exists.
 2. **Create the session** (a cloud or terminal session of your harness with the repository attached) and **title

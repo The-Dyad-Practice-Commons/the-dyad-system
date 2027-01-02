@@ -94,8 +94,12 @@ Operation Dashboard shows the two before the unit name, which stays: messages, c
   preferences-zone PR, in the same lines: `function: garden`, `domain: garden garden`, `purpose: garden plans the beds and
   keeps the planting dates`. Code reads the two lists as one. An own `domain:` or `purpose:` line stands in place of the
   craft's, so a shipped type is relabelled without editing an installed craft. The form (§1) is never read from it.
+- **The kit.** `duty:` lines say what a unit of that type keeps doing and `read:` lines what it reads first; `*` in place of
+  the type means every program unit. An own line adds to the craft's. `../scripts/unit_type.py <type>` prints them with the
+  charter, when a unit is opened and each time a session takes it over, and writes nothing.
 - **A type gives no authority.** It is words and a name. What a unit may do is its charter alone (`organization.md` §3).
-- The guard warns on a type with no purpose, a line that names no type, and an own type that is not one word `[a-z]+`.
+- The guard warns on a type with no purpose, a line that names no type, a `read:` path that is no file, a type of this craft
+  with no charter to propose, and an own type that is not one word `[a-z]+`.
 
 ## 6. The names history keeps
 A presence file is never deleted or renamed (Rule-16): `cos.md`, `cos-1.md`, `cos-59cec502.md`, `cab-2-8c27a6fd.md`,

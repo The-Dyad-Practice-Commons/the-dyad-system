@@ -541,3 +541,24 @@ one kind, a unit with a board over work of its own, and the craft can say so wit
 
 **Survivor:** §1's bullet, two vocabulary rows, the Guide's §8 and §3, `projectors/project_units.py`.
 Disposition: see the steward ledger, d-work #46.
+
+## Amendment — steward d-work #46, second part (2027-01-02: a type's kit, and every program unit's own page)
+**Claim (the steward operator's prompts, "what does each type declaration do when instantiating a unit? does it configure
+itself a specific way?" and "the Home unit maintains the Dashboard for the complete dyad-system (repo). other secretary
+only maintains their scoped"):** one printed sheet, made from data, is enough for a type to configure a unit, and it gives
+the unit nothing it was not granted.
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| K1 | A charter template row already is the type. | **Confirmed in part** | It holds domain, fence, ceiling and escalations and stays their one source. Duties put there would be copied into the operator's authority table, so they are lines of the type. |
+| K2 | A type is a way to gain authority. | **Refuted, scoped** | The command writes nothing and reads a charter as held from `origin/main` alone. A local edit, a branch, a proposal and another holder's row are each tested as not held. A session that ignores its charter is not stopped by this, nor was it before. |
+| K3 | `origin/main` is as old as the last fetch. | **Survives, scoped** | The sheet names the commit it read. Fetching would write to the checkout. |
+| K4 | A sheet nobody reads configures nothing. | **Survives** | It is read, not enforced. Before it, the same duties were spread over the Guide. |
+| K5 | A solo secretary's page is one nobody opens. | **Survives, scoped** | The home's page shows it already and each update costs tokens. The operator asked it of every program unit. An own line can narrow the duty in words: it adds to the craft's and removes none. |
+| K6 | A cut page reveals something new. | **Refuted, scoped** | It holds a subset of the whole one. Keeping it private is conduct. |
+| K7 | A session on another account cannot update the same page. | **Survives, not tested** | It would make a second. The unit says so and leaves the first. |
+| K8 | The proposed charters suit a software shop. | **Confirmed against them** | An own type gets the narrowest row, `templates/mandate-row.md`. No household type is shipped, since none has been tried. |
+
+**Survivor:** `scripts/unit_type.py`, the kit lines and their warnings, two charter rows and the page clause in the template,
+`templates/mandate-row.md`, §5's bullet, the Guide §2 and §3, the cut Units view, the tests. `VERSION` 0.13.0 → 0.14.0.
+Disposition: see the steward ledger, d-work #46.
