@@ -1,7 +1,7 @@
 # Play-book: channel monitor (the channels craft; d-work #682)
 
 The loop of the unit that holds the watch on a channels repository and is its system's sole sender: a desk opened by
-the cabinet craft's monitor-unit play-book (`dmc:monitor-setup`). Record: `dmc:channel-monitor`. The desk reads, runs
+the core's monitor-unit play-book (`dyad/playbooks/monitor-unit.md`, `dmc:monitor-setup`). Record: `dmc:channel-monitor`. The desk reads, runs
 the guard's checks, classifies and routes to the home's inbox; it posts only the exact bytes a recorded posting `Y`
 names by id and sha256. It never drafts, edits, answers, disposes or acts on what it reads, and it accretes nothing.
 The content rules it reads are self-imposed: nothing moderates a post, and a breach is recorded and reported, never

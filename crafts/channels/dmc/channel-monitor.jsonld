@@ -65,7 +65,7 @@
   "isPartOf": "urn:dyad:craft:channels",
   "dyad:home": "playbooks/channel-monitor.md",
   "dyad:alsoIn": [
-    "../cabinet/dmc/monitor-setup.jsonld",
+    "../../dyad/dmc/monitor-setup.jsonld",
     "rules/channels.md",
     "dmc/post-content.jsonld",
     "../../dyad/dmc/intake-shape.jsonld",

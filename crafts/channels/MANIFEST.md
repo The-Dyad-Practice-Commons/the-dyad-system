@@ -9,7 +9,10 @@ holds the credential shapes the fence refuses (`FAIL_SHAPES`), whose inbox guard
 (`DISPOSITION`), and whose `dyad/scripts/privatecite.py` reads the instance's private list by hash; `posts.py` imports
 each (`dyadlib.load_guard`, `dyadlib.load_module`) rather than restating it. The craft requires the core only.
 
+`dyad-operator>=1.14.0` since steward d-work #50: that core holds the monitor-unit play-book and its record, which the cabinet craft
+held before.
+
 No `seeds:`. The templates describe records of the channels repository, which is no instance path of this system.
 
 name: channels
-requires: dyad-operator>=1.2.0
+requires: dyad-operator>=1.14.0
