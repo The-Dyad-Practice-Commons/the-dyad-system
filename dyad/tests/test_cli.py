@@ -107,6 +107,7 @@ EXAMPLES = {   # one argv per form, each S1 row's own example; every one passes 
     ("record", "set"): ["record", "set", "garden-plot-1", "status=planted", "crop=-x"],
     ("record", "type-from"): ["record", "type-from", "a.toml", "--name", "kite", "--area", "sky"],
     ("record", "reconcile"): ["record", "reconcile"],
+    ("navigator", None): ["navigator", "--port", "8100", "--repo", "../other", "--phone", "--once", "--out", "x.html"],
 }
 MORE = [   # the plan's own positive cases, and flag values that spell a flag
     ["board", "set", "1", "--drop"], ["board", "set", "_cos", "next=-x"],
@@ -125,7 +126,7 @@ PARSERS = {   # the functions of each noun's module that compare argv words with
     "bootstrap": ("script", "bootstrap", ("main",)), "automaton": ("script", "automaton", ("main",)),
     "steps": ("script", "steps", ("main",)), "board": ("guard", "board", ("parse_set", "cli", "cmd_draft", "main")),
     "inbox": ("guard", "inbox", ("parse_post", "cli", "main")), "session": ("guard", "sessions", ("seat_name_report", "main")),
-    "record": ("script", "typed_records", ("main",)), "plan": ("guard", "plans", ("cli", "main")), "dwork": ("script", "trace", ("main",)),
+    "record": ("script", "typed_records", ("main",)), "navigator": ("script", "navigator", ("main",)), "plan": ("guard", "plans", ("cli", "main")), "dwork": ("script", "trace", ("main",)),
 }
 LAND_PARSERS = ("split_argv", "read_batch", "batch", "main")
 FLAG_LITERAL = re.compile(r'''["'](--?[A-Za-z][A-Za-z0-9-]*)["']''')

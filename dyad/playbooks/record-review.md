@@ -16,6 +16,9 @@ fields `id`, `type`, `created` and `source` stay as they are; `updated` and `by`
 comments and the order of your lines. A form that saves through the library (`typed_records.save`) checks before it saves, and
 its saves need no reconcile.
 
+To look at records, and at everything else the repository holds: `dyad navigator` in the clone opens one live page, read only.
+It costs the agent nothing. `git pull` first, for what others landed.
+
 ## Steps
 1. **Reconcile** — `dyad record reconcile`. It fetches `main`, accepts every edit that passes, and lands them in one commit.
    Ten edits or one take the same single step. Nothing new: it says so and lands nothing.

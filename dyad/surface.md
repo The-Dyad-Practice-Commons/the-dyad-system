@@ -97,6 +97,7 @@ next word whole, whatever it spells; a word not shaped like a flag (`-`, `- item
 | `dyad automaton sweep` | `--row <id>`, `--stores` (the whole-store guards only, after each ledger push, #617) | frozen |
 | `dyad steps verify-prs` / `done-record` / `close-landed` / `sync-mirror` | `--land` | frozen |
 | `dyad bootstrap` | `--check` | frozen |
+| `dyad navigator` | `--port <N>`, `--repo <path>` (another clone, whose own surfaces are never run), `--phone` (the home network too, with a key new at each start), `--once`, `--out <file>` (the first page as a file); serves this clone's records as one live page, read only | frozen |
 | `dyad record types` / `list [<type>]` / `new <type> key=value...` / `set <id> key=value...` / `type-from <file>` / `reconcile` | `--area`, `--status`, `--project` (`list` only); `--name`, `--area` (`type-from`, whose draft schema is made from any TOML file); each of the last four lands one records-only commit (steward #53) | frozen |
 
 ## S2 Store formats

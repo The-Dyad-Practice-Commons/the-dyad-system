@@ -115,24 +115,11 @@ def hash_ids(text: str) -> list[str]:
 # ---- the corpus a check reads once
 class Corpus:
     def __init__(self, root: Path, pkg: Path):
-        self.root, self.pkg, self.inst = root, pkg, dyadlib.instance(root)
-        self.rows = {r.id for r in dyadlib.read_rows(root)} if dyadlib.rows_dir(root).is_dir() else set()
-        self.row_files = {r: dyadlib.rows_dir(root) / f"{r}.md" for r in self.rows}
-        self.row_states = {r.id: r.state for r in dyadlib.read_rows(root)} if dyadlib.rows_dir(root).is_dir() else {}
+        self._instance(root, pkg)
         self.rules = dyadlib.rule_files(pkg)
         self.rule_text = {n: p.read_text() for n, p in self.rules.items()}
-        plans = self.inst / "d-work" / "plans"
-        self.plans = sorted((p for p in plans.glob("*.md") if p.stem.isdigit()), key=lambda p: int(p.stem)) if plans.is_dir() else []
-        self.provenance = provenance.records(root)          # Rule-21 property 3: the guard is the parser
         frame = pkg / "CLAUDE.md"
         self.frame_lines = [l.strip() for l in frame.read_text().splitlines() if l.startswith("@")] if frame.exists() else []
-        prefs = root / "preferences-corpus" / "PREFERENCES.md"
-        self.prefs = (dyadlib.table_header(prefs.read_text()), table_rows(prefs.read_text().replace("\\|", "/"))) if prefs.exists() else ([], [])
-        self.host = dyadlib.host_path(root)                 # the host path (preference `host-path`, #175)
-        cl = root / self.host / "CHANGELOG.md"
-        self.changelog = (dyadlib.table_header(cl.read_text()), table_rows(cl.read_text())) if cl.exists() else ([], [])
-        inc = self.inst / "audits" / "INCIDENTS.md"
-        self.incidents = (dyadlib.table_header(inc.read_text()), table_rows(inc.read_text())) if inc.exists() else ([], [])
         ops = ops_scripts.ops_dir(root) if ops_scripts else None
         self.ops = {p: p.read_text(errors="ignore") for p in sorted(ops.glob("*.sh"))} if ops and ops.is_dir() else {}
         recs = []
@@ -143,8 +130,6 @@ class Corpus:
         self.records = {p: p.read_text(errors="ignore") for p in recs}
         self.package_records = {p for p in recs if p.parent.name == "rules" or p.parent == pkg / "falsification"}   # historical provenance, never resolved against this instance's rows (#177, #381)
         self.craft_rules = {p: p.read_text(errors="ignore") for p in dyadlib.craft_glob("rules/*.md", pkg)}   # a Tended craft's own rule text (#177); never `workstation-corpus/rules/` (the host's, genuinely instance-side)
-        self.runbooks = {n: runbook_core.parse(p) for n, p in runbook_core.all_runbooks(root).items()}   # {instance: [Command]}: core run-books (#165) + instance ones, no craft needed (#213 d-work #46)
-        self.events = events.all_events(root) if events else {}                                              # {instance: [event dict]}
         pk = pkg / "scripts" / "package.py"
         self.registry = dict(getattr(load_module(pk, f"dyad_registry_{abs(hash(str(pk)))}"), "PROJECTORS", {})) if pk.exists() else {}
         self.generated = generated_patterns(pkg)
@@ -153,12 +138,32 @@ class Corpus:
         self.installed_crafts = installed_crafts(pkg)               # the unit of presence is the craft, not the tree (#167)
         reg = crafts / "REGISTRY.md"                                # craft.REGISTRY, relative to the repo root
         self.craft_registry = set(craft_cli.registry_rows(crafts.parent)) if reg.exists() else None   # None: this install has no craft registry
-        self._commits: dict[str, bool] | None = None
         try:
             import package
             self._generated_match = package.generated_matches
         except Exception:  # package.py outside a git repo: whole-token match only
             self._generated_match = lambda rel, pats: next((g for g in pats if fnmatch.fnmatch(rel, g)), None)
+
+    def _instance(self, root: Path, pkg: Path, rows: dict | None = None) -> None:
+        """The part read from the instance's own stores, which needs nothing of the package."""
+        self.root, self.pkg, self.inst = root, pkg, dyadlib.instance(root)
+        self.row_data = rows if rows is not None else {r.id: r for r in dyadlib.read_rows(root)} if dyadlib.rows_dir(root).is_dir() else {}
+        self.rows = set(self.row_data)
+        self.row_files = {r: dyadlib.rows_dir(root) / f"{r}.md" for r in self.rows}
+        self.row_states = {r: x.state for r, x in self.row_data.items()}
+        plans = self.inst / "d-work" / "plans"
+        self.plans = sorted((p for p in plans.glob("*.md") if p.stem.isdigit()), key=lambda p: int(p.stem)) if plans.is_dir() else []
+        self.provenance = provenance.records(root)          # Rule-21 property 3: the guard is the parser
+        prefs = root / "preferences-corpus" / "PREFERENCES.md"
+        self.prefs = (dyadlib.table_header(prefs.read_text()), table_rows(prefs.read_text().replace("\\|", "/"))) if prefs.exists() else ([], [])
+        self.host = dyadlib.host_path(root)                 # the host path (preference `host-path`, #175)
+        cl = root / self.host / "CHANGELOG.md"
+        self.changelog = (dyadlib.table_header(cl.read_text()), table_rows(cl.read_text())) if cl.exists() else ([], [])
+        inc = self.inst / "audits" / "INCIDENTS.md"
+        self.incidents = (dyadlib.table_header(inc.read_text()), table_rows(inc.read_text())) if inc.exists() else ([], [])
+        self.runbooks = {n: runbook_core.parse(p) for n, p in runbook_core.all_runbooks(root).items()}   # {instance: [Command]}: core run-books (#165) + instance ones, no craft needed (#213 d-work #46)
+        self.events = events.all_events(root) if events else {}                                              # {instance: [event dict]}
+        self._commits: dict[str, bool] | None = None
 
     def rel(self, p: Path) -> str:
         return str(p.relative_to(self.root)) if p.is_relative_to(self.root) else str(p)
@@ -214,19 +219,35 @@ class Corpus:
             return not any(self.events.values())
         return False
 
+class InstanceCorpus(Corpus):
+    """The instance's own stores alone, for a reader of its records (the Navigator): no file of the clone's package is run, and of
+    its Rules only the numbers are read. The kinds whose source is one of its own records read from it."""
+    def __init__(self, root: Path, rows: dict | None = None):
+        """`rows`: the rows the reader could parse, by id, where one broken file must not hide the others."""
+        self._instance(root, root / "dyad", rows)
+        self.rules = dyadlib.rule_files(self.pkg) if (self.pkg / "rules").is_dir() else {}
+        self.records = {p: p.read_text(errors="ignore") for d in ("falsification", "audits") if (self.inst / d).is_dir() for p in sorted((self.inst / d).glob("*.md"))}
+        self.package_records: set[Path] = set()
+        self.installed_crafts, self.craft_registry = installed_crafts(self.pkg), None
+
+    def rel(self, p: Path) -> str:
+        """`Corpus.rel` by text alone: a large instance asks it once for each of its files."""
+        s, top = str(p), f"{self.root}/"
+        return s.removeprefix(top)
+
 # ---- extractors: each returns [(where, token)]
 def rows_refs(c: Corpus):
-    return [(f"{c.rel(c.row_files[r])} refs", t) for r in sorted(c.rows) for t in hash_ids(dyadlib.parse_row_file(c.row_files[r].read_text()).refs)]
+    return [(f"{c.rel(c.row_files[r])} refs", t) for r in sorted(c.rows) for t in hash_ids(c.row_data[r].refs)]
 
 def rows_project(c: Corpus):
     """A row's `project` (steward d-work #45); a value that is no number is the row guard's to fail."""
     return [(f"{c.rel(c.row_files[r])} project", str(p)) for r in sorted(c.rows)
-            if (p := dyadlib.project_of(dyadlib.parse_row_file(c.row_files[r].read_text()))) is not None]
+            if (p := dyadlib.project_of(c.row_data[r])) is not None]
 
 def rule_tokens(c: Corpus):
     out = []
     for r in sorted(c.rows):
-        out += [(f"{c.rel(c.row_files[r])} refs", n) for n in _RULE.findall(dyadlib.parse_row_file(c.row_files[r].read_text()).refs)]
+        out += [(f"{c.rel(c.row_files[r])} refs", n) for n in _RULE.findall(c.row_data[r].refs)]
     return out
 
 def crafts_refs(c: Corpus):
@@ -239,14 +260,14 @@ def crafts_refs(c: Corpus):
     known = c.installed_crafts | (c.craft_registry or set())
     out = []
     for r in sorted(c.rows):
-        refs = dyadlib.parse_row_file(c.row_files[r].read_text()).refs
+        refs = c.row_data[r].refs
         out += [(f"{c.rel(c.row_files[r])} refs", t) for t in refs.split() if t in known and _CRAFT_NAME.fullmatch(t)]
     return out
 
 def pr_tokens(c: Corpus):
     out = []
     for r in sorted(c.rows):
-        row = dyadlib.parse_row_file(c.row_files[r].read_text())
+        row = c.row_data[r]
         out += [(f"{c.rel(c.row_files[r])} disposed", n) for n in _MERGE.findall(row.disposed)]
         out += [(f"{c.rel(c.row_files[r])} refs", n) for seg in row.refs.split(";") if seg.strip().startswith("PR") for n in _HASH.findall(seg)]
     return out
@@ -256,6 +277,42 @@ def plan_id(c: Corpus):
 
 def provenance_id(c: Corpus):
     return [(c.rel(p), p.stem) for p in c.provenance]
+
+def trace_id(c: Corpus):
+    return [(c.rel(p), p.stem) for p in dyadlib.load_guard("agent", "traces").traces(c.root) if p.stem.isdigit()]
+
+def board_id(c: Corpus):
+    return [(c.rel(p), p.stem) for p in dyadlib.load_guard("agent", "board").entries(c.root) if p.stem.isdigit()]
+
+def message_row(c: Corpus):
+    """Each message's `row`, read from the lines before its `body`, which is free text and may be long."""
+    m = dyadlib.load_guard("agent", "inbox")
+    got = ((p, m.board().parse(p.read_text(errors="replace").partition("\nbody:")[0])[0].get("row", "").lstrip("#")) for p in sorted(m.store(c.root).glob("*/*.md")))
+    return [(f"{c.rel(p)} row", r) for p, r in got if r.isdigit()]
+
+def decision_rows(c: Corpus):
+    """The row a decision file is named by, and each ruling's own where it is another."""
+    d = dyadlib.load_guard("agent", "decision_log")
+    log = d.read(c.root)
+    return [(c.rel(d.store(c.root) / f"{n}.md"), str(t)) for n in sorted(log) for t in dict.fromkeys([n, *(x.get("row", n) for x in log[n])])]
+
+def decision_records(c: Corpus):
+    d = dyadlib.load_guard("agent", "decision_log")
+    return [(f"{c.rel(d.store(c.root) / f'{n}.md')} {x.get('case', '')} record", str(x["record"])) for n, xs in sorted(d.read(c.root).items()) for x in xs if x.get("record")]
+
+def _typed_links(c: Corpus):
+    """(where, target) for each value of a typed record that names another thing: `#<n>` a row, anything else a record's id.
+    `where` opens with `<type>/<id>`, the record's place in its store."""
+    lib = dyadlib.load_guard("agent", "typed_records").lib
+    types, records, _ = lib.load(c.root)
+    return [(f"{c.rel(lib.store(c.root) / r.type / r.id)} {name}", str(t)) for r in records.values() for name, _ in types[r.type].links if name in r.fields
+            for v in [r.fields[name]] for t in (v if isinstance(v, list) else [v])]
+
+def typed_rows(c: Corpus):
+    return [(w, t[1:]) for w, t in _typed_links(c) if t.startswith("#")]
+
+def typed_records(c: Corpus):
+    return [(w, t) for w, t in _typed_links(c) if not t.startswith("#")]
 
 def base_commit(c: Corpus):
     """Rule-15 phase 2 re-plans a still-active row when `main` has moved past a touched file; once
@@ -453,18 +510,18 @@ REFERENCES = [
     ("craft_rule.text->provenance","craft_rule", "text",          craft_rule_ledger, "row",        "world"),
     ("bundle.component->craft",   "bundle",     "component",     None,              "craft",      "guard:infra/bundle.py"),
     ("provenance.legacy->row",    "provenance", "provenance_legacy.local.txt", None, "row",        "guard:agent/provenance.py"),   # #191
-    ("trace.id->row",             "trace",      "<id>",          None,              "row",        "guard:agent/traces.py"),       # #227
+    ("trace.id->row",             "trace",      "<id>",          trace_id,              "row",        "guard:agent/traces.py"),       # #227
     ("dmc.home->file",            "dmc",        "dyad:home",     None,              "file",       "guard:agent/dmc.py"),          # plan #507
     ("dmc.also_in->file",         "dmc",        "dyad:alsoIn",   None,              "file",       "guard:agent/dmc.py"),          # plan #507
     ("dmc.implementation->file",  "dmc",        "dyad:implementation", None,        "file",       "guard:agent/dmc.py"),          # plan #507
     ("merge.parent->row",         "merge",      "second parent", None,              "row",        "guard:agent/merges.py"),       # #541: a merge executes a row's Y done
-    ("board.id->row",             "board",      "<id>",          None,              "row",        "guard:agent/board.py"),        # #535: an entry orchestrates a row
-    ("message.row->row",          "message",    "row",           None,              "row",        "guard:agent/inbox.py"),        # #536: a message is about a row
-    ("decision.row->row",         "decision",   "row",           None,              "row",        "guard:agent/decision_log.py"), # #644: a ruling's covering row, and its file's
-    ("decision.record->dmc",      "decision",   "record",        None,              "dmc",        "guard:agent/decision_log.py"), # #644: the record it applies
+    ("board.id->row",             "board",      "<id>",          board_id,              "row",        "guard:agent/board.py"),        # #535: an entry orchestrates a row
+    ("message.row->row",          "message",    "row",           message_row,              "row",        "guard:agent/inbox.py"),        # #536: a message is about a row
+    ("decision.row->row",         "decision",   "row",           decision_rows,              "row",        "guard:agent/decision_log.py"), # #644: a ruling's covering row, and its file's
+    ("decision.record->dmc",      "decision",   "record",        decision_records,              "dmc",        "guard:agent/decision_log.py"), # #644: the record it applies
     ("row.project->row",          "row",        "project",       rows_project,      "row",        row_exists),                    # steward #45: the row that is its project
-    ("typed_record.refs->row",    "typed_record", "project, refs", None,            "row",        "guard:agent/typed_records.py"),   # steward #53
-    ("typed_record.link->typed_record", "typed_record", "project, refs, link", None, "typed_record", "guard:agent/typed_records.py"),   # steward #53
+    ("typed_record.refs->row",    "typed_record", "project, refs", typed_rows,            "row",        "guard:agent/typed_records.py"),   # steward #53
+    ("typed_record.link->typed_record", "typed_record", "project, refs, link", typed_records, "typed_record", "guard:agent/typed_records.py"),   # steward #53
 ]
 
 def craft_references_contrib(pkg: Path = dyadlib.PKG) -> list[tuple[str, tuple]]:

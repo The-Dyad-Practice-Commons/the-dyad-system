@@ -8,6 +8,9 @@ A projector offers a view by two names, discovered with no list here:
   VIEW = (<key>, <tab title>, <rank>)      a one-line literal; tabs are ordered by rank, then key
   view(root, now) -> str                   the tab's HTML, every record value escaped (`esc`); "" shows no tab
   view(root, now, only=None) -> str        a view that can be cut to one unit: `only`, the unit names it then shows (#46)
+Such a file is a **surface**, and a system may hold its own, `<instance>/surfaces/<key>.py`: one of a shipped key is drawn in its
+place, and a surface of the system's own that fails shows its error and then the shipped one. It is code, so it reaches
+`main` by a pull request, and one of another system's repository is never run.
 Every view is built of one piece, `drawer`: a line that says what is inside, and the inside. `parts` cuts a view into sub-tabs (#48). Anchors are shared: `unit-<name>` and `row-<id>` (`link`); a link whose target no view drew becomes plain text.
 
 `now` is the newest commit's time, never the clock, so one corpus state gives one page byte for byte; the browser alone
@@ -30,8 +33,8 @@ session's own git access cannot read is not read. Every page names its repositor
 import sys
 if sys.version_info < (3, 12):
     sys.exit("project_operation.py: Python 3.12+ required")
-import contextlib, datetime, hashlib, html, inspect, os, re, signal, subprocess, tempfile
-from dataclasses import dataclass
+import ast, contextlib, datetime, hashlib, html, inspect, os, re, signal, subprocess, tempfile
+from dataclasses import dataclass, replace
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dyadlib
@@ -178,20 +181,26 @@ def parts(name: str, got: list[tuple[str, str, str]]) -> str:
             + "".join(f'<div class="part" id="{at(k)}" role="tabpanel" aria-labelledby="tab-{at(k)}">{body}</div>' for k, _, body in got) + "</div>")
 
 
-def row_drawer(i: int, rows: dict, f: dict[str, str], on: bool, now: datetime.datetime, home: bool = False, name: str = "") -> str:
-    """Row `i` as a drawer, its question first. Every view shows a row through this; only Rows passes `home`, which
-    makes its copy the one `row-<id>` links open. `name`: the closed line's words in place of the row's label and title."""
+def row_facts(i: int, rows: dict, f: dict[str, str], on: bool, now: datetime.datetime) -> tuple[str, str]:
+    """(row `i`'s facts, its question first; its phase or state and its age in a few words)."""
     b, r = board(), rows[i]
     pid = dyadlib.project_of(r)
     phase, q = b.phase_name(f) or "", f.get("question", "").splitlines()
     age = b.age(f["since"], now) if f.get("since") else ""
-    body = facts([("question", esc(q[-1]) if q else "none asked" if f else ""), ("state", esc(r.state)), ("phase", esc(phase)),
+    return facts([("question", esc(q[-1]) if q else "none asked" if f else ""), ("state", esc(r.state)), ("phase", esc(phase)),
                   ("owner", "; ".join(link("unit-" + o, o) for o in b.owners(f))), ("waits on", wait_html(f)),
                   ("since", esc(f"{f['since'][:10]}, {age}") if age else ""), ("next act", esc((f.get("next") or "").split("\n")[0])),
                   ("opened", esc(r.opened)), ("refs", refs_html(r.refs, rows) or "none")]
-                 + ([("project", link(f"row-{pid}", dyadlib.row_label(pid, rows, on)))] if pid is not None else []))
-    hint = f'{"" if name else esc(r.title) + " "}<small>{esc(" · ".join(x for x in (phase or r.state, age) if x))}</small>'
-    return drawer(esc(name or dyadlib.row_label(i, rows, on)), hint, body, id=f"row-{i}" if home else "")
+                 + ([("project", link(f"row-{pid}", dyadlib.row_label(pid, rows, on)))] if pid is not None else [])), " · ".join(x for x in (phase or r.state, age) if x)
+
+
+def row_drawer(i: int, rows: dict, f: dict[str, str], on: bool, now: datetime.datetime, home: bool = False, name: str = "") -> str:
+    """Row `i` as a drawer, its question first. Every view shows a row through this; only Rows passes `home`, which
+    makes its copy the one `row-<id>` links open. `name`: the closed line's words in place of the row's label and title. Its
+    class `r<id>` names the row in every copy, which the Navigator reads (`navigator.Clone.wired`)."""
+    body, short = row_facts(i, rows, f, on, now)
+    hint = f'{"" if name else esc(rows[i].title) + " "}<small>{esc(short)}</small>'
+    return drawer(esc(name or dyadlib.row_label(i, rows, on)), hint, body, cls=f"r{i}", id=f"row-{i}" if home else "")
 
 
 def projects(items: list[tuple[int, str]], rows: dict, entries: dict, on: bool, now: datetime.datetime, words: dict[str, str],
@@ -234,6 +243,64 @@ def view_modules(pkg: Path = dyadlib.PKG) -> list:
     mods = [dyadlib.load_module(p, f"dyad_view_{dyadlib.projector_craft(p, pkg).replace('-', '_')}_{p.stem}")
             for p in dyadlib.projector_files(pkg) if VIEW_LINE.search(p.read_text())]
     return sorted(mods, key=lambda m: (m.VIEW[2], m.VIEW[0]))
+
+
+@dataclass(frozen=True)
+class Surface:
+    key: str
+    title: str
+    rank: int
+    view: object                     # its function, None when the file could not be loaded
+    own: bool = False                # the system's own, not shipped
+    wrong: str = ""                  # why it could not be loaded
+    source: str = ""                 # the text of the file it is in
+    shipped: "Surface | None" = None  # the one it stands in the place of
+
+
+def own_surface(p: Path) -> Surface:
+    """A system's own surface, loaded from the text that is on disk now: a changed file is read again without a restart."""
+    text = p.read_text(errors="replace")
+    m = VIEW_LINE.search(text)
+    key, title, rank = ast.literal_eval(m[0].removeprefix("VIEW = ")) if m else (p.stem, p.stem, 95)
+    name = f"dyad_surface_{p.stem}_{hashlib.sha256((str(p) + text).encode()).hexdigest()[:16]}"
+    try:
+        if not m:
+            raise RuntimeError('it has no line `VIEW = ("<key>", "<tab title>", <rank>)`')
+        if key != p.stem:
+            raise RuntimeError(f"its key is {key!r} and its file is {p.name}; the two are one name")
+        return Surface(key, title, rank, dyadlib.load_module(p, name).view, True, source=text)
+    except (Exception, SystemExit) as e:
+        return Surface(p.stem, title, rank, None, True, f"{type(e).__name__}: {e}", text)
+
+
+def surfaces(root: Path, own: bool = True, pkg: Path = dyadlib.PKG) -> list[Surface]:
+    """Every surface by rank then key: the shipped ones, the core's and each craft's, and with `own` the system's in
+    `<instance>/surfaces/`, each in the place of the shipped one of its key."""
+    got = {}
+    for m in view_modules(pkg):
+        src = Path(getattr(m, "__file__", None) or os.devnull).read_text()
+        got[m.VIEW[0]] = Surface(*m.VIEW, m.view, source=src)
+    d = dyadlib.instance(root) / "surfaces"
+    for p in sorted(d.glob("[a-z]*.py")) if own and d.is_dir() else []:
+        s = own_surface(p)
+        got[s.key] = replace(s, shipped=got.get(s.key))
+    return sorted(got.values(), key=lambda s: (s.rank, s.key))
+
+
+def draw(s: Surface, root: Path, now: datetime.datetime, **more) -> tuple[str, str]:
+    """(one surface's HTML, why it failed or ""). One that fails is named in its own place, with the shipped one under it: it
+    never takes the page, and never fails unseen."""
+    wrong = s.wrong
+    if not wrong:
+        try:
+            body = s.view(root, now, **more)
+            if not isinstance(body, str):
+                raise TypeError("view() returned no text")
+            return body, ""
+        except (Exception, SystemExit) as e:
+            wrong = f"{type(e).__name__}: {e}"
+    under = draw(s.shipped, root, now)[0] if s.shipped and not more else ""
+    return f'<p class="failed"><b>This view could not be read.</b> {esc(wrong)}{" The shipped one is shown below." if under else ""}</p>{under}', wrong
 
 
 CSS = """
@@ -441,16 +508,14 @@ def build(root: Path, pkg: Path = dyadlib.PKG, of: Target | None = None, scope: 
     """(page, one line per view, the keys that failed). `of`: what `root` is a copy of, else `root` names itself. `scope`
     and `only`, of `unit_names`, cut the page to one unit."""
     now, views, lines, failed = as_of(root), [], [], []
-    for m in view_modules(pkg):
-        key, title, _ = m.VIEW
-        if only is not None and "only" not in inspect.signature(m.view).parameters:
+    for s in surfaces(root, of is None, pkg):        # never a surface of another system's repository
+        key, title = s.key, s.title
+        if only is not None and s.view and "only" not in inspect.signature(s.view).parameters:
             lines.append(f"skip [project] operation view {key}: it cannot be cut to one unit")
             continue
-        try:
-            body = m.view(root, now) if only is None else m.view(root, now, only=only)
-        except Exception as e:                       # one craft's view never takes the page, and never fails unseen
+        body, wrong = draw(s, root, now, **({} if only is None else {"only": only}))
+        if wrong:
             failed.append(key)
-            body = f'<p class="failed"><b>This view could not be read.</b> {esc(type(e).__name__)}: {esc(e)}</p>'
         if not body:
             continue                                 # a view with nothing to show has no tab (steward #43)
         views.append((key, title, body))
