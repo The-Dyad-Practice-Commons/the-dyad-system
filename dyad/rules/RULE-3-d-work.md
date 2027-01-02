@@ -383,9 +383,10 @@ slug is presentation: a question binds the rows it names by their numbers, and e
   row's row slug from its title when the row opens (`dwork new --slug`, which refuses a row without one under
   `dwork-slug: on`): 2–3 tags, a defined term in its own case (`intent-Y`); it is never changed, and a terminal row
   never gains one.
-- **Ledger-only commits** (nothing outside `agent-corpus/d-work/`) and **events-only commits** (nothing outside
-  `<runbooks>/events/`, `DYAD_RUNBOOKS`, Rule-19 property 1, holding events of read-only run-book commands) are clerical
-  and go directly to `main` without a PR. One commit stays one zone (Rule-1), so a commit touching both is **neither**
+- **Ledger-only commits** (nothing outside `agent-corpus/d-work/`), **events-only commits** (nothing outside
+  `<runbooks>/events/`, `DYAD_RUNBOOKS`, Rule-19 property 1, holding events of read-only run-book commands) and
+  **records-only commits** (typed records under `<instance>/records/`, each an ordinary file, no schema among them but a draft; Rule-16
+  Store) are clerical and go directly to `main` without a PR. One commit stays one zone (Rule-1), so a commit touching both is **neither**
   and goes by PR, as a commit that **touches anything else** does. Monitoring is no d-work: a standing read-only check
   authorizes nothing and never completes, so it opens no row (#438). Its writes are its events and, for the automaton
   sweep (Rule-14 property 3), one notice to the home's inbox for what is new or failing (#564, #617).
@@ -408,7 +409,7 @@ slug is presentation: a question binds the rows it names by their numbers, and e
   corroboration, `dyad check --corroborate` in `.github/workflows/dyad-package.yml`, step `rule-3 fence (push range)`
   (Rule-14 property 3; #168). A guard change is an agent-zone PR, a wrapper change an infra-zone PR, each citing a
   Rule-3 d-work. Rule-2 cites `rows.py` by name and does not own it.
-- **The main fence** admits a direct commit to `main` that is ledger-only or events-only and fails every direct commit
+- **The main fence** admits a direct commit to `main` that is ledger-only, events-only or records-only and fails every direct commit
   of another class, read commit by commit with rename detection off. On a direct commit, on each commit of a ledger-only
   branch and in a merge commit against each parent, it keeps the Done order: no commit both records a `Y done` naming a
   merge and sets `done` (`rows.done_order_problems`); the commit setting `done` finds a `Y done` already on the row and
@@ -425,7 +426,7 @@ slug is presentation: a question binds the rows it names by their numbers, and e
   `traces_preview_legacy.local.txt` does not name (#592).
 - **The plan gate** runs before a push over `origin/main..HEAD`, commit messages as body, and judges every range that
   claims a d-work. A range whose every non-merge commit, read commit by commit with rename detection off, is ledger-only
-  (`prs.ledger_only`, #191) or events-only (`dyadlib.events_only`, #438) claims none, and the gate skips it; a range
+  (`prs.ledger_only`, #191), events-only (`dyadlib.events_only`, #438) or records-only (`dyadlib.records_only`, steward #53) claims none, and the gate skips it; a range
   mixing the two claims one and is gated. It skips, third, a range whose base holds no d-work store at all
   (`dyadlib.read_rows` yields none): no citation can resolve against a ledger that is not there, so the gate warns and
   judges nothing — the reference distribution, which ships no instance by design, and a fresh install before its first
@@ -574,6 +575,8 @@ PR 2): the order inside each outcome was the order asked, which nothing the oper
 `Y` binds, Plan and Batch disposition gain the mandate preference `plan-mandate`, staging and the
 urgency tier 2027-01-01 (steward d-work #43); see
 `../falsification/rules/rule-3-d-work.md`, amendment steward #43. Ledger cites the Guide in the core 2027-01-02 (steward d-work #50); see
-`../falsification/rules/rule-11-distribution-structure.md`, amendment steward #50.
+`../falsification/rules/rule-11-distribution-structure.md`, amendment steward #50. Ledger
+and Mechanisms gain the records-only commit 2027-01-02 (steward d-work #53): the operator edits typed records in the repository
+itself, and the fence failed every such commit; see `../falsification/rules/rule-3-d-work.md`, amendment steward #53.
 
 Set: System Requirements.

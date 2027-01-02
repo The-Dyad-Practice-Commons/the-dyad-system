@@ -10,6 +10,11 @@
 - A change writes the changed lines alone: comments, order, spacing and line ends stay, byte for byte.
 - `new` and `set`: ids past every branch's, moves, values read by their kind, untrusted values never shown, nothing written on
   a refusal.
+- `reconcile`: what the operator changed by other commits is accepted and stamped, landed once, and nothing the second time;
+  a failure, a deletion, a changed id or type stays as written and waits; the mark moves only when nothing is left; a
+  missing mark, a rewritten history and a shallow clone are said.
+- `save`: one commit by the operator in the clone; an older version is refused with what changed and the caller's values;
+  hostile input saves nothing broken.
 Every test that writes is skipped, with the install line as its reason, where pydantic or tomlkit is not installed."""
 import contextlib, datetime, io, os, shutil, subprocess, sys, tempfile, unittest, unittest.mock
 from pathlib import Path
@@ -129,7 +134,7 @@ class TypeTests(Base):
         if not lib.lacking():
             self.assertIn("garden-plot-2: `soil` is not one of its choices", " ".join(breaks(fields={**f, "soil": {**f["soil"], "choices": ["clay", "loam"]}})))
             got = self.run_cli("set", "garden-plot", "start=planted")
-            self.assertEqual(got[0], 0, got)
+            self.assertEqual(got[0], 1); self.assertIn("by a pull request", got[2])
     @NEEDS
     def test_a_draft_from_a_toml_file(self):
         f = self.root / "kites-2.toml"; f.write_text('title = "x"\nSpan = 3\nred = true\nflown = 2027-01-01\nnotes = "a\\nb"\nwho = ["a"]\nat = 2027-01-01T10:00:00\n[more]\na = 1\n'); self.commit()
@@ -243,6 +248,7 @@ class WriteTests(Base):
         rc, _, err = self.run_cli("new", "garden-plot", *self.GIVEN, "refs=#3", "watered=no", "tools=spade, rake"); self.assertEqual((rc, err), (0, ""))
         p = self.file(); self.assertEqual(p.read_text(), 'id = "garden-plot-1"\ntype = "garden-plot"\ntitle = "Bed: one #1"\nstatus = "empty"\narea = "garden"\ncreated = 2027-01-02\nupdated = 2027-01-02\nby = "agent"\n'
                                                          'source = "prompt #3"\nrefs = ["#3"]\nsoil = "clay"\nwatered = false\ntools = ["spade", "rake"]\n')
+        self.assertTrue(dyadlib.records_commit(self.root, "HEAD")); self.assertIn("Dyad-Records: new", git(self.root, "log", "-1", "--format=%B"))
         p.write_text("# my note\n" + p.read_text()); self.commit("records: by hand\n\nDyad-Records: set")
         self.assertEqual(self.run_cli("set", "garden-plot-1", "status=planted", "crop=beans", "sown=2027-01-01", "refs=", "size=3")[0], 0)
         t = p.read_text(); self.assertTrue(t.startswith("# my note\n")); self.assertIn('status = "planted"', t); self.assertIn("sown = 2027-01-01\n", t); self.assertNotIn("refs", t)
@@ -264,6 +270,137 @@ class WriteTests(Base):
     def test_the_commands_answer_a_wrong_call(self):
         for a, say in (((), "usage: dyad record types"), (("bogus",), "usage:"), (("new", "garden-plot"), "usage: dyad record new"), (("list", "--area"), "--area takes a value"), (("set", "garden-plot-1", "crop"), "no `key=value`")):
             rc, _, err = self.run_cli(*a); self.assertEqual(rc, 1); self.assertIn(say, err)
+
+
+class Beds(Base):
+    def setUp(self):
+        super().setUp()
+        for n in (1, 2, 3):
+            self.plot(n, title=f'"Bed {n}"')
+        self.commit("records: three\n\nDyad-Records: new")
+    def edit(self, n, *swaps, words="Update garden-plot (by hand)"):
+        t = self.file(n).read_text()
+        for a, b in swaps:
+            self.assertIn(a, t); t = t.replace(a, b)
+        self.file(n).write_text(t); return self.commit(words)
+    def waiting(self):
+        return {Path(p).stem: v.said for p, v in lib.pending(self.root).waiting.items()}
+
+
+class PendingTests(Beds):
+    """What waits is read with no package installed."""
+    def test_a_deletion_or_a_changed_making_is_told_and_never_undone(self):
+        self.file(1).unlink(); self.commit(); self.edit(2, ("garden-plot-2", "garden-plot-9")); self.edit(3, ("created = 2027-01-02", "created = 2020-01-01"))
+        head, got = self.head(), self.waiting()
+        self.assertIn("was deleted or renamed", got["garden-plot-1"]); self.assertIn("`id` and `type` differ", got["garden-plot-2"]); self.assertIn("`created` changed", got["garden-plot-3"])
+        self.assertEqual(self.run_cli("reconcile")[0], 1); self.assertEqual(self.head(), head); self.assertFalse(self.file(1).exists())
+        git(self.root, "mv", str(self.file(3)), str(self.file(3).with_name("bed.toml"))); self.commit(); got = self.waiting()
+        self.assertIn("deleted or renamed", got["garden-plot-3"]); self.assertIn("differ", got["bed"])
+        git(self.root, "checkout", "-q", f"{head}~3", "--", str(self.file(1))); self.commit(); self.assertNotIn("garden-plot-1", self.waiting())   # put back as it was: nothing waits
+    def test_a_status_move_is_read_through_the_saves(self):
+        self.edit(1, ('"empty"', '"resting"')); self.assertIn("cannot move from empty to resting", self.waiting()["garden-plot-1"])
+        self.edit(2, ('"empty"', '"planted"'), ('soil = "clay"', 'soil = "clay"\ncrop = "beans"\nsown = 2027-01-01')); self.edit(2, ('"planted"', '"resting"')); self.assertNotIn("cannot", self.waiting().get("garden-plot-2", ""))
+    def test_one_broken_file_is_not_its_neighbours_problem(self):
+        self.edit(2, ('soil = "clay"', 'soil = "clay"\nbeside = "garden-plot-1"'), words="x\n\nDyad-Records: set"); self.file(1).write_text("broken"); self.commit(); check = lambda: [w for w, _ in lib.check_store(self.root, lib.pending(self.root).waiting) if w]
+        self.assertEqual(check(), ["garden-plot/garden-plot-1.toml"]); self.file(1).unlink(); self.commit(); self.assertEqual(check(), [])
+    def test_a_document_is_its_records_edit(self):
+        self.edit(1, ('soil = "clay"', 'soil = "clay"\nhistory = "garden-plot-1-a.md"')); self.assertIn("a file that is not there", self.waiting()["garden-plot-1"])
+        doc = self.put("garden-plot/garden-plot-1-a.md", "one"); self.commit("x\n\nDyad-Records: set"); self.assertEqual(self.waiting(), {})
+        doc.write_text("password: hunter2"); self.commit(); self.assertIn("names holds a password", self.waiting()["garden-plot-1"]); doc.write_text("one"); self.commit(); self.assertEqual(self.waiting(), {})
+
+
+@NEEDS
+class ReconcileTests(Beds):
+    def test_what_the_library_wrote_waits_for_nothing(self):
+        self.assertEqual(self.waiting(), {}); head = self.head()
+        self.assertEqual(self.run_cli("reconcile")[:2], (0, "nothing to reconcile\n")); self.assertEqual(self.head(), head); self.assertIsNone(lib.resume_line(self.root))
+    def test_a_batch_lands_once_and_a_failure_stays(self):
+        self.edit(1, ('title = "Bed 1"', "title = 'Bed one'   # mine"), ('soil = "clay"', 'soil = "loam"\nwatered = true')); self.edit(2, ('"clay"', '"mud"')); self.edit(3, ('id =', '# a note\nid ='), ('area = "garden"', 'area = "yard"'))
+        self.assertEqual(set(self.waiting()), {"garden-plot-1", "garden-plot-2", "garden-plot-3"})
+        self.assertIn("3 edit(s) not yet reconciled, 1 of them not acceptable as written (garden-plot/garden-plot-2.toml)", lib.resume_line(self.root))
+        self.assertIn("garden-plot-2 [empty] garden: Bed 2 (not yet reconciled)", self.run_cli("list")[1])
+        bad, head, mine = self.file(2).read_bytes(), self.head(), self.file(1).read_text()
+        rc, out, _ = self.run_cli("reconcile")
+        self.assertEqual(rc, 1); self.assertIn("accepted: garden-plot/garden-plot-1.toml: title, soil, watered", out); self.assertIn("accepted: garden-plot/garden-plot-3.toml: area", out)
+        self.assertIn("not reconciled: garden-plot/garden-plot-2.toml: `soil` is not one of its choices (clay, loam, sand)", out)
+        self.assertEqual(git(self.root, "rev-list", "--count", f"{head}..HEAD"), "1"); self.assertTrue(dyadlib.records_commit(self.root, "HEAD")); self.assertEqual(self.file(2).read_bytes(), bad)
+        day = git(self.root, "log", "-1", "--format=%cd", "--date=format-local:%Y-%m-%d", head)
+        self.assertEqual(self.file(1).read_text(), mine.replace(f"updated = {TODAY}", f"updated = {day}").replace('"agent"', '"operator"'))        # two lines, and the comment stays
+        self.assertFalse((self.root / INST / "records" / dyadlib.RECORDS_MARK).exists())              # something is left: no mark
+        head = self.head(); self.assertEqual(self.run_cli("reconcile")[0], 1); self.assertEqual((self.head(), set(self.waiting())), (head, {"garden-plot-2"}))
+        self.assertIn("run `dyad record reconcile` first", self.run_cli("set", "garden-plot-2", "soil=clay")[2])
+        fixed = self.edit(2, ("mud", "sand")); self.assertEqual(self.run_cli("reconcile")[0], 0)
+        self.assertEqual(lib.mark_of(self.root, "HEAD"), fixed); self.assertEqual(self.waiting(), {}); self.assertEqual(self.bad(), "")
+        self.edit(1, ('"garden"', '"shed"')); self.assertEqual(list(self.waiting()), ["garden-plot-1"]); self.assertEqual(lib.pending(self.root).note, "")
+    def test_an_untrusted_edit_is_refused_and_not_repeated(self):
+        self.edit(1, ('"Bed 1"', '"password: hunter2"')); self.edit(2, ('"Bed 2"', "{a = 1}")); self.edit(3, ('"Bed 3"', '"a\\nid"'))
+        out = self.run_cli("reconcile")[1]; self.assertNotIn("hunter2", out); self.assertNotIn("accepted", out)
+        for say in ("holds a password", "`title` is not", "a line break"):
+            self.assertIn(say, out)
+    def test_no_mark_a_lost_mark_and_a_shallow_clone_are_said(self):
+        self.edit(1, ('"garden"', '"shed"')); self.assertIn("no mark yet", lib.pending(self.root).note); self.run_cli("reconcile")
+        self.put(dyadlib.RECORDS_MARK, f'commit = "{"0" * 40}"\n'); self.commit(); self.edit(2, ('"garden"', '"shed"'))
+        p = lib.pending(self.root); self.assertIn("does not hold", p.note); self.assertEqual(list(p.waiting), ["garden-plot/garden-plot-2.toml"])
+        d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d, True); git(d, "clone", "-q", "--depth", "1", f"file://{self.root}", "c")
+        p = lib.pending(d / "c"); self.assertTrue(p.blind); self.assertIn("shallow", p.note)
+        git(d / "c", "config", "user.name", "t"); git(d / "c", "config", "user.email", "t@t"); before = self.head()
+        self.assertEqual(lib.reconcile(d / "c")[0], 1); self.assertEqual(self.head(), before)
+    def test_the_homes_read_says_it_and_the_automaton_lands_it(self):
+        board, automaton = dyadlib.load_guard("agent", "board"), dyadlib.load_module(PKG / "scripts" / "automaton.py", "records_automaton")
+        said = lambda: [l for l in board.resume_lines(self.root) if l.startswith("records: ")]
+        self.assertEqual(said(), []); self.edit(1, ('"garden"', '"shed"')); head = self.head()
+        self.assertEqual(said(), ["records: 1 edit(s) not yet reconciled; `dyad record reconcile`"]); self.assertEqual(self.head(), head)     # a report, no write
+        self.assertIn("accepted: garden-plot/garden-plot-1.toml: area", automaton.records_lines(self.root)); self.assertEqual(said(), []); self.assertEqual(automaton.records_lines(self.root), [])
+    def test_an_edit_on_origin_is_fetched_and_landed_there(self):
+        d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d, True); git(d, "clone", "-q", "--bare", str(self.root), "o.git"); git(d, "clone", "-q", "o.git", "here")
+        here = d / "here"; git(here, "config", "user.name", "t"); git(here, "config", "user.email", "t@t")
+        self.edit(1, ('"garden"', '"shed"')); git(self.root, "push", "-q", str(d / "o.git"), "main")
+        rc, lines = lib.reconcile(here); self.assertEqual(rc, 0, lines); self.assertIn("reconcile 1 edit", git(d / "o.git", "log", "-1", "--format=%s", "main"))
+
+
+@NEEDS
+class SaveTests(Beds):
+    def version(self, n=1):
+        return lib.load(self.root)[1][f"garden-plot-{n}"].version
+    def test_a_save_is_one_commit_by_the_operator_and_waits_for_nothing(self):
+        self.edit(1, ("id =", "# mine\nid ="), words="x\n\nDyad-Records: set"); (self.root / "other.txt").write_text("staged"); git(self.root, "add", "other.txt"); head = self.head()
+        got = lib.save(self.root, "garden-plot-1", {"title": "  Bed one ", "tools": ["spade"], "watered": "yes", "sown": datetime.date(2027, 1, 1), "remarks": "a\r\nb"}, self.version())
+        self.assertEqual((got.how, got.version, got.why), ("saved", self.version(), ())); self.assertEqual(git(self.root, "rev-list", "--count", f"{head}..HEAD"), "1")
+        self.assertTrue(dyadlib.records_commit(self.root, "HEAD")); self.assertEqual(git(self.root, "diff", "--cached", "--name-only"), "other.txt"); self.assertEqual(self.waiting(), {}); self.assertEqual(self.bad(), "")
+        f = lib.load(self.root)[1]["garden-plot-1"].fields; self.assertEqual((f["title"], f["by"], f["watered"], f["remarks"]), ("Bed one", "operator", True, "a\nb")); self.assertTrue(self.file().read_text().startswith("# mine\n"))
+        again = lib.save(self.root, "garden-plot-1", {"title": "Bed one"}, got.version); self.assertEqual((again.how, again.version), ("same", got.version))
+    def test_an_older_version_is_refused_and_nothing_is_lost(self):
+        seen = self.version(); self.edit(1, ('"clay"', '"sand"\ncrop = "peas"'), words="x\n\nDyad-Records: set"); head, mine = self.head(), {"soil": "loam", "title": "Mine"}
+        got = lib.save(self.root, "garden-plot-1", mine, seen)
+        self.assertEqual((got.how, got.version, got.values, self.head()), ("stale", self.version(), mine, head)); self.assertEqual(got.changed, {"soil": ("clay", "sand"), "crop": (None, "peas")})
+        self.assertEqual(lib.save(self.root, "garden-plot-1", got.values, got.version).how, "saved")
+        for v in ("", None, "HEAD", "0" * 40, "--help"):
+            self.assertEqual(lib.save(self.root, "garden-plot-1", mine, v).how, "stale")
+    def test_a_hostile_call_saves_nothing_broken(self):
+        head, v, before = self.head(), self.version(), self.file().read_bytes()
+        for changes in ({"id": "x"}, {"by": "agent"}, {"size": "3"}, {"created": "2020-01-01"}, {"type": "library-book"}, {"updated": "2020-01-01"}, {"colour": "red"}, {"status": "resting"}, {"status": "gone"}, {"soil": "mud"}, {"title": ""}, {"title": {"a": 1}}, {"title": ["a"]}, {"title": None}, {"title": 3},
+                        {"refs": ["#9"]}, {"refs": "../../x"}, {"beside": "garden-plot-99"}, {"watered": "maybe"}, {"crop": 'a"\nstatus = "archived'}, {"crop": "a\u2028b"}, {"remarks": "\x1b[2J"}, {"title": "password: hunter2"}, {3: "x"}, {}, [], None, "title"):
+            got = lib.save(self.root, "garden-plot-1", changes, v); self.assertEqual((got.how, self.head(), self.file().read_bytes()), ("refused", head, before), str(changes)); self.assertNotIn("hunter2", str(got.why))
+        for rid in ("../../CLAUDE", "garden-plot-9", "record-type/garden-plot", None, 3, "", "garden-plot-1\n"):
+            got = lib.save(self.root, rid, {"title": "x"}, v); self.assertEqual((got.how, got.version, self.head()), ("refused", "", head), str(rid))
+        self.assertEqual(git(self.root, "status", "--porcelain"), "")
+    def test_what_stops_a_save_keeps_the_file(self):
+        v = self.version(); git(self.root, "checkout", "-qb", "side"); self.assertIn("not on main", lib.save(self.root, "garden-plot-1", {"title": "x"}, v).why[0]); git(self.root, "checkout", "-q", "main")
+        self.file().write_text(self.file().read_text() + "# typed\n"); self.assertIn("not committed", lib.save(self.root, "garden-plot-1", {"title": "x"}, self.version()).why[0]); git(self.root, "checkout", "-q", ".")
+        hooks = self.root / ".git" / "hooks"; hooks.mkdir(exist_ok=True); (hooks / "pre-commit").write_text("#!/bin/sh\necho no >&2\nexit 1\n"); (hooks / "pre-commit").chmod(0o755); before = self.file().read_bytes()
+        got = lib.save(self.root, "garden-plot-1", {"title": "x"}, v); self.assertIn("git did not take the commit: no", got.why); self.assertEqual((self.file().read_bytes(), git(self.root, "status", "--porcelain")), (before, ""))
+    def test_a_schema_in_use_is_proposed_on_a_branch_and_a_draft_is_saved(self):
+        r, head = lib.load(self.root)[1]["garden-plot"], self.head(); table = r.fields["fields"]
+        got = lib.save(self.root, "garden-plot", {"fields": {**table, "depth": {"kind": "number", "required": True}}}, r.version); self.assertEqual(got.how, "refused"); self.assertEqual(len([w for w in got.why if "`depth` is required" in w]), 3)
+        (self.root / "other.txt").write_text("x"); git(self.root, "add", "other.txt")
+        got = lib.save(self.root, "garden-plot", {"fields": {**table, "depth": {"kind": "number"}}}, r.version); self.assertEqual((got.how, self.head(), git(self.root, "status", "--porcelain")), ("proposed", head, "A  other.txt"))
+        self.assertEqual(git(self.root, "diff", "--name-only", f"main...{got.branch}"), f"{INST}/records/record-type/garden-plot.toml"); self.assertFalse(dyadlib.records_commit(self.root, got.branch)); new = git(self.root, "show", f"{got.branch}:{INST}/records/record-type/garden-plot.toml")
+        self.assertIn("depth", new); self.assertIn("# sown = 2027-01-31, with no quotes", new); git(self.root, "rm", "-qf", "other.txt")
+        self.put("record-view/v.toml", VIEW.replace('status = "active"', 'status = "draft"')); self.commit("x\n\nDyad-Records: new"); self.assertTrue(dyadlib.records_commit(self.root, "HEAD")); v = lib.load(self.root)[1]["v"].version
+        got = lib.save(self.root, "v", {"group": "status"}, v); self.assertEqual(got.how, "saved", got); self.assertTrue(dyadlib.records_commit(self.root, "HEAD")); self.assertEqual(lib.save(self.root, "v", {"status": "active"}, got.version).how, "proposed"); self.assertEqual(lib.load_views(self.root)[0], {})
+    def test_a_save_mends_an_edit_that_was_not_acceptable(self):
+        self.edit(1, ('"empty"', '"resting"'), ('"clay"', '"mud"')); self.assertEqual(lib.save(self.root, "garden-plot-1", {"soil": "sand"}, self.version()).how, "refused")      # the move no type allows is still there
+        self.assertEqual(lib.save(self.root, "garden-plot-1", {"soil": "sand", "status": "empty"}, self.version()).how, "saved"); self.assertEqual(self.waiting(), {})
 
 
 if __name__ == "__main__":

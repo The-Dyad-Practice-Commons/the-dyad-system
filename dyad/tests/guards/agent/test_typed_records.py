@@ -1,6 +1,7 @@
 """typed_records.py, the guard of the record store (entity `typed_record`; Rule-16 Store, steward d-work #53): the store's
 problems fail and a missing pydantic warns; each commit pushed deletes no record, keeps the fields of a record's making,
-moves a status as its type allows and takes no id the base holds; a merge is judged for the first two."""
+moves a status as its type allows and takes no id the base holds; a merge is judged for the first two. A problem of a record
+not yet reconciled warns, and fails a push that touches that record."""
 import os, shutil, subprocess, sys, tempfile, unittest, unittest.mock
 from pathlib import Path
 PKG = Path(__file__).resolve().parents[3]
@@ -34,10 +35,15 @@ class GuardTests(unittest.TestCase):
         self.assertIsNone(dyadlib.contract_problem(g))
         self.assertEqual([m for m in g.check_package(self.root) if not m.startswith("warning: pydantic")], [])
         self.assertEqual(g.summary(self.root), "2 typed record(s) of 2 type(s)"); self.assertEqual(g.main([str(self.root)]), 0)
-        self.rec(1, status="gone"); self.assertIn("garden-plot/garden-plot-1.toml: `status` is none of", g.check_package(self.root)[0]); self.assertEqual(g.main([str(self.root)]), 1)
+        self.rec(1, status="gone"); self.commit("records: x\n\nDyad-Records: set"); (bad,) = [m for m in g.check_package(self.root) if "pydantic" not in m]
+        self.assertTrue(bad.startswith("garden-plot/garden-plot-1.toml: `status` is none of")); self.assertEqual(g.main([str(self.root)]), 1)
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(g.check_package(Path(d)), [])
         self.assertEqual([f[0] for f in g.describe(self.root)["fields"]], list(g.FIELDS))
+    def test_a_problem_not_yet_reconciled_warns_and_fails_its_own_push(self):
+        self.rec(1, status="gone"); self.commit("by hand"); (bad,) = [m for m in g.check_package(self.root) if "pydantic" not in m]
+        self.assertTrue(bad.startswith("warning: garden-plot/garden-plot-1.toml: `status` is none of")); self.assertIn("not yet reconciled", bad); self.assertEqual(g.main([str(self.root)]), 0)
+        self.assertIn("`status` is none of", self.moved()); self.base = git(self.root, "rev-parse", "HEAD"); self.rec(2); self.commit("another"); self.assertEqual(self.moved(), "")
     def test_a_lawful_range_passes(self):
         self.rec(1, status="planted"); self.commit("plant"); self.rec(1, status="resting", title="Bed two"); self.rec(2); self.commit("rest"); self.assertEqual(self.moved(), "")
     def test_each_breach_is_named(self):

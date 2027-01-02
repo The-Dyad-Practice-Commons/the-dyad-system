@@ -43,7 +43,7 @@ behind reusable code carrying a mechanical check.
    are the syseng craft's (`crafts/syseng/rules/invariants.md`,
    `crafts/syseng/rules/verifiable-code.md`); the runner runs both.
 2. The suite is run by the runner, not by hand. Rule-14 property 3's pre-push path runs it on every
-   push whose range touches anything outside `<instance>/d-work/` and is not events-only (Rule-3,
+   push whose range touches anything outside `<instance>/d-work/` and is neither records-only nor events-only (Rule-3,
    Ledger: every commit touching nothing outside `<runbooks>/events/`, #438), so by the time the agent asks for
    a done-`Y` the gate has already run what a hand-run would have run. That path alone may skip the
    suite when a suite memo on this checkout proves the same tree already passed every root in the
@@ -117,5 +117,7 @@ after each ledger push and the hosting's suite after each landed merge, in place
 play-book bullet says the self-diagnostic reads its coded checks from the automaton sweep's report 2026-11-06 (d-work
 #619): its L1 and L2 ran the suite's modules again, one by one; see
 `../falsification/rules/rule-14-system-infrastructure.md`, amendment #619.
+Property 2 names the records-only range beside the events-only one 2027-01-02 (steward d-work #53): no test reads a typed record of
+an instance, and the guards still do; see `../falsification/rules/rule-3-d-work.md`, amendment steward #53.
 
 Set: System Requirements (kernel; content: crafts/sysarch/rules/guards.md, crafts/syseng/rules/verifiable-code.md, crafts/syseng/rules/invariants.md).

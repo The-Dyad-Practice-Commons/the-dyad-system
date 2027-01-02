@@ -323,3 +323,18 @@ Rules 2, 3, 7, 15 and 16 still read correctly. Rules 7, 15 and 16 speak of a man
 mandates are unchanged.
 
 Disposition: see ledger #749.
+
+## Amendment — steward d-work #53 (2027-01-02: the records-only commit)
+Claim: a commit of typed records alone may go to `main` without a question.
+
+| # | attack | result |
+|---|---|---|
+| 1 | The agent ratifies its own record. | **Refuted, scoped**: a typed record authorizes nothing. A `Y`, a merge and a release are never one, and a schema in use, which decides what every record may hold, stays a pull request. |
+| 2 | Accepting the operator's edit is disposing. | **Refuted**: the operator already made the change, on `main`. The library checks it and writes two fields code alone knows. What fails is left and asked. |
+| 3 | The agent writes any record it likes. | **Survives, scoped**: the Rule says only what the operator asked. Nothing mechanical can read that, as with every clerical write. |
+| 4 | `by: operator` proves who edited. | **Refuted, and said**: every commit carries one identity. It states that the library did not write the change. |
+
+**Pairwise (Rule-5).** **2–3**: Rule-3 defines the class, this Rule says it is no ratification. **2–16**: what a record holds is Rule-16's.
+The others are unchanged. Coherent, orthogonal. **Rule-6.** `records-only commit` enters, owned by Rule-3.
+
+Disposition: see the steward ledger, d-work #53.

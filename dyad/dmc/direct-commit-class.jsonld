@@ -34,9 +34,16 @@
     },
     {
       "@type": "DefinedTerm",
+      "termCode": "records-only",
+      "name": "records-only",
+      "dyad:when": "it touches typed records alone, each an ordinary file, and no schema but a draft",
+      "dyad:then": "clerical; goes directly to main without a row or a PR"
+    },
+    {
+      "@type": "DefinedTerm",
       "termCode": "neither",
       "name": "neither",
-      "dyad:when": "a commit touching both the ledger and the events",
+      "dyad:when": "a commit touching two of the ledger, the events and the records",
       "dyad:then": "not clerical; gated as any other"
     },
     {

@@ -1,7 +1,7 @@
 """dyad package: shared path resolution, ledger and Rule parsing, and the guard registry loader over two
 roots — the core craft's `dyad/guards/` and every Tended craft's `crafts/<craft>/guards/` (Rule-11 property 3;
 crafts/sysarch/rules/guards.md; #155). Owns no check semantics (S4). Kernel: Python 3.12+."""
-import datetime, importlib.util, os, re, subprocess, sys
+import datetime, importlib.util, os, re, subprocess, sys, tomllib
 from dataclasses import dataclass, fields
 from pathlib import Path
 from typing import Callable
@@ -441,6 +441,42 @@ def events_only(root: Path, base: str, head: str, merge_base: bool = True) -> bo
         return inside(range_paths(root, base, head, merge_base=False))
     commits = range_commits(root, base, head)
     return bool(commits) and all(inside(commit_paths(root, c)) for c in commits)
+
+# ---- the record store's own class of direct commit (Rule-3 Ledger, steward d-work #53)
+RECORDS, RECORD_SCHEMAS, RECORDS_MARK = "records", ("record-type", "record-view"), "reconciled.toml"   # under the instance: the store, its two types of schema, the mark of the last reconcile
+
+def _draft(root: Path, rev: str, path: str) -> bool:
+    """Whether a schema's file at a commit is a draft's, or one archived from it: nothing is checked by it. True when it is not there."""
+    r = subprocess.run(["git", "show", f"{rev}:{path}"], cwd=root, capture_output=True, env=git_env(), timeout=120)
+    try:
+        return r.returncode != 0 or tomllib.loads(r.stdout.decode()).get("status") in ("draft", "archived")
+    except ValueError:
+        return False
+
+def records_commit(root: Path, sha: str) -> bool:
+    """Whether one non-merge commit is records-only: every path it touches is a typed record's file,
+    `<instance>/records/<type>/<name>.toml`, its document, `<name>.md`, or the store's mark; rename detection is off, so a move
+    out shows both its ends; each is an ordinary file before and after, so a link, an executable bit or a submodule is outside
+    the class; and a schema among them is a draft on both sides, since one in use decides what other records may hold. An empty
+    or unreadable commit is not in it."""
+    rel = instance_rel(root)
+    def mine(info: str, path: str) -> bool:
+        inside = path.removeprefix(f"{rel}/{RECORDS}/").split("/") if rel and path.startswith(f"{rel}/{RECORDS}/") else []
+        if not {*info[1:].split()[:2]} <= {"100644", "000000"} or not (inside == [RECORDS_MARK] or len(inside) == 2 and inside[1].endswith((".toml", ".md"))):
+            return False
+        return inside[0] not in RECORD_SCHEMAS or _draft(root, sha, path) and _draft(root, f"{sha}^", path)
+    try:
+        r = subprocess.run(["git", "diff-tree", "--root", "--no-commit-id", "-r", "--no-renames", "--raw", "-z", sha], cwd=root,
+                           capture_output=True, text=True, env=git_env(), timeout=120)
+        cells = r.stdout.split("\0")[:-1] if r.returncode == 0 else []
+        return bool(cells) and all(map(mine, cells[::2], cells[1::2]))
+    except (OSError, UnicodeDecodeError, subprocess.SubprocessError):
+        return False
+
+def records_only(root: Path, base: str, head: str) -> bool:
+    """Whether every non-merge commit of a range is records-only, read as `ledger_only` reads its class."""
+    commits = range_commits(root, base, head)
+    return bool(commits) and all(records_commit(root, c) for c in commits)
 
 # ---- the host path and zone (Rule-1, d-work #175): where an instance keeps its host and operating
 # records, and which zone holds them. Instance data, read from the Operator's preferences (`host-path`,
@@ -1260,6 +1296,7 @@ CLI: dict[tuple[str, str | None], CliForm] = {
     ("record", "new"):          CliForm("<type> key=value..."),
     ("record", "set"):          CliForm("<id> key=value..."),
     ("record", "type-from"):    CliForm("<file>", (("--name", "<name>"), ("--area", "<area>"))),
+    ("record", "reconcile"):    CliForm(),
 }
 
 def cli_nouns() -> tuple[str, ...]:
