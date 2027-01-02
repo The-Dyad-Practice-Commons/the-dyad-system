@@ -63,3 +63,29 @@ replaced; the claim, its attacks (attack 9) and the pairwise statements are reco
 `rule-14-system-infrastructure.md`, amendment #564.
 
 Disposition: see ledger #564.
+
+## The Provenance text of Rule-4, moved here unchanged (steward d-work #55)
+Paths in it are written from `dyad/rules/`.
+
+Operator rule, 2026-09-12. Falsified; see `../falsification/rules/rule-4-integrity.md`. Mechanisms names `.github/workflows/dyad-package.yml` and its step in place of `dyad-rule-integrity.yml` 2026-10-26 (d-work #477, C4
+of #473): the four guard wrappers became steps of one CI job, same guards, same triggers, still detecting; see the same
+record, amendment #477. Mechanisms names corroboration's `check` step in place of the CI job's own step 2026-11-03 (d-work #564): the job's steps became one command,
+`dyad check --corroborate`, same guard, still detecting; see `../falsification/rules/rule-14-system-infrastructure.md`, amendment #564.
+
+## Amendment — steward d-work #55 (2027-01-02: a Rule holds no history)
+Criteria gains one sentence and the guard one check: a Rule's `## Provenance` section is one line naming its record, and its
+`Set:` line. The text the sections held, 48,277 bytes that every session loaded, moved unchanged to the end of each Rule's record.
+
+| # | attack | result | survivor |
+|---|---|---|---|
+| H1 | The history is needed to read a Rule. | Refuted | It says why a Rule changed, not what it asks. It is one link away. |
+| H2 | A section stated something a session must know, and the move hides it. | Refuted | All 19 sections were read for it. Each operative sentence in them stands also in a Rule's own text, the vocabulary or a play-book; the one fact found nowhere loaded, that the tags `v0.3.1`, `v0.3.2` and `v0.4.0` are never moved, is in Rule-11's record (A25) and in the code that reads them. |
+| H3 | A check read the sections. | Confirmed | Three vocabulary rows named a Rule that used the term in its history alone: `Operator` (Rule-6), `party` (Rule-8), `urgency tier` (Rule-3). The first two rows drop that Rule. Rule-3 now names the urgency tier where it speaks of staging, as the vocabulary and the staging play-book already say. |
+| H4 | The heading *Provenance* is promised (`surface.md` S4). | Confirmed | The heading stays. |
+| H5 | The history grows back. | Survives, scoped | The guard fails any other line in the section. History written elsewhere in a Rule is not checked. |
+
+**Pairwise (Rule-5).** 4–6: each changed `used by` cell reads correctly, and no definition changed. 4–7: this section is not a
+provenance record, whose words Rule-7 keeps. 4–9: a change to a Rule is still argued in its record. 4–20: the one line is
+the reference `rule.provenance->record` resolves. No Rule asks more or less than before. Coherent, orthogonal.
+
+Disposition: see steward ledger #55.

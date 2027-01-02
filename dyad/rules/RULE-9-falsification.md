@@ -32,11 +32,6 @@ Inference only, stated. Mechanically: a PR that edits a Rule without a record is
 breach (the pairwise statement lives in the record); nothing else is checked.
 
 ## Provenance
-Frame principle promoted by operator decision, gap E2 (audit 2026-09-12, completeness).
-Falsified; see `../falsification/rules/rules-9-10-promotion.md`. Operator and agent are lowercase in prose and done-`Y` replaces Done-`Y`, 2026-11-02
-(d-work #553): the dyad-native terms; see `../falsification/rules/rule-6-vocabulary.md`, amendment #553 (part D). Form gains
-the line saying how each result reads 2026-11-08 (d-work #644): the blind precedent test of plan #644 found the
-outcome names read two ways, of the attack or of the claim, so the record names them attack holds, attack fails and
-claim survives; see `../falsification/rules/rule-3-d-work.md`, amendment #644.
+Its history is in its falsification record: `../falsification/rules/rules-9-10-promotion.md`.
 
 Set: System Requirements.

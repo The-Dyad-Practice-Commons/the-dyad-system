@@ -30,9 +30,6 @@
 Inference only, stated.
 
 ## Provenance
-Frame principle promoted by Operator decision, gap E2 (audit 2026-09-12, completeness).
-Falsified; see `../falsification/rules/rules-9-10-promotion.md`. Form gains the `concise-mode`
-bullet 2026-09-22 (d-work #113): one synthesized reply per prompt under the preference, long
-execution delegated; see the same record, amendment #113.
+Its history is in its falsification record: `../falsification/rules/rules-9-10-promotion.md`.
 
 Set: System Requirements.

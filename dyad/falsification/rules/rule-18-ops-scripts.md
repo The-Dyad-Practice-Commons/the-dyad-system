@@ -70,3 +70,10 @@ Disposition: see ledger #128 (Rule); ledger #131 (property 6); ledger #132 (prop
 guard path: `dyad/scripts/ops_scripts.py` → `dyad/guards/workstation/ops_scripts.py`, test under `dyad/tests/guards/workstation/`, runner label `workstation/ops_scripts` (Rule-21). Pairwise: see `rule-21-guard-containment.md`; the Rule's own concern is unchanged.
 ## Amendment — d-work #155 (2026-09-14, craft extraction R-craft-1)
 text moved to `crafts/sysadmin/rules/ops-scripts.md` (#155): Properties 1–7 verbatim (with the #162 mechanics block marked); the guard to `crafts/sysadmin/guards/ops_scripts.py` (label `sysadmin/ops_scripts`, test `crafts/sysadmin/tests/guards/test_ops_scripts.py`); a skeleton at `crafts/sysadmin/templates/ops-script.sh`. Kept: Intent, Target, Boundaries (one added naming the craft rule), Conditions, one property (Form) and Conduct whole (attack 3: never inline, mismatch is an incident, exit codes are evidence). Pairwise: 18–8 unchanged (one-way); 18–19 unchanged (the header vocabulary is now cited as the craft's); 18–4: block holds (intent 1, target 1, boundaries 7, conditions 4); 18–6: `ops script` and `postcondition` left for `CRAFT.md`; 18–11/12/21: the guard and its test are a Tended craft's, discovered by the core runner's second root; 18–14: no new token in the core. Coherent, orthogonal.
+
+## The Provenance text of Rule-18, moved here unchanged (steward d-work #55)
+Paths in it are written from `dyad/rules/`.
+
+Operator rule, 2026-09-14. Falsified; see `../falsification/rules/rule-18-ops-scripts.md`. Kernel
+since #155: properties 1–7 moved to the sysadmin craft. Operator and agent are lowercase in prose, 2026-11-02
+(d-work #553): the dyad-native terms; see `../falsification/rules/rule-6-vocabulary.md`, amendment #553 (part D).

@@ -47,17 +47,6 @@ The PR guard (`dyad/guards/agent/prs.py`, Rule-3) accepts state `planned` at the
 the plan file the collision-free record for a second session.
 
 ## Provenance
-Operator rule, 2026-09-13. Falsified; see `../falsification/rules/rule-15-d-work-phases.md`.
-Phases gains the accreted-row bullet 2026-10-14 (d-work #290): a row accreted under another row's
-mandate has no plan file, so phase 1 has nothing to write and phase 2's drift check nothing to
-read, and that gap had been silent rather than stated; see the same record, amendment #290. Phase 1 gains the
-stated requirement of order or split 2026-11-02 (d-work #555): without it an order the plan only narrated could not be
-told from one it needed; see the same record, amendment #555. Operator and agent are lowercase in prose and done-`Y` replaces Done-`Y`, 2026-11-02
-(d-work #553): the dyad-native terms; see `../falsification/rules/rule-6-vocabulary.md`, amendment #553 (part D). Phase 1 gains the definition
-of done 2026-11-04 (d-work #574): a row's scope follows what the operator can evaluate, and the plan is where that is
-stated and accepted; see the same record, amendment #574. The accreted-row bullet points to Rule-3's What a `Y` binds 2026-11-04 (d-work #585, the
-Rule-3 refactor); see `../falsification/rules/rule-3-d-work.md`, amendment #585. Phase 1's definition of done is accepted by the
-intent-`Y` under `intent-reading: on`, and the file opens with the intent reading, 2026-11-06 (d-work #615); see
-`../falsification/rules/rule-15-d-work-phases.md`, amendment #615.
+Its history is in its falsification record: `../falsification/rules/rule-15-d-work-phases.md`.
 
 Set: System Requirements.

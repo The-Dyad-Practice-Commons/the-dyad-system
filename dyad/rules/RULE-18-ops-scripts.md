@@ -61,8 +61,6 @@ invoked by `package.py check` as `sysadmin/ops_scripts`. shellcheck is deferred 
 Rules 13/14); named in the record.
 
 ## Provenance
-Operator rule, 2026-09-14. Falsified; see `../falsification/rules/rule-18-ops-scripts.md`. Kernel
-since #155: properties 1–7 moved to the sysadmin craft. Operator and agent are lowercase in prose, 2026-11-02
-(d-work #553): the dyad-native terms; see `../falsification/rules/rule-6-vocabulary.md`, amendment #553 (part D).
+Its history is in its falsification record: `../falsification/rules/rule-18-ops-scripts.md`.
 
 Set: System Requirements.

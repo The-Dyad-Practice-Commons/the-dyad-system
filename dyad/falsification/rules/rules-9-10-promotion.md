@@ -46,3 +46,21 @@ blocking question is unchanged and named; 10–2, 10–11 the ratification forms
 no path. Coherent, orthogonal.
 
 Disposition: see ledger #113.
+
+## The Provenance text of Rule-9, moved here unchanged (steward d-work #55)
+Paths in it are written from `dyad/rules/`.
+
+Frame principle promoted by operator decision, gap E2 (audit 2026-09-12, completeness).
+Falsified; see `../falsification/rules/rules-9-10-promotion.md`. Operator and agent are lowercase in prose and done-`Y` replaces Done-`Y`, 2026-11-02
+(d-work #553): the dyad-native terms; see `../falsification/rules/rule-6-vocabulary.md`, amendment #553 (part D). Form gains
+the line saying how each result reads 2026-11-08 (d-work #644): the blind precedent test of plan #644 found the
+outcome names read two ways, of the attack or of the claim, so the record names them attack holds, attack fails and
+claim survives; see `../falsification/rules/rule-3-d-work.md`, amendment #644.
+
+## The Provenance text of Rule-10, moved here unchanged (steward d-work #55)
+Paths in it are written from `dyad/rules/`.
+
+Frame principle promoted by Operator decision, gap E2 (audit 2026-09-12, completeness).
+Falsified; see `../falsification/rules/rules-9-10-promotion.md`. Form gains the `concise-mode`
+bullet 2026-09-22 (d-work #113): one synthesized reply per prompt under the preference, long
+execution delegated; see the same record, amendment #113.

@@ -64,13 +64,6 @@ criterion is right and whether a command works — inference, tested by running 
 the events.
 
 ## Provenance
-Operator rule, 2026-09-14 (ledger #134). Falsified; see
-`../falsification/rules/rule-19-server-instances.md`. Kernel since #155: properties 1–4 and 6–9
-moved to the sysadmin craft; its `Set:` line names that (#160 finding, fixed by #162). The run-book condition and
-property 1 name the automaton as a third runner of `read-only` commands 2026-11-04 (d-work #593, backlog row #54): the
-event's `role` knew only the operator and the agent, while the scheduled sweep runs health commands; see the same
-record, amendment #593. Property 1 names the automaton sweep, the term
-the scheduled sweep became, 2026-11-06 (d-work #617); see
-`../falsification/rules/rule-14-system-infrastructure.md`, amendment #617.
+Its history is in its falsification record: `../falsification/rules/rule-19-server-instances.md`.
 
 Set: System Requirements (kernel; content: crafts/sysadmin/rules/server-instances.md).

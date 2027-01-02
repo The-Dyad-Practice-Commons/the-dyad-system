@@ -2289,3 +2289,95 @@ Claim: the main fence, the plan gate and the pre-push suite can admit one more c
 reconcile are Rule-16's. Coherent, orthogonal. **Rule-6.** See Rule-16's record.
 
 Disposition: see the steward ledger, d-work #53.
+
+## The Provenance text of Rule-3, moved here unchanged (steward d-work #55)
+Paths in it are written from `dyad/rules/`.
+
+Operator rule, 2026-09-12. Refactored by d-work #585 (2026-11-04) around what opens a row, what a `Y` binds and the two
+questions, absorbing #574 and #584, and re-scoped by its plan revision 2 so that every claim survives falsification and
+holds within its own scope. Earlier text, its 29 amendments and the claim table:
+`../falsification/rules/rule-3-d-work.md`. Plan, Completion counter-prompt, Ledger and Mechanisms state the fences of #592 2026-11-05 (d-work
+#606): the plan check at `planned`, the mandate ceiling at `dwork new`, the trace written from the Done words and UTC
+dates had landed as code with no sentence; see the same record, amendment #606. Batch disposition and Completion counter-prompt gain the orchestration
+phase and `board draft` 2026-11-05 (d-work #587); see `../falsification/rules/rule-16-concurrent-sessions.md`, amendment
+#587. Scope names the automaton as the third party 2026-11-05 (d-work #593, P6): Rules 8, 14 and 19 had made it a
+party in their records, and this Rule still knew two; see `../falsification/rules/rule-3-d-work.md`, amendment #593.
+Conditions, Answer grammar, What a `Y` binds, Plan, Batch disposition, Ledger and Ratification events gain the intent
+question 2026-11-06 (d-work #615), under the preference `intent-reading` (`off` ships): 27 of 60 refusals in the
+ledger had restated intent or scope after a full plan, six of them after a delivery, and nothing asked the reading
+before the plan; see `../falsification/rules/rule-3-d-work.md`, amendment #615. Ledger names the automaton sweep and
+the home's read of `dyad board resume` at session start and at each operator prompt 2026-11-06 (d-work #617): the
+stall findings left the twice-daily sweep for the home's read; see
+`../falsification/rules/rule-14-system-infrastructure.md`, amendment #617. Ledger's list of what the home reads gains
+a sweep not delivered 2026-11-06 (d-work #619); see the same record, amendment #619. What a `Y` binds and Ledger gain
+the row slug 2026-11-07 (d-work #622), under the preference `dwork-slug`: the operator asked that a row id be presented
+with two or three tags after its number, so a row is known by more than a number; the question still binds by the
+number; see `../falsification/rules/rule-3-d-work.md`, amendment #622. Incidents gains the blocker home 2026-11-07 (d-work
+#623): a fault found downstream had been fixed under three homes in one week at up to three questions each, with nothing
+to say which; see the same record, amendment #623. Plan's execution detail gains internal realization 2026-11-08
+(d-work #643): two file moves ruled execution detail (#626, #640) and two #619 cases ratified as planned or as
+execution detail fitted none of the record's differences, and a blind precedent test read all four as new plans; one
+clause, fenced by no effect outside the PR, admits the three forms and overrules #626's move; see the same record,
+amendment #643. What a `Y` binds, Batch disposition, Ledger and Ratification
+events gain the precedent question 2026-11-08 (d-work #644): a done-`Y` had covered every ruling inside its work
+without the operator examining one (#626's zone move), so a ruling becomes a precedent only by a `Y` that names it;
+see the same record, amendment #644. Batch disposition gains the closing line, `Awaiting you` under the preference
+`awaiting-you`, 2026-11-08 (d-work #646): the line every reply ended with counted rows ready for a question not yet
+asked, which is the agent's work, and never a question asked and not answered, the one thing that waits on the operator;
+it was written by hand. It is now generated from the asks the board records, each classed by the record
+`dmc:disposition-request` (plan revision 3), which also counts merge questions; see the same record, amendment #646.
+Completion counter-prompt's Record step carries the row's decision-log candidates 2026-11-09 (d-work #648): the log was
+filled only by hand-run backfills, so a ruling named in a Done reached it only if someone later searched for it; see
+the same record, amendment #648. What a `Y` binds cites the precedent's scope 2026-11-09 (d-work #649); see
+`../falsification/rules/rule-2-no-self-ratify.md`, amendment #649. Batch disposition's closing line shows its Coming
+part under the preference `coming` 2026-11-10 (d-work #665): the operator asked that the part counting the agent's own
+queue be a setting of its own, on by default, while `awaiting-you: off` hid the Awaiting part with it; see
+`../falsification/rules/rule-3-d-work.md`, amendment #665. Batch disposition's closing line names the dyad unit
+whose chat holds a question 2026-11-11 (d-work #670): the operator looked for a counter-prompt in the home that had been
+asked in a paired unit's chat; see `../falsification/rules/rule-3-d-work.md`, amendment #670. Intake gains the split of an admitted hand-up 2026-11-11
+(d-work #676): a downstream system's hand-up had been admitted with nothing to decide which part upstream builds and
+which stays down; see `../falsification/rules/rule-3-d-work.md`, amendment #676. Incidents gains the judgement trace 2026-11-12 (d-work #690): an
+act the operator questioned had been examined three times by hand in plan #689, its cause found only on the third, with
+nothing to say how; see `../falsification/rules/rule-3-d-work.md`, amendment #690. Batch disposition's Coming part counts the audit's due state 2026-11-12 (d-work #691, plan revision 3): the audit
+fell due by readings the sweep already made, and nothing showed it until the operator asked; see
+`../falsification/rules/rule-3-d-work.md`, amendment #691. Scope, Plan and Ledger name the mandate preference `hardening-mandate` 2026-11-12 (d-work #692): the operator
+asked for a standing disposition over hardening work, and a `backlog` row opened only on a prompt; see
+`../falsification/rules/rule-3-d-work.md`, amendment #692. Batch disposition's closing line gains its third part,
+`Recommended for next`, under the preference `recommended-next` 2026-11-12 (d-work #695): neither part showed what a
+trigger says is due and nobody has started, and a line written from expectation had claimed what no record held; see
+`../falsification/rules/rule-3-d-work.md`, amendment #695. Ledger's `archived` bullet admits stale open or planned
+work retired in the grooming's retirement form 2026-11-13 (d-work #697): such a row was reported and never closed, and
+no edge led from `planned` to `archived`; see `../falsification/rules/rule-3-d-work.md`, amendment #697. Batch
+disposition's closing line counts the attention ledger's open set 2026-11-13 (d-work #700): an operator attending several
+units, in several systems, read what waited on it only at the home, and carried the rest in mind; see
+`../falsification/rules/rule-3-d-work.md`, amendment #700. Batch disposition gains the next-best disposition and the
+question page 2026-11-14 (d-work #706): the operator scrolled for the text of questions asked in earlier replies, and
+answered several kinds at once with nothing to say which could wait or which waited on another's answer; see
+`../falsification/rules/rule-3-d-work.md`, amendment #706. Batch disposition's Recommended part is ordered by the
+operator's attention order 2026-11-14 (d-work #705): what reached the operator was ranked by mechanism alone, and
+nothing recorded what the operator was trying to achieve; see `../falsification/rules/rule-3-d-work.md`, amendment #705. Scope and Batch disposition gain the second mandate preference,
+`attention-mandate`, 2026-11-14 (d-work #707): the operator asked that attention rows, back-office work meant to be
+invisible, be opened by the attention play-book's conditions and not consume the operator's attention; the merge's Done
+stays, asked weekly; see `../falsification/rules/rule-3-d-work.md`, amendment #707. Batch disposition's next-best disposition gains its weighted order 2026-11-14 (d-work #709, #706's
+PR 2): the order inside each outcome was the order asked, which nothing the operator wanted could move; see
+`../falsification/rules/rule-3-d-work.md`, amendment #709. Batch disposition's Coming part names the attention calendar's next window 2026-11-16 (d-work #740): attention was tracked and never managed against when the operator is available; see `../falsification/rules/rule-3-d-work.md`, amendment #740. Answer grammar gains the quoted answer 2026-11-16 (d-work #737): the operator answers by quoting the question above the `Y`, a friction that guards against an accidental `Y`, and a quote read as text would have made every such `Y` a prompt; see `../falsification/rules/rule-3-d-work.md`, amendment #737. Incidents gains the upstream report 2026-11-17 (d-work #747): an installed system recorded an incident in its own `INCIDENTS.md` only, and nothing carried one whose fix lay in an installed craft to the channels where upstream reads, and a system with no membership hands its drafted post to the operator; see `../falsification/rules/rule-3-d-work.md`, amendment #747. Scope names the mandate preference `calendar-mandate` 2026-11-17 (d-work #749); see `../falsification/rules/rule-2-no-self-ratify.md`, amendment #749. Plan gains the upstream assessment of every play-book a plan adds or changes, and the bar on carrying a contribution, 2026-12-09 (steward d-work #40): the steward operator's standing rule that every play-book be assessed for general contribution upstream and cleared with the operator before it is contributed; see `../falsification/rules/rule-3-d-work.md`, amendment steward #40. Mechanisms' plan gate gains its third skip 2026-11-21 (d-work #5, the-dyad-system-steward): on a checkout whose base holds no d-work store the gate could resolve no citation and refused every branch, so no contributor could push to the reference distribution at all; see `../falsification/rules/rule-3-d-work.md`, amendment #5. Scope, What a
+`Y` binds, Plan and Batch disposition gain the mandate preference `plan-mandate`, staging and the
+urgency tier 2027-01-01 (steward d-work #43); see
+`../falsification/rules/rule-3-d-work.md`, amendment steward #43. Ledger cites the Guide in the core 2027-01-02 (steward d-work #50); see
+`../falsification/rules/rule-11-distribution-structure.md`, amendment steward #50. Ledger
+and Mechanisms gain the records-only commit 2027-01-02 (steward d-work #53): the operator edits typed records in the repository
+itself, and the fence failed every such commit; see `../falsification/rules/rule-3-d-work.md`, amendment steward #53.
+
+## Amendment — steward d-work #55 (2027-01-02: Scope names the urgency tier)
+Scope's sentence on staging gains "at the latest at the deadline of its urgency tier". The term stood in this Rule's history alone,
+which has moved out of it, and the vocabulary lists this Rule as a user of the term.
+
+| # | attack | result | survivor |
+|---|---|---|---|
+| X1 | It adds a duty. | Refuted | The vocabulary's `urgency tier` row and the staging play-book already give each tier its deadline. The Rule now says the same. |
+| X2 | The vocabulary row could drop Rule-3 instead. | Refuted | Rule-3 owns the term, and a term must occur in a Rule. |
+
+**Pairwise (Rule-5).** 3–4: why the history moved is in Rule-4's record, amendment steward #55. 3–6: the term is used in the
+vocabulary's sense. 3–15, 3–16: staging and its phase are unchanged. No other Rule is touched. Coherent, orthogonal.
+
+Disposition: see steward ledger #55.

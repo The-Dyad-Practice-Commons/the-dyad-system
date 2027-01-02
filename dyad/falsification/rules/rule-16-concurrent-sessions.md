@@ -591,3 +591,79 @@ Attack 5 above is overtaken: Rule-3 now has a class for these commits, and the o
 **Rule-6.** `records-only commit` (Rule-3) and `not yet reconciled` enter; `record store` is restated. Rules 2, 3 and 16 read each correctly.
 
 Disposition: see the steward ledger, d-work #53.
+
+## The Provenance text of Rule-16, moved here unchanged (steward d-work #55)
+Paths in it are written from `dyad/rules/`.
+
+Operator rule, 2026-09-13. Falsified; see `../falsification/rules/rule-16-concurrent-sessions.md`.
+Store bullets on id allocation, hand edits, the append-only fence and phase-ordered edits moved to
+`crafts/sysarch/rules/stores.md` 2026-09-14 (#160, D2); the kernel stays here. Presence store added
+2026-09-14 (#185): a live cross-session near-miss — two sessions' rows both touching one guard
+module, caught only because a peer chose to message first — falsified the claim that a session can
+tell, from the corpus alone, what another concurrent session is currently working; survivor above.
+Store gains `backlog → archived` and the optional `mode` field, and Presence the plan-less-row
+sentence, 2026-10-14 (d-work #290): `archived` had been used 0 times in 280 rows while 75 sat in
+`backlog` with one successor each, a 5.4% drain, and a row accreted under another row's mandate
+carries no plan file for the `files` union to read; see the same record, amendment #290.
+Presence gains the optional `host` and `holder` lines 2026-10-15 (d-work #294): the operator asked
+that every registration record carry host information, and a seat's record names its current
+holder (#295); see the same record, amendment #294. Presence gains the seat name and its form
+2026-10-22 (d-work #379, #369 C7): thirteen live seats carried four naming conventions and two name
+collisions (#368 §1), and a Rule reads a preference only if it names it; the form's table is the
+organization craft's data and its reading stays advisory; see the same record, amendment #379. Presence gains
+attendance, derived from the provenance records, and the mode it reads 2026-10-22 (d-work #393, children 1–3 of
+#388): the relay between seats had been found to fit one attended pair at the leader with every other seat
+unattended (#386), and nothing said which; see the same record, amendment #393. Presence's attendance
+sentence turns from derived to declared 2026-10-25 (d-work #414, child C2 of #412): the operator's constraint is how
+many seats it attends, not how many run, and by default it attends only the leader, a preference; the record-derived
+reading stays as the check of the declaration; see the same record, amendment #414. Presence's
+seat-name sentence names the cos, a secretary and the cabinet craft's paths 2026-10-25 (d-work #419, child C2 of
+#417): the craft `cos` is renamed `cabinet`, `member-cos` becomes `secretary` and a topic seat a desk; see the same
+record, amendment #419. Presence's own-disposition clause reads the note's whole text 2026-10-25 (d-work #422): every
+accreted row's close had been noted `Y done (mandate #<id>, <date>)`, which the reading took for a disposition given in
+the closing seat; see the same record, amendment #422. Presence gains `dyad session reconcile` 2026-10-25 (d-work
+#434, child C1 of #431): the harness's list of sessions and the presence store had drifted apart with nothing to say
+where, and the operate seat owns the check while the writer owns the fix; see the same record, amendment #434. Presence's
+writer sentence 2026-10-25 (d-work #350, ported by #453 from PR #425): the F1 fence of #32 compared a uuid
+computed per `dyad` invocation, so it warned on a session's own previous command and could not tell a second
+holder from the same one; see the same record, amendment #350. Enforcement
+names the row-id contiguity fence 2026-10-29 (d-work #525): the fence refused a range whose new ids skipped or were
+typed by hand since #560, and no Rule named it; see the same record, amendment #525. Store gains the board
+store 2026-11-02 (d-work #535): the orchestration in flight had no store, and a row, append-only and fenced, is the
+wrong one for state overwritten many times a day; see the same record, amendment #535. Store gains the inbox
+2026-11-02 (d-work #536): seats reported by message to a session id, so a report sent after a hop reached the old
+session and a terminal holder could receive none (#546, S5, S6, S18, S26); see the same record, amendment #536. Store and Presence move to the
+dyad-native terms 2026-11-02 (d-work #553): seat becomes unit, attended a dyad unit and the rest solo, toggling
+`attended-seats` pairing (`paired-units`, the old key its alias), the leader the home, an automaton's kind `auto`
+reserved; history keeps the old words and `dyad/vocabulary/crosswalk.md` maps them; see `../falsification/rules/rule-6-vocabulary.md`, amendment #553 (part D). Presence cites the organization
+craft's roles and names the reconcile check's owner by charter 2026-11-02 (d-work #560): `secretary` and `cos-board` are the
+cabinet's, and "the operate unit's" named an instance position; see the same record, amendment #560. Conditions'
+presence trigger names the acts that hand a unit a row, and the plan-less-row bullet names `touch_owned`, 2026-11-03 (d-work #567): under `m4` the home answers every plan-`Y`, so
+"answers a plan-`Y`" touched the home's file and never the owner's, and the files-overlap signal went stale; see the same
+record, amendment #567. Store names the Done route of `backlog → archived`, `inbox post --cc`, and the holder's post that adds an
+owner 2026-11-04 (d-work #585, carrying #572 and #586): the retirement form had been the only exit named, and two inbox
+verbs had landed with no sentence; see `../falsification/rules/rule-3-d-work.md`, amendment #585. Store and Presence drop
+the #553 aliases 2026-11-05 (d-work #604, H3 step 4 of #573): `seat <name>` and `attended-seats` are refused, naming their
+new forms, after the 0.18.0 cut shipped their deprecation warnings; see the same record, amendment #604. Store's board
+bullet gains the orchestration phase 2026-11-05 (d-work #587): owner, wait and next act were free text that drifted
+from the work, and ten slips of one day (S1–S10) were each an unrecorded transition; see the same record, amendment #587. Store's board
+bullet gains the cabinet 2026-11-05 (d-work #594, #548 S13): with two operators' homes on one instance, one shared
+`_cos.md` let one home's queue and question overwrite the other's; see the same record, amendment #594. Store gains
+`open → archived` and the board the `intent-asked` phase 2026-11-06 (d-work #615): a row the operator declines at its
+intent question had no exit but a Done; see the same record, amendment #615. Store gains the optional `slug` field and
+Enforcement its write-once fence 2026-11-07 (d-work #622): the row slug Rule-3 presents needs a home on the row; see
+`../falsification/rules/rule-3-d-work.md`, amendment #622. Store gains the decision log 2026-11-08 (d-work #644): the rulings a
+Done named were stored nowhere, so no precedent could be admitted or audited; see `../falsification/rules/rule-3-d-work.md`,
+amendment #644. Presence's own-disposition clause excludes a `mandate preference` note 2026-11-12 (d-work #692, plan
+revision 2): a row opened under `hardening-mandate` copies the grant's words into the unit that ran the verb, which the
+reading took for a disposition given there; see `../falsification/rules/rule-3-d-work.md`, amendment #692. Store gains
+`planned → archived`, and `open → archived` a second condition, 2026-11-13 (d-work #697): stale open or planned work was
+reported by the work-in-flight lines and nothing could retire it; see `../falsification/rules/rule-3-d-work.md`,
+amendment #697. Store gains the optional `project` field 2027-01-01 (steward d-work #45): a unit's rows had nothing that
+gathered them, and `refs: parent #N` already carries a mandate's count; see the same record, amendment steward #45. Store's
+phases gain `staged` 2027-01-01 (steward d-work #43); see `../falsification/rules/rule-3-d-work.md`, amendment steward #43. Presence
+names the home and the area in place of cos, `secretary` and `cos-board` 2027-01-02 (steward d-work #49): the operator asked for three
+words, home, area and unit, and the old ones named a role by a trade; see the same record, amendment steward #49. Presence names the
+core's own data and its one reader 2027-01-02 (steward d-work #50); see the same record, amendment steward #50. Store gains the
+record store 2027-01-02 (steward d-work #53): each new kind of record had taken a parser, a guard and tests of its own; see the same
+record, amendment steward #53.
