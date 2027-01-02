@@ -491,3 +491,24 @@ sentence changes: the title is the organization craft's (`naming.md` §3) and th
 `operator handle`. **Pairwise (Rule-5).** Unchanged: no Rule text moves. `dyad/surface.md` S3 lists the new key.
 
 Disposition: see the steward ledger, d-work #29.
+
+## Amendment — steward d-work #45 (2027-01-01: a row names its project)
+Claim (the steward operator's prompt, "there are multiple projects in a program so we can have the organizing attribute
+be a project_id"): a project is a row, and one optional field on the rows that belong to it is enough to read a unit's
+work by project.
+
+| # | attack | result |
+|---|---|---|
+| 1 | A parent row already is a project, so no field is needed. | **Confirmed for the record, refuted for the link**: `parent #N` is written by `dwork new --mandate`, counted against the mandate's ceiling and waited on by the parent-Done gate. |
+| 2 | The field should be fixed once written, like `slug`. | **Refuted**: a slug is a name, and work is reorganized. It is fixed when the row is finished. |
+| 3 | An older core ignores it safely. | **Confirmed against it**: that core's parser skips the line and its next write of the row drops it, with no error. No row names a project before every checkout of the ledger runs a core that has the field (`dyad/surface.md`). No code stops it. |
+| 4 | It widens authority by joining an approved project. | **Refuted**: no gate, mandate or question reads it. |
+| 5 | A wrong number makes a project of any row. | **Survives, scoped**: code checks that the row exists, is not finished and is in no project. That it is the one meant is read back by its title and seen in the plan. |
+| 6 | Two sides of a merge can build two levels that no commit wrote. | **Confirmed**: the store check fails it, and the fence judges a value only the resolution wrote. |
+| 7 | A project's rows are judged again when it finishes. | **Refuted**: a value a commit leaves as it was is not judged, so a finished project keeps its rows. |
+
+**Rule-6.** One term is added, `project`, owned here. `row file` and `row slug` read correctly beside it. **Pairwise
+(Rule-5).** **16–3**: Rule-3 is unchanged; the parent-Done gate still reads `parent` alone. **16–20**: the register gains
+`row.project->row`, existence only. The others are unchanged. Coherent, orthogonal.
+
+Disposition: see the steward ledger, d-work #45.

@@ -84,7 +84,7 @@ means `dyad/bin/dyad` from the git root (or python3.12 dyad/scripts/package.py).
                                 export one as <craft>-<version>.tar.gz, install one from an archive or
                                 a tree (writes crafts/<craft>/ and its crafts/REGISTRY.md row only)
   dyad ledger             render <instance>/d-work/LEDGER.md from rows/ (Rule-16)
-  dyad dwork new <title> [refs] [--backlog] [-d text] (--prompt[-file] <p> | --said[-file] <s>) [--slug <slug>]
+  dyad dwork new <title> [refs] [--backlog] [-d text] (--prompt[-file] <p> | --said[-file] <s>) [--slug <slug>] [--project <id>]
                                 allocate the next id, write its row file (state open, or
                                 backlog with --backlog; -d records the creating disposition) and
                                 its provenance record: the Operator's words verbatim, a `prompt`
@@ -92,6 +92,11 @@ means `dyad/bin/dyad` from the git root (or python3.12 dyad/scripts/package.py).
                                 -d needs --said; --backlog needs -d (Rule-3: a disposition opens it).
                                 --slug <slug> is the row slug (2 to 4 pieces, dyadlib.SLUG; unique), refused
                                 without it under the preference `dwork-slug: on`, --mandate and --backlog too (#622)
+                                --project <id> names the row that is this row's project (steward #45): an
+                                existing row, not finished and in no project itself. With --mandate it is not
+                                taken: the row gets the mandate's own project, or the mandate when that is a
+                                project. A core older than the field drops it when it next writes the row, so
+                                name no project until every checkout of this ledger runs 1.8.0 or later
   dyad dwork new <title> [refs] --mandate <id>
                                 the accreted row an authorized plan already describes (implicit mode,
                                 d-work #290): state open, `mode: implicit`, the one entry
@@ -107,9 +112,11 @@ means `dyad/bin/dyad` from the git root (or python3.12 dyad/scripts/package.py).
                                 It refuses when <id> already has as many `parent #<id>` children as its
                                 plan's mandate scope states as its ceiling, and warns past the seat's
                                 charter ceiling in MANDATES.md (#592 R-c, mode 31)
-  dyad dwork state <id> <state> [-d text (--said[-file] <s> | --said-ref <ref>)] [--prompt[-file] <p>] [--relayed-via <seat>] [-r refs] [--slug <slug>] [--check]
+  dyad dwork state <id> <state> [-d text (--said[-file] <s> | --said-ref <ref>)] [--prompt[-file] <p>] [--relayed-via <seat>] [-r refs] [--slug <slug>] [--project <id>|none] [--check]
                                 change state. --slug writes the row slug once, on a row that holds none
-                                and is not done or archived, unique among the rows (#622). A Done-`Y` that ratifies a merge is recorded with the
+                                and is not done or archived, unique among the rows (#622). --project sets,
+                                changes or removes (`none`) the row's project while the row is not finished,
+                                with the state given as it is (steward #45). A Done-`Y` that ratifies a merge is recorded with the
                                 state unchanged and the head it was given on (`-d 'Y done (merges PR
                                 #n at <head>)'`); the row reaches `done` by a second, dispositionless
                                 call once that head is on `main` (Rule-3 Completion, #202). Under `dwork-trace:
@@ -2446,7 +2453,10 @@ def cmd_dwork(a):
             sys.exit(f"refused: dwork new needs --slug <slug> under the preference {dyadlib.SLUG_KEY}: on (#622)")
         if slug is not None and (why := dyadlib.slug_problem(slug)):
             sys.exit(f"refused: {why} (#622)")
-        mandate, mode = vals.get("--mandate"), dyadlib.DEFAULT_MODE
+        mandate, mode, project = vals.get("--mandate"), dyadlib.DEFAULT_MODE, vals.get("--project", "")
+        if mandate is not None and project:
+            sys.exit("refused: with --mandate a row takes the mandate's project, written by code; change it after with "
+                     "`dwork state <id> <state> --project <id>|none` (steward #45)")
         if mandate is not None:
             # #290: implicit mode. The row takes no disposition of its own — its one entry is the mandate's,
             # and its record's entry 1 is the mandate's own words, copied with a note that discloses that they
@@ -2481,6 +2491,14 @@ def cmd_dwork(a):
         if slug is not None and (held := sorted({r.id for r in [*rows.values(), *remote_rows] if r.slug == slug})):
             sys.exit(f"refused: row slug {slug!r} is held by #{held[0]}; a row slug is unique (#622)")
         rid = max(set(rows) | remote, default=0) + 1
+        known = {**{x.id: x for x in remote_rows}, **rows}
+        if mandate is not None:                            # steward #45: the mandate's project, or the mandate when it is one
+            project = str(mid) if mid in dyadlib.project_rows(known) else known[mid].project
+        if project and (why := dyadlib.project_problem(rid, project, known)):
+            if mandate is None:
+                sys.exit(f"refused: {why} (steward #45)")
+            print(f"warn [project] {why}; the row is opened with none (steward #45)", file=sys.stderr)
+            project = ""
         state = "backlog" if backlog else "open"          # d-work #140: dyadlib.NEW_STATES
         disposed = f"{today} {d}" if d is not None else ""
         if len(pos) > 2 and "-r" in vals:
@@ -2492,11 +2510,13 @@ def cmd_dwork(a):
         refusal = trace_refusal(dyadlib.load_guard("agent", "rows"), rid, d) if mandate is None else None
         if refusal:   # #465: a row born with a `Y done` carries its trace as any other record does
             sys.exit(refusal)
-        r = dyadlib.Row(rid, title, today, state, disposed, refs, mode, slug or "")
+        r = dyadlib.Row(rid, title, today, state, disposed, refs, mode, slug or "", project)
         try:   # the transition check (dyadlib.require_transition, #203) runs before either write
             dyadlib.write_row(REPO, r, None, first=lambda: append_provenance(rid, entries, today, fresh=True))
         except dyadlib.TransitionError as e:
             sys.exit(f"refused: {e}")
+        if project:                                        # read back by title, so a wrong number is seen (steward #45, F7)
+            print(f"project {dyadlib.row_label(int(project), known, dyadlib.slugs_on(REPO))} {known[int(project)].title}", file=sys.stderr)
         print(f"{rid}"); return 0
     if verb == "state" and len(pos) >= 3:
         if not pos[1].isdigit():
@@ -2536,6 +2556,15 @@ def cmd_dwork(a):
                 sys.exit(f"refused: {why} (#622)")
             if (held := sorted(x.id for x in rows.values() if x.slug == slug and x.id != rid)):
                 sys.exit(f"refused: row slug {slug!r} is held by #{held[0]}; a row slug is unique (#622)")
+        project = r.project
+        if "--project" in vals:                            # steward #45: changed until the row is finished, `none` removes it
+            if not vals["--project"]:
+                sys.exit("refused: --project takes a row number, or `none` to remove it (steward #45)")
+            project = "" if vals["--project"] == "none" else vals["--project"]
+            if r.state in dyadlib.TERMINAL_STATES and project != r.project:
+                sys.exit(f"refused: #{rid} is {r.state}; a finished row's project is fixed (steward #45)")
+            if project and project != r.project and (why := dyadlib.project_problem(rid, project, rows)):
+                sys.exit(f"refused: {why} (steward #45)")
         if "--mandate" in vals:
             # #422: the close form of an accreted row (Rule-3 Scope: its Done rides the mandate's Done-`Y`). The row's
             # entry and its record's entry are both composed here, as `dwork new --mandate` composes entry 1: the
@@ -2658,7 +2687,7 @@ def cmd_dwork(a):
                          f"(drop a line only with its reason, named in the evidence) and give `--decisions <file>` (#648)")
         if d is not None: disposed = (disposed + "; " if disposed else "") + f"{today} " + d
         if "-r" in vals: refs = vals["-r"]
-        new = dataclasses.replace(r, state=state, disposed=disposed, refs=refs, slug=slug or r.slug)   # #290, #622: every other field is carried
+        new = dataclasses.replace(r, state=state, disposed=disposed, refs=refs, slug=slug or r.slug, project=project)   # #290, #622: every other field is carried
         try:   # an unknown state or a transition outside Rule-16's table is refused here, before either write (#203)
             def first():
                 if entries:
@@ -2672,6 +2701,8 @@ def cmd_dwork(a):
             print(f"ok {rid}: {r.state} -> {state}" + (f", entries {', '.join(k for k, _, _ in entries)}" if entries else "")
                   + (f", {len(decided)} decision line(s)" if decided else "")
                   + " (--check: nothing written)"); return 0
+        if project != r.project:
+            print(f"project {dyadlib.row_label(int(project), rows, dyadlib.slugs_on(REPO))} {rows[int(project)].title}" if project else "project none", file=sys.stderr)
         print(f"{rid}: {state}" + (f" (entry {held + len(entries)})" if entries else "")); return 0   # #739: the count to pass next
     if verb == "retire":
         # #290: the retirement form. `archived` is the board's one terminal exit and had been used 0 times in

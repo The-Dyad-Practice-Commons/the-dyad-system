@@ -39,8 +39,8 @@ EXAMPLES = {   # one argv per form, each S1 row's own example; every one passes 
     ("craft", "install"): ["craft", "install", "src", "--force", "--dwork", "5", "--craft", "c", "--source", "s"],
     ("craft", "diff"): ["craft", "diff", "sysadmin", "--against", "src", "--patch"],
     ("ledger", None): ["ledger"],
-    ("dwork", "new"): ["dwork", "new", "a title", "#1", "-d", "Y backlog", "--said", "Y", "--backlog", "--mandate", "570", "--slug", "a-title"],
-    ("dwork", "state"): ["dwork", "state", "1", "open", "--said", "-x", "--slug", "one-row"],
+    ("dwork", "new"): ["dwork", "new", "a title", "#1", "-d", "Y backlog", "--said", "Y", "--backlog", "--slug", "a-title", "--project", "45"],
+    ("dwork", "state"): ["dwork", "state", "1", "open", "--said", "-x", "--slug", "one-row", "--project", "none"],
     ("dwork", "retire"): ["dwork", "retire", "1", "2", "-d", "Y archive", "--said-file", "f"],
     ("dwork", "list"): ["dwork", "list", "--state", "open", "--craft", "sysadmin"],
     ("dwork", "land"): ["dwork", "land", "a.md", "b.md", "-m", "ledger: x", "--mirror", "m"],
@@ -84,6 +84,7 @@ EXAMPLES = {   # one argv per form, each S1 row's own example; every one passes 
     ("board", "advance"): ["board", "advance", "1", "2", "pr-up", "--expect", "building", "pr=7", "head=abc1234", "--decisions", "d.jsonl"],
     ("board", "phases"): ["board", "phases"],
     ("board", "cards"): ["board", "cards", "--full"],
+    ("board", "projects"): ["board", "projects", "engineer-1"],   # steward #45
     ("board", "draft"): ["board", "draft", "587", "--out", "/tmp/x/587-done.md", "--decisions-out", "/tmp/x/587.jsonl"],
     ("board", "groom"): ["board", "groom"],
     ("inbox", "post"): ["inbox", "post", "engineer-1", "--row", "1", "--kind", "report", "--cc", "counsel-2", "a body"],
@@ -337,7 +338,7 @@ class ModuleFlagTests(unittest.TestCase):
         self.assertEqual(set(pkg.DWORK_VALUE_FLAGS),
                          {"-d", "-r", "--prompt", "--prompt-file", "--said", "--said-file", "--said-ref", "--relayed-via",
                           "--state", "--craft", "--mandate", "--retired-by", "--mirror", "-m", "--slug", "--decisions",
-                          "--mandate-preference", "--after-entry"})   # as before the table, + #622, #644, #692, #739
+                          "--mandate-preference", "--after-entry", "--project"})   # as before the table, + #622, #644, #692, #739, steward #45
 
     def test_package_main_reads_only_the_tables_check_and_install_flags(self):
         src = PACKAGE.read_text()

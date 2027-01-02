@@ -215,6 +215,11 @@ class Corpus:
 def rows_refs(c: Corpus):
     return [(f"{c.rel(c.row_files[r])} refs", t) for r in sorted(c.rows) for t in hash_ids(dyadlib.parse_row_file(c.row_files[r].read_text()).refs)]
 
+def rows_project(c: Corpus):
+    """A row's `project` (steward d-work #45); a value that is no number is the row guard's to fail."""
+    return [(f"{c.rel(c.row_files[r])} project", str(p)) for r in sorted(c.rows)
+            if (p := dyadlib.project_of(dyadlib.parse_row_file(c.row_files[r].read_text()))) is not None]
+
 def rule_tokens(c: Corpus):
     out = []
     for r in sorted(c.rows):
@@ -451,6 +456,7 @@ REFERENCES = [
     ("message.row->row",          "message",    "row",           None,              "row",        "guard:agent/inbox.py"),        # #536: a message is about a row
     ("decision.row->row",         "decision",   "row",           None,              "row",        "guard:agent/decision_log.py"), # #644: a ruling's covering row, and its file's
     ("decision.record->dmc",      "decision",   "record",        None,              "dmc",        "guard:agent/decision_log.py"), # #644: the record it applies
+    ("row.project->row",          "row",        "project",       rows_project,      "row",        row_exists),                    # steward #45: the row that is its project
 ]
 
 def craft_references_contrib(pkg: Path = dyadlib.PKG) -> list[tuple[str, tuple]]:

@@ -30,7 +30,9 @@ VIEW_LINE = re.compile(r'^VIEW = \("[a-z]+", "[^"]+", \d+\)$', re.M)
 MISSING = '<span class="missing">not recorded</span>'
 LANES = (("you", "Waiting on you"), ("unit", "Waiting on a unit"), ("outside", "Waiting on something else"),
          ("none", "No wait recorded"), ("backlog", "Backlog, not started"))
-INVARIANTS = [("lanes-distinct", lambda: len({k for k, _ in LANES}) == len(LANES)),        # crafts/syseng/rules/invariants.md
+LANE_SAYS = {"you": "on you", "unit": "on a unit", "outside": "on something else", "none": "with no wait recorded", "backlog": "in backlog"}
+INVARIANTS = [("every-lane-has-its-words", lambda: list(LANE_SAYS) == [k for k, _ in LANES]),
+              ("lanes-distinct", lambda: len({k for k, _ in LANES}) == len(LANES)),        # crafts/syseng/rules/invariants.md
               ("view-key-is-a-word", lambda: VIEW[0].isalpha() and VIEW[0].islower())]
 dyadlib.enforce(INVARIANTS, __name__)
 
@@ -102,32 +104,51 @@ def drawer(title: str, hint: str, body: str, open: bool = False, cls: str = "", 
             f'<summary><b>{title}</b> <em>{hint}</em></summary><div class="in">{body}</div></details>')
 
 
-def row_drawer(i: int, rows: dict, f: dict[str, str], on: bool, now: datetime.datetime, home: bool = False) -> str:
+def row_drawer(i: int, rows: dict, f: dict[str, str], on: bool, now: datetime.datetime, home: bool = False, name: str = "") -> str:
     """Row `i` as a drawer, its question first. Every view shows a row through this; only Rows passes `home`, which
-    makes its copy the one `row-<id>` links open."""
+    makes its copy the one `row-<id>` links open. `name`: the closed line's words in place of the row's label and title."""
     b, r = board(), rows[i]
+    pid = dyadlib.project_of(r)
     phase, q = b.phase_name(f) or "", f.get("question", "").splitlines()
     age = b.age(f["since"], now) if f.get("since") else ""
     body = facts([("question", esc(q[-1]) if q else "none asked" if f else ""), ("state", esc(r.state)), ("phase", esc(phase)),
                   ("owner", "; ".join(link("unit-" + o, o) for o in b.owners(f))), ("waits on", wait_html(f)),
                   ("since", esc(f"{f['since'][:10]}, {age}") if age else ""), ("next act", esc((f.get("next") or "").split("\n")[0])),
-                  ("opened", esc(r.opened)), ("refs", refs_html(r.refs, rows) or "none")])
-    hint = f'{esc(r.title)} <small>{esc(" · ".join(x for x in (phase or r.state, age) if x))}</small>'
-    return drawer(esc(dyadlib.row_label(i, rows, on)), hint, body, id=f"row-{i}" if home else "")
+                  ("opened", esc(r.opened)), ("refs", refs_html(r.refs, rows) or "none")]
+                 + ([("project", link(f"row-{pid}", dyadlib.row_label(pid, rows, on)))] if pid is not None else []))
+    hint = f'{"" if name else esc(r.title) + " "}<small>{esc(" · ".join(x for x in (phase or r.state, age) if x))}</small>'
+    return drawer(esc(name or dyadlib.row_label(i, rows, on)), hint, body, id=f"row-{i}" if home else "")
+
+
+def projects(items: list[tuple[int, str]], rows: dict, entries: dict, on: bool, now: datetime.datetime, words: dict[str, str],
+             inner, home: bool = False) -> str:
+    """Rows as drawers, by project and then as `inner(groups, nested)` draws one project's groups: the level every view
+    shares. `words`: group -> its words, the operator's first. A project with something on the operator comes first and
+    opens; Ungrouped is last. Where no row of the system names a project there is no such level."""
+    got = dyadlib.by_project(items, rows, first := next(iter(words)))
+    if not dyadlib.project_rows(rows):
+        return "".join(inner(groups, False) for _, _, groups in got)
+    out = []
+    for pid, own, groups in got:
+        known = pid in rows
+        name = board().UNGROUPED if pid is None else dyadlib.row_label(pid, rows, on)
+        hint = (f"{esc(rows[pid].title)} · " if known else "") + esc(board().group_counts(own, groups, words))
+        itself = row_drawer(pid, rows, entries.get(pid, {}), on, now, home, "The project itself") if known else ""
+        out.append(drawer(esc(name), hint, itself + inner(groups, True), own == first or first in groups, "top" if home else ""))
+    return "".join(out)
 
 
 def view(root: Path, now: datetime.datetime) -> str:
-    """Rows: every row not finished, in lanes by what it waits on; the finished are one count."""
+    """Rows: every row not finished, by project and then in lanes by what it waits on; the finished are one count."""
     rows, entries = rows_data(root)
     on = dyadlib.slugs_on(root)
-    lanes: dict[str, list[int]] = {k: [] for k, _ in LANES}
-    for i, r in sorted(rows.items(), reverse=True):
-        if r.state not in dyadlib.TERMINAL_STATES:
-            lanes[lane(r.state, entries.get(i, {}))].append(i)
-    left = sum(map(len, lanes.values()))
-    return f'<p class="lead">{left} rows not finished; {len(rows) - left} finished.</p>' + "".join(
-        drawer(esc(title), str(len(lanes[k])), "".join(row_drawer(i, rows, entries.get(i, {}), on, now, True) for i in lanes[k]),
-               k != "backlog", "top") for k, title in LANES if lanes[k])
+    items = [(i, lane(r.state, entries.get(i, {}))) for i, r in sorted(rows.items(), reverse=True) if r.state not in dyadlib.TERMINAL_STATES]
+
+    def lanes(groups: dict[str, list[int]], nested: bool) -> str:
+        return "".join(drawer(esc(title), str(len(groups[k])), "".join(row_drawer(i, rows, entries.get(i, {}), on, now, True) for i in groups[k]),
+                              k == "you" if nested else k != "backlog", "" if nested else "top") for k, title in LANES if k in groups)
+    return (f'<p class="lead">{len(items)} rows not finished; {len(rows) - len(items)} finished.</p>'
+            + projects(items, rows, entries, on, now, LANE_SAYS, lanes, True))
 
 
 def view_modules(pkg: Path = dyadlib.PKG) -> list:

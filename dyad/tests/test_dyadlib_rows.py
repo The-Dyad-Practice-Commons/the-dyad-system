@@ -64,7 +64,7 @@ class RowModeTests(unittest.TestCase):
     SIX = "id: 1\ntitle: one\nopened: 2026-10-14\nstate: open\ndisposed: \nrefs: \n"
     def test_mode_is_optional_and_last(self):
         self.assertNotIn("mode", dyadlib.FIELDS)
-        self.assertEqual(dyadlib.OPTIONAL_FIELDS, ("mode", "slug"))   # #622: `slug` after `mode`
+        self.assertEqual(dyadlib.OPTIONAL_FIELDS, ("mode", "slug", "project"))   # #622, steward #45: each after the last
         self.assertEqual(dyadlib.FIELDS + dyadlib.OPTIONAL_FIELDS, tuple(f.name for f in fields(dyadlib.Row)))
         self.assertEqual(dyadlib.DEFAULT_MODE, "explicit"); self.assertIn(dyadlib.DEFAULT_MODE, dyadlib.MODES)
     def test_six_positionals_still_build_a_row(self):

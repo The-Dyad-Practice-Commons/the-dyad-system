@@ -478,6 +478,36 @@ class CheckInputsTests(unittest.TestCase):
         self.assertEqual(dyadlib.CHECK_INPUTS["sweep_ci"], (dyadlib.ABSENCE,))
         self.assertIn("a sweep not delivered", dyadlib.INPUT_TRIGGERS[dyadlib.ABSENCE][0])
 
+class ProjectTests(unittest.TestCase):
+    """Steward d-work #45: a row's `project`, what may be one, and the one grouping of rows by it."""
+    def rows(self, **named):
+        mk = lambda i, state="open", project="": dyadlib.Row(i, f"row {i}", "d", state, "", "", project=project)
+        return {1: mk(1), 2: mk(2, project="1"), 3: mk(3), 4: mk(4, "done"), 5: mk(5, "planned"), 6: mk(6, project="5"), 7: mk(7, "done", "5")}
+    def test_the_field_round_trips_and_is_written_only_when_set(self):
+        text = dyadlib.format_row_file(self.rows()[2])
+        self.assertTrue(text.endswith("project: 1\n")); self.assertEqual(dyadlib.parse_row_file(text), self.rows()[2])
+        self.assertNotIn("project", dyadlib.format_row_file(self.rows()[1]))
+    def test_an_older_core_drops_the_line(self):
+        """The hazard `dyad/surface.md`, `dwork new`'s help and the field's comment state: a core without the field."""
+        with unittest.mock.patch.object(dyadlib, "OPTIONAL_FIELDS", ("mode", "slug")):
+            old = dyadlib.parse_row_file(dyadlib.format_row_file(self.rows()[1]) + "project: 3\n")
+            self.assertNotIn("project", dyadlib.format_row_file(old))
+        for f in ("surface.md", "scripts/package.py", "scripts/dyadlib.py"):
+            self.assertRegex(" ".join((dyadlib.PKG / f).read_text().split()), r"(?i)core (older than|before) the field (drops|skips)", f)
+    def test_every_refusal(self):
+        for rid, value, why in ((3, "x", "not a row number"), (3, "99", "#99 is no row"), (3, "3", "its own project"), (3, "4", "#4 is done"),
+                                (3, "2", "#2 is itself in project #1"), (1, "5", "#1 is the project of #2"), (8, "2", "one level")):
+            self.assertIn(why, dyadlib.project_problem(rid, value, self.rows()), (rid, value))
+        for rid, value in ((3, "1"), (2, "5"), (2, "3"), (8, "1")):           # a plain row, a change, a row with no members yet, a new row
+            self.assertIsNone(dyadlib.project_problem(rid, value, self.rows()), (rid, value))
+    def test_grouping_puts_the_operators_first_and_ungrouped_last(self):
+        rows = self.rows()
+        got = dyadlib.by_project([(1, "b"), (2, "b"), (3, "a"), (5, "b"), (6, "a")], rows, "a")
+        self.assertEqual(got, [(5, "b", {"a": [6]}), (1, "b", {"b": [2]}), (None, None, {"a": [3]})])
+        self.assertEqual([p for p, _, _ in dyadlib.by_project([(1, "a"), (2, "b"), (6, "b")], rows, "a")], [1, 5])   # the project's own row counts
+        self.assertEqual(dyadlib.by_project([(2, "b")], rows, "a"), [(1, None, {"b": [2]})])                          # a project held elsewhere
+        self.assertEqual(dyadlib.by_project([], rows, "a"), [])
+
 class SlugTests(unittest.TestCase):
     """d-work #622 Decision 1 and 5: the row slug's form, and the preference that presents it."""
     def test_slug_problem_accepts_and_refuses(self):

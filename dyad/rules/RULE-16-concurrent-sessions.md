@@ -49,7 +49,8 @@ files and almost never merge.
   correctly and nothing is migrated; a row that carries it never loses it. `slug`, the row slug (Rule-3): 2 to 4
   pieces joined by `-`, each of letters, digits or dots, the first opening with a letter, at most 32 characters
   (`dyadlib.SLUG`); written when the row is born, or once on a row that holds none, and never changed or removed
-  after (`rows.slug_problems`); absent, the row has none.
+  after (`rows.slug_problems`); absent, the row has none. `project`, the number of the row that is this row's project:
+  optional, set or changed while the row is not terminal, one level, carrying no authority (`rows.project_problems`).
 - Beside the rows, the **board store**: `<instance>/d-work/board/<id>.md`, one file per row not terminal that has
   orchestration in flight, and one cross-row file per **cabinet** — `board/_cos.md` for `program`,
   `board/_cos-<operator>.md` for `program-<operator>` — for what crosses its rows (the pending queue's counts, the unit
@@ -273,6 +274,7 @@ revision 2): a row opened under `hardening-mandate` copies the grant's words int
 reading took for a disposition given there; see `../falsification/rules/rule-3-d-work.md`, amendment #692. Store gains
 `planned → archived`, and `open → archived` a second condition, 2026-11-13 (d-work #697): stale open or planned work was
 reported by the work-in-flight lines and nothing could retire it; see `../falsification/rules/rule-3-d-work.md`,
-amendment #697.
+amendment #697. Store gains the optional `project` field 2027-01-01 (steward d-work #45): a unit's rows had nothing that
+gathered them, and `refs: parent #N` already carries a mandate's count; see the same record, amendment steward #45.
 
 Set: System Requirements.

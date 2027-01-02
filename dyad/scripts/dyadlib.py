@@ -603,6 +603,7 @@ class Row:
     refs: str
     mode: str = "explicit"   # mode: the countersign model's countersign mode, adopted (Rule-3 Scope; dyad/playbooks/countersign-model.md); optional and last, d-work #290
     slug: str = ""           # the row slug (Rule-3, Rule-16 Store): presentation only, written at most once; optional, d-work #622
+    project: str = ""        # the number of the row that is this row's project (Rule-16 Store; steward d-work #45): grouping only, no authority; an older core drops the line, below
 
 _ROW = re.compile(r"^\|\s*(\d+)\s*\|")
 
@@ -629,7 +630,10 @@ FIELDS = ("id", "title", "opened", "state", "disposed", "refs")
 # historical commits (`guards/agent/prs.py`, `read_rows(root, at=base)`), none of which carry the line — a
 # required `mode` would make every past commit unparseable and the gate unrunnable. The fence reads `mode`
 # off the parsed Row, never off FIELDS, so `rows.FIELDS is dyadlib.FIELDS` stays true.
-OPTIONAL_FIELDS = ("mode", "slug")   # #622: `slug` read when present, never judged by the parser (the fence does)
+OPTIONAL_FIELDS = ("mode", "slug", "project")   # #622: `slug`, and steward #45 `project`, read when present, never judged by the parser (the fence does)
+# An older core and `project` (steward d-work #45): a core before the field skips the line when it parses a row, and the
+# next verb of that core that writes the row drops it, with no error. So no row names a project until every checkout
+# that writes this ledger runs a core that has the field.
 MODES = frozenset({"explicit", "implicit"})   # the mode of a row (the countersign model's term); a disposition's coverage is `basis`, not this
 DEFAULT_MODE = Row.mode                       # the dataclass's own default: one source of truth for an absent line
 # d-work #622: the row slug — 2 to 4 pieces joined by `-`, each of letters, digits or dots, the first opening with a
@@ -657,6 +661,49 @@ def row_label(rid: int, rows, on: bool) -> str:
     """`#<id>-<slug>` when `on` and `rows` (id -> row) holds a slugged row `rid`; `#<id>` otherwise (#622)."""
     slug = getattr(rows.get(rid), "slug", "") if on and rows is not None else ""
     return f"#{rid}-{slug}" if slug else f"#{rid}"
+
+# ---- projects (steward d-work #45): a project is a row that other rows name; one level, and no authority
+def project_of(row) -> int | None:
+    """The id in a row's `project`, None when it names none (or a value that is no number, which the guard fails)."""
+    v = getattr(row, "project", "")
+    return int(v) if v.isdecimal() else None
+
+def project_rows(rows) -> set[int]:
+    """The ids that are projects: every id some row of `rows` (id -> row) names, finished rows included."""
+    return {p for r in rows.values() if (p := project_of(r)) is not None}
+
+def project_problem(rid: int, value: str, rows) -> str | None:
+    """Why row `rid` may not take `value` as its project, over `rows` (id -> row), else None: the one judgement the verb
+    and the fence share. `rid` need not be a row yet."""
+    if not value.isdecimal():
+        return f"project {value!r} is not a row number"
+    pid = int(value)
+    if pid not in rows:
+        return f"project #{pid} is no row"
+    if pid == rid:
+        return f"#{rid} cannot be its own project"
+    if rows[pid].state in TERMINAL_STATES:
+        return f"project #{pid} is {rows[pid].state}; a finished project takes no more rows"
+    if (up := project_of(rows[pid])) is not None:
+        return f"#{pid} is itself in project #{up}; projects are one level"
+    if (held := sorted(i for i, r in rows.items() if project_of(r) == rid)):
+        return f"#{rid} is the project of #{held[0]}; a project joins no project"
+    return None
+
+def by_project(items: list[tuple[int, str]], rows, first: str) -> list[tuple[int | None, str | None, dict[str, list[int]]]]:
+    """The one grouping of rows by project, for the board's command and every view of the dashboard. `items`: (row id,
+    its group), in the order rows are shown. Returns (project id, the project row's own group, {group: [row ids]}): a
+    project with a row in the group `first`, its own row included, before the others, then by id; None, the rows that
+    name no project, last and only when there are some. A project row is a heading, never one of the rows: its group is
+    the second part, None when `items` does not hold it."""
+    heads = project_rows(rows)
+    own: dict[int, str] = {i: g for i, g in items if i in heads}
+    groups: dict[int | None, dict[str, list[int]]] = {i: {} for i in own}
+    for i, g in items:
+        if i not in heads:
+            groups.setdefault(project_of(rows[i]), {}).setdefault(g, []).append(i)
+    return [(p, own.get(p), groups[p]) for p in
+            sorted(groups, key=lambda p: (p is None, first not in groups[p] and own.get(p) != first, p or 0))]
 
 # d-work states and the one transition table (Rule-16 Store cites this; Rule-3 defines the states).
 STATES = frozenset({"open", "planned", "blocked", "backlog", "done", "archived"})   # archived: retired from the board, terminal (d-work #37)
@@ -985,7 +1032,7 @@ def parse_row_file(text: str) -> Row:
     mode = d.get("mode", DEFAULT_MODE)
     if mode not in MODES:
         raise ValueError(f"row file mode {mode!r} not one of {' '.join(sorted(MODES))}")
-    return Row(int(d["id"]), d["title"], d["opened"], d["state"], d["disposed"], d["refs"], mode, d.get("slug", ""))
+    return Row(int(d["id"]), d["title"], d["opened"], d["state"], d["disposed"], d["refs"], mode, d.get("slug", ""), d.get("project", ""))
 
 def format_row_file(r: Row) -> str:
     """Every FIELDS line, then an OPTIONAL_FIELDS line only where the value differs from the dataclass
@@ -1129,10 +1176,11 @@ CLI: dict[tuple[str, str | None], CliForm] = {
     ("craft", "diff"):          CliForm("<craft>", (("--against", "<src>"),), ("--patch",)),
     ("ledger", None):           CliForm(),
     ("dwork", "new"):           CliForm("<title> [<refs>]", (_SAID[0], ("-r", "<refs>"), ("--prompt", "<words>"), ("--prompt-file", "<file>"),
-                                                             *_SAID[1:], ("--relayed-via", "<seat>"), ("--mandate", "<id>"), ("--slug", "<slug>")) + LAND_FLAGS, ("--backlog", LAND_FLAG)),
+                                                             *_SAID[1:], ("--relayed-via", "<seat>"), ("--mandate", "<id>"), ("--slug", "<slug>"),
+                                                             ("--project", "<id>")) + LAND_FLAGS, ("--backlog", LAND_FLAG)),
     ("dwork", "state"):         CliForm("<id> <state>", (_SAID[0], ("-r", "<refs>"), ("--prompt", "<words>"), ("--prompt-file", "<file>"),
                                                          *_SAID[1:], ("--said-ref", "<ref>"), ("--relayed-via", "<seat>"),
-                                                         ("--mandate", "<id>"), ("--retired-by", "<id>"), ("--slug", "<slug>"),
+                                                         ("--mandate", "<id>"), ("--retired-by", "<id>"), ("--slug", "<slug>"), ("--project", "<id>|none"),
                                                          ("--decisions", "<file>"), ("--mandate-preference", "<key>"),
                                                          ("--after-entry", "<n>")) + LAND_FLAGS,
                                         ("--check", LAND_FLAG)),
@@ -1180,6 +1228,7 @@ CLI: dict[tuple[str, str | None], CliForm] = {
     ("board", "advance"):       CliForm("<id>... <event> key=value...", (("--expect", "<phase>|none"), ("--said-file", "<path>"),
                                                                        ("--decisions", "<file>"), ("--mirror", "<branch>"))),
     ("board", "phases"):        CliForm(),
+    ("board", "projects"):      CliForm("[<unit>]"),                       # steward #45: a unit's rows by project, read-only
     ("board", "cards"):         CliForm("", (("--html", "<file>"),), ("--full",)),   # #706: one card per outstanding question, read-only
     ("board", "draft"):         CliForm("<id>", (("--out", "<file>"), ("--decisions-out", "<file>"))),   # #587 X7: the Done skeleton, read-only; #648
     ("board", "groom"):         CliForm(),                                 # #625: the grooming report, read-only
@@ -1311,7 +1360,7 @@ INVARIANTS: list[Invariant] = [
     ("row-mode-default-is-a-mode", lambda: DEFAULT_MODE in MODES and len(MODES) == 2),    # #290: the value an absent line takes is a legal mode
     ("row-slug-form", lambda: all(slug_problem(x) is None for x in ("row-slugs", "release-intent-Y", "release-1.1.0", "macOS-host"))
                               and all(slug_problem(x) for x in ("release", "1-x", "a--b", "a-b-c-d-e", "row_slugs", "a-" + "b" * 31))),   # #622 Decision 1
-    ("row-slug-default-empty", lambda: Row.slug == "" and OPTIONAL_FIELDS[-1] == "slug"),   # #622: absent means none, written only when set
+    ("row-slug-and-project-default-empty", lambda: Row.slug == Row.project == "" and OPTIONAL_FIELDS[1:] == ("slug", "project")),   # #622, steward #45: absent means none, written only when set
     ("backlog-exits-to-archived", lambda: TRANSITIONS["backlog"] == frozenset({"open", "archived"})),   # #290: the board's drain
     ("table-cell-escape-round-trips", lambda: split_cells(f"| {escape_cell('a | b')} | c |") == ["a | b", "c"]),   # #7, #171: a rendered `|` stays in its cell
     ("inputs-cover-the-machine", lambda: set(INPUTS) == {(a, b) for a, t in TRANSITIONS.items() for b in t} | {(None, s) for s in NEW_STATES}),   # #309: one input per edge and per birth
